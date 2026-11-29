@@ -81,7 +81,11 @@ function gtag_report_conversion(url) {
 <link rel="canonical" href="https://yubody.tw/">
 
 <!-- 提前預載首屏最大的視覺元素（LCP 圖片），不等字型下載完成再開始抓取 -->
-<link rel="preload" as="image" href="hero-mountains.jpg" fetchpriority="high">
+<!-- 背景照有三種格式（見 .site-bg 的 <picture>）：AVIF 91 KB、WebP 111 KB、
+     原本的 JPEG 256 KB，瀏覽器會挑它看得懂的第一種。這裡只預載 AVIF：加了
+     type，看不懂 AVIF 的瀏覽器會跳過這一行，不會多抓一張用不到的圖。換照片時
+     三個檔案要一起換。 -->
+<link rel="preload" as="image" href="hero-mountains.avif" type="image/avif" fetchpriority="high">
 
 <!-- Open Graph — 分享到 LINE / FB / IG 時顯示的卡片內容 -->
 <meta property="og:type" content="website">
@@ -812,9 +816,29 @@ function gtag_report_conversion(url) {
   .member-btn:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
   .member-tip{
     position:fixed; top:calc(env(safe-area-inset-top, 0px) + 62px); right:14px; z-index:5;
-    max-width:min(260px, calc(100vw - 28px)); padding:8px 12px; border-radius:10px;
+    /* wide enough for the longest message and the cross on one line */
+    max-width:min(292px, calc(100vw - 28px)); padding:8px 12px; border-radius:10px;
     background:rgba(63,69,61,0.92); color:var(--paper-soft); font-size:13px; line-height:1.6;
+    display:flex; align-items:flex-start; gap:6px;
   }
+  /* A message about signing in stays until it's closed (it used to go by
+     itself after 6 s). With nothing to say the box isn't shown, but it stays
+     in the page (opacity, not display:none), so a screen reader reads the
+     next message out when it's written in. */
+  .member-tip:not(.is-on){opacity:0; pointer-events:none;}
+  .member-tip-x{
+    position:relative; flex:0 0 auto;
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; margin:0 -5px 0 0; padding:0;
+    border:0; border-radius:50%; background:transparent; color:inherit; cursor:pointer;
+  }
+  .member-tip-x[hidden]{display:none;}
+  /* a fingertip-sized target (44px) round the small cross; it stops 1px
+     short of the login button's own enlarged target above */
+  .member-tip-x::before{content:""; position:absolute; inset:-11px;}
+  .member-tip-x svg{width:13px; height:13px;}
+  .member-tip-x:focus-visible{outline:2px solid var(--paper-soft); outline-offset:1px;}
+  @media (hover:hover){ .member-tip-x:hover{background:rgba(246,244,238,0.16);} }
   /* Top left: the three-line menu, a dropdown of links to the sections
      below. Same frosted paper as the login button across from it. The
      lines turn into a cross while the menu is open. */
@@ -1002,7 +1026,10 @@ function gtag_report_conversion(url) {
     border:1px dashed rgba(107,114,99,0.6);
     border-radius:6px;
     background:repeating-linear-gradient(135deg, rgba(107,114,99,0.13) 0 1.5px, rgba(107,114,99,0) 1.5px 6px);
-    color:var(--accent);
+    /* between --accent and --accent-deep: 4.7:1 or better on the hatching,
+       today's tinted row included (--accent was 3.4:1 there), and still
+       paler than the words on a bar */
+    color:#555c4e;
     font-size:11px;
     line-height:1.15;
     letter-spacing:0.1em;
@@ -1152,8 +1179,33 @@ function gtag_report_conversion(url) {
     cursor:pointer;
   }
   .sched-more[hidden]{display:none;}
+  /* Touch screens: the length and start-time chips and 「看後 7 天」 look
+     the same size as ever, but each takes taps over a fingertip's height
+     (44px or more): an unseen margin round it, and the rows of chips set
+     further apart so those margins don't run into each other. (Making the
+     chips themselves 44px tall was tried: too heavy for this table.) */
+  @media (pointer:coarse){
+    .sched-chips{gap:16px 8px;}
+    .sched-chip, .sched-more{position:relative;}
+    /* insets count from inside the 1px border: 44.5px tall each, and with
+       16px between rows the margins of two rows meet without overlapping */
+    .sched-chip::before{content:""; position:absolute; inset:-9px -4px;}
+    .sched-more::before{content:""; position:absolute; inset:-7px 0;}
+  }
   .sched-note{margin-top:16px; font-size:12px; line-height:1.7; color:var(--ink-soft);}
   .sched-note-sub{margin-top:8px;}
+  /* What the hatched blocks are (shown while one is on the table): a small
+     copy of the block, then the words. It used to be a title="" tooltip
+     only, which a phone never shows. */
+  .sched-legend{display:flex; align-items:center; gap:7px;}
+  .sched-legend[hidden]{display:none;}
+  .sched-legend i{
+    flex:0 0 auto;
+    width:22px; height:12px;
+    border:1px dashed rgba(107,114,99,0.6);
+    border-radius:3px;
+    background:repeating-linear-gradient(135deg, rgba(107,114,99,0.13) 0 1.5px, rgba(107,114,99,0) 1.5px 6px);
+  }
   /* "Not reserved until confirmed on LINE": a quiet tint and rule in the
      site's own green, so it reads as important without shouting */
   .sched-confirm{
@@ -1485,10 +1537,12 @@ function gtag_report_conversion(url) {
     font-size:12px;
     letter-spacing:0.2em;
     background:rgba(63,69,61,0.96);
-    color:#a9b2a3;
+    /* the pale green of the small print in the LINE block: 5.6:1 here
+       (#a9b2a3 was 4.0:1, under the 4.5:1 that 12px text needs) */
+    color:#c9d0c4;
   }
   .foot-links{margin-top:10px; font-family:'Noto Serif TC', serif; letter-spacing:0.1em;}
-  .foot-links a{color:#a9b2a3; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .foot-links a{color:#c9d0c4; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
   .foot-links a:hover{color:var(--paper);}
 
   @media (max-width:520px){
@@ -1990,8 +2044,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- /YU intro -->
 
 <div class="site-bg" aria-hidden="true">
-  <img class="scene-photo" src="hero-mountains.jpg" alt="" width="988" height="1960" fetchpriority="high">
-  <img class="scene-photo-trees" src="hero-mountains.jpg" alt="" width="988" height="1960" aria-hidden="true">
+  <!-- Same photo twice (the second is the swaying treeline), so both
+       <picture>s list the same files and it's still one download. -->
+  <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo" src="hero-mountains.jpg" alt="" width="988" height="1960" fetchpriority="high"></picture>
+  <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo-trees" src="hero-mountains.jpg" alt="" width="988" height="1960" aria-hidden="true"></picture>
   <div class="scene-tint"></div>
   <div class="fog-layer fog-1"></div>
   <div class="fog-layer fog-2"></div>
@@ -3470,6 +3526,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>';
     // Shown under the table and again right above the send button
     var CONFIRM = '<div class="sched-confirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>選好時段不代表已保留，以 LINE 回覆確認為準</div>';
+    // Under the table, while a 按摩研習 block is on show: what the hatched
+    // blocks are (see updateLegend)
+    var LEGEND = '<div class="sched-note-sub sched-legend" hidden><i aria-hidden="true"></i>斜線格為按摩研習，不開放預約</div>';
     // Phones: 「用 LINE 傳送預約」 copies the text and opens the LINE chat with
     // it pre-filled (line.me/R/oaMessage — tested on iPhone and Android
     // 2026-10-27). LINE for PC doesn't support that link and a desktop
@@ -3620,6 +3679,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       });
       updateMore();
       fitLabels();
+      updateLegend();
       var sq = rowsEl.querySelector('.sched-squirrel:not(.is-asleep)');
       if(sq) squirrelLife(sq, !reduceMotion);
     }
@@ -3987,12 +4047,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       moreBtn.hidden = !left;
       moreBtn.textContent = '看後 ' + Math.min(left, SHOW_DAYS) + ' 天';
     }
+    // The line saying what a hatched block is: there only while one of the
+    // days on show has a 按摩研習 block
+    function updateLegend(){
+      var legend = noteEl.querySelector('.sched-legend');
+      if(legend) legend.hidden = !dayEls.some(function(d){ return !d.el.hidden && d.study.length; });
+    }
     moreBtn.addEventListener('click', function(){
       var had = document.activeElement === moreBtn;
       var added = dayEls.filter(function(d){ return d.el.hidden; }).slice(0, SHOW_DAYS);
       added.forEach(function(d){ d.el.hidden = false; });
       updateMore();
       fitLabels();
+      updateLegend();
       // After the last week the button itself goes: its focus moves on to
       // the first free time among the days it just showed
       if(had && moreBtn.hidden){
@@ -4006,6 +4073,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       lastWidth = window.innerWidth;
       fitLabels();
     });
+
+    // Puts an answer from the API on the page: the first one, and later ones
+    // when the page is come back to (below). false = no days to show.
+    var loadedAt = 0;
+    function draw(json){
+      model = prepare(json);
+      loadedAt = Date.now();
+      axisStart = model.segs[0].a;
+      axisEnd = model.segs[model.segs.length - 1].b;
+      noteEl.innerHTML = CONFIRM + '<div class="sched-note-sub">每次 ' + model.min + '–' + model.max + ' 小時' +
+        (json.updated ? '・更新時間 ' + escHTML(String(json.updated).slice(5).replace('-', '/')) : '') + '</div>' + LEGEND;
+      if(!model.days.length){
+        dayEls = [];
+        headEl.innerHTML = '';
+        moreBtn.hidden = true;
+        rowsEl.innerHTML = '<div class="sched-empty">目前沒有開放的時段，請直接透過 LINE 詢問</div>';
+        return false;
+      }
+      renderHead();
+      renderDays();
+      return true;
+    }
 
     var settled = false;
     function fail(){
@@ -4023,14 +4112,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }).then(function(json){
       if(settled) return;
       settled = true;
-      model = prepare(json);
-      axisStart = model.segs[0].a;
-      axisEnd = model.segs[model.segs.length - 1].b;
-      noteEl.innerHTML = CONFIRM + '<div class="sched-note-sub">每次 ' + model.min + '–' + model.max + ' 小時' +
-        (json.updated ? '・更新時間 ' + escHTML(String(json.updated).slice(5).replace('-', '/')) : '') + '</div>';
-      if(!model.days.length){ rowsEl.innerHTML = '<div class="sched-empty">目前沒有開放的時段，請直接透過 LINE 詢問</div>'; return; }
-      renderHead();
-      renderDays();
+      if(!draw(json)) return;
       // Bars wash in row by row the first time the table comes into view.
       // The classes come off afterwards so they can't override the chosen
       // bar's glow.
@@ -4048,6 +4130,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       // unless the visitor has already started scrolling
       if(!userMoved) land();
     }).catch(fail);
+
+    // Back on a page that has been open a while (a tab left in LINE's
+    // browser for hours): the table is fetched again, so times that have
+    // passed or been taken since don't stay on offer. Only on coming back to
+    // the page, never on a tap. Not while a picker is open (the visitor is
+    // in the middle of choosing, and the line under the send button gets its
+    // 我的預約 message on the way back from LINE), nor while the keyboard is
+    // inside the table. If the fetch fails, the table that's there stays.
+    var REFRESH_AFTER = 10 * 60000, refreshing = false;
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState !== 'visible' || !model || sel || refreshing) return;
+      if(Date.now() - loadedAt < REFRESH_AFTER || rowsEl.contains(document.activeElement)) return;
+      refreshing = true;
+      var opts = (window.AbortSignal && AbortSignal.timeout) ? { signal:AbortSignal.timeout(12000) } : {};
+      fetch(SCHEDULE_API, opts).then(function(r){
+        if(!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function(json){
+        if(sel || rowsEl.contains(document.activeElement)) return;
+        // as many days on show as before
+        var shown = dayEls.filter(function(d){ return !d.el.hidden; }).length;
+        if(!draw(json)) return;
+        dayEls.forEach(function(d, i){ d.el.hidden = i >= Math.max(shown, SHOW_DAYS); });
+        updateMore();
+        fitLabels();
+        updateLegend();
+      }).catch(function(){}).then(function(){ refreshing = false; });
+    });
   })();
 </script>
 <script>
@@ -4166,10 +4276,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'member-btn';
+    // The message box under it: the words (a status region, read out when
+    // they're written in) and a cross to close it
     var tip = document.createElement('div');
     tip.className = 'member-tip';
-    tip.setAttribute('role', 'status');
-    tip.hidden = true;
+    tip.innerHTML = '<span role="status"></span><button type="button" class="member-tip-x" aria-label="關閉訊息" hidden>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    var tipText = tip.firstChild, tipX = tip.lastChild;
     document.body.appendChild(btn);
     document.body.appendChild(tip);
     var lastSigned = null;
@@ -4181,13 +4294,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         try{ document.dispatchEvent(new Event('yumember')); }catch(e){}
       }
     }
-    var tipTimer = 0;
+    // So far only said when signing in fails. It stays until it's closed, or
+    // until the next try at signing in (it used to go by itself after 6 s,
+    // too soon to read for some, and nothing else on the page said it).
     function flash(msg){
-      tip.textContent = msg;
-      tip.hidden = false;
-      clearTimeout(tipTimer);
-      tipTimer = setTimeout(function(){ tip.hidden = true; }, 6000);
+      tipText.textContent = msg;
+      tipX.hidden = false;
+      tip.classList.add('is-on');
     }
+    function unflash(){
+      tip.classList.remove('is-on');
+      tipX.hidden = true;
+      tipText.textContent = '';
+    }
+    tipX.addEventListener('click', function(){
+      var had = document.activeElement === tipX;
+      unflash();
+      // closed with the cross in focus: the focus goes back to the button
+      // the message was about
+      if(had) try{ btn.focus({ preventScroll:true }); }catch(e){}
+    });
     btn.addEventListener('click', function(){
       if(state.signedIn) section.scrollIntoView({ block:'start' });
       else login('mine');
@@ -4210,6 +4336,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var scrollOnEnter = false;
     function enter(){
       section.hidden = false;
+      unflash();
       setBtn();
       // requests noted on an earlier visit go in first
       if(pending().length){ showText('讀取中…'); sendPending().then(load); }
@@ -4235,6 +4362,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // one comes back to the schedule.
     function login(back){
       track('member_login_click', { login_from:back });
+      unflash();
       btn.innerHTML = CHAT_ICON + '前往登入…';
       withLiff(function(){
         if(state.signedIn) return enter();
