@@ -105,9 +105,13 @@ function gtag_report_conversion(url) {
 <!-- 字型改用非阻塞載入：先用 preload 抓取，抓完再切換成 stylesheet 套用，
      瀏覽器不會為了等字型檔而卡住整頁的第一次算繪（這是拖慢 FCP/LCP 最大的
      原因）。文字會先用系統字體顯示，字型一載入完成就會無縫換上，肉眼幾乎
-     感覺不到差異，但首次畫面出現的時間可以大幅提前。 -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+     感覺不到差異，但首次畫面出現的時間可以大幅提前。
+     字重用範圍寫法（400..700）：兩套都是可變字型，一個個列出字重時 Google
+     會把同一批字型檔的規則重複四次（樣式表 139 KB），範圍寫法只列一次
+     （35 KB），下載的字型檔完全相同；不支援可變字型的舊瀏覽器 Google 會
+     自動改給原本的靜態檔。 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"></noscript>
 
 <!-- 結構化資料：讓 Google 看懂這是一間在地按摩工作室，有機會出現在地圖/在地搜尋卡片 -->
 <script type="application/ld+json">
@@ -160,7 +164,10 @@ function gtag_report_conversion(url) {
     --sway-mult:1;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
+  /* gliding to a section is motion too: only where less motion isn't asked for */
+  @media (prefers-reduced-motion: no-preference){
+    html{scroll-behavior:smooth;}
+  }
   body{
     background:transparent;
     color:var(--ink);
@@ -301,6 +308,10 @@ function gtag_report_conversion(url) {
   }
   @media (prefers-reduced-motion: reduce){
     .scene-photo-trees{ animation:none; }
+    /* the mist holds still: each patch stays where its drift starts on a
+       fresh page (the negative delays), so it's the moving scene's first
+       frame, not twelve patches all at full strength */
+    .fog-layer{ animation-play-state:paused; }
   }
 
   /* Tint + fade: a light warm-paper wash (not a green multiply) so the hero
@@ -660,7 +671,9 @@ function gtag_report_conversion(url) {
     animation:ctaSheen 3.5s ease-in-out infinite;
     pointer-events:none;
   }
-  .map-link:hover{opacity:0.7;}
+  /* hover looks only where there's a real hover: on a touch screen they
+     stay on after a tap (the button came back from Maps still faded) */
+  @media (hover:hover){ .map-link:hover{opacity:0.7;} }
   /* same pin as the 工作室位置 heading, in front of the label */
   .map-pin{width:15px; height:15px; margin-right:6px; vertical-align:-3px;}
   /* magnifier after the label: "look it up on the map" */
@@ -774,6 +787,8 @@ function gtag_report_conversion(url) {
     text-align:center;
   }
   .mine-lead{font-size:15px; color:var(--ink-soft); letter-spacing:0.02em;}
+  /* read out by screen readers, not shown (#mineLive) */
+  .sr-only{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
   .mine-text-btn:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
   .mine a, .mine-text-btn{color:var(--accent-deep); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
   /* Floating at the top right (stays put while scrolling, like the music
@@ -790,6 +805,8 @@ function gtag_report_conversion(url) {
     backdrop-filter:blur(6px);
     color:var(--accent-deep); font:inherit; font-size:14px; letter-spacing:0.06em; white-space:nowrap; cursor:pointer;
   }
+  /* the same larger touch target as the menu button across from it */
+  .member-btn::before{content:""; position:absolute; inset:-5px;}
   .member-btn svg{width:18px; height:18px; flex:0 0 auto;}
   .member-btn:hover{background:rgba(246,244,238,0.96);}
   .member-btn:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
@@ -924,7 +941,12 @@ function gtag_report_conversion(url) {
     cursor:pointer;
     transition:box-shadow .2s, transform .2s;
   }
-  .sched-bar:hover{box-shadow:0 3px 10px rgba(63,69,61,0.20); transform:translateY(-1px);}
+  @media (hover:hover){ .sched-bar:hover{box-shadow:0 3px 10px rgba(63,69,61,0.20); transform:translateY(-1px);} }
+  /* touch screens: the whole height of the row takes the tap, not only the
+     30px bar (nothing else in the row sits above or below a bar) */
+  @media (pointer:coarse){
+    .sched-bar::before{content:""; position:absolute; inset:-7px 0;}
+  }
   .sched-bar.is-on{
     border:2px solid var(--lit);
     color:transparent;
@@ -1038,7 +1060,7 @@ function gtag_report_conversion(url) {
     text-decoration:none;
     cursor:pointer;
   }
-  .sched-send:hover{opacity:0.85;}
+  @media (hover:hover){ .sched-send:hover{opacity:0.85;} }
   .sched-send svg{width:18px; height:18px; flex:0 0 auto;}
   /* dove glides up and down; its pitch follows the direction of travel
      (nose up while rising, level at the top, nose down while descending) */
@@ -1100,7 +1122,9 @@ function gtag_report_conversion(url) {
     .sched-tap i{animation:none; opacity:0;}
   }
   .sched-status{margin-top:8px; font-size:13px; text-align:center; color:var(--accent-deep);}
-  .sched-status:empty{display:none;}
+  /* empty, it takes no room but stays in the page (not display:none), so a
+     screen reader reads the message out when one is written into it */
+  .sched-status:empty{margin-top:0;}
   /* Desktop only: QR code of the phone's LINE link, so the message can be
      sent from a phone (the copied text only helps LINE for PC users) */
   .sched-qr{display:flex; align-items:center; gap:14px; margin-top:12px; padding:12px; border:1px dashed var(--line); border-radius:8px; background:var(--paper-soft);}
@@ -1256,7 +1280,7 @@ function gtag_report_conversion(url) {
     letter-spacing:0.08em;
     white-space:nowrap;
     text-decoration:none;
-    transition:opacity .3s, transform .3s;
+    transition:opacity .3s, transform .3s, visibility .3s;
     animation:fabGlow 2.8s ease-in-out infinite;
   }
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -1264,7 +1288,8 @@ function gtag_report_conversion(url) {
   }
   .sched-fab[hidden]{display:none;}
   .sched-fab svg{width:18px; height:18px; flex:0 0 auto;}
-  .sched-fab.is-away{opacity:0; transform:translateY(14px); pointer-events:none;}
+  /* visibility too, so the Tab key doesn't stop on a button nobody can see */
+  .sched-fab.is-away{opacity:0; transform:translateY(14px); pointer-events:none; visibility:hidden;}
   @media (hover:hover){
     .sched-fab:hover{transform:translateY(-2px);}
   }
@@ -1337,7 +1362,7 @@ function gtag_report_conversion(url) {
   }
   .qr-box img{width:100%; height:100%; display:block;}
   /* QR code and LINE ID are links too, same target and conversion call as .cta-btn */
-  a.qr-box:hover{opacity:0.85;}
+  @media (hover:hover){ a.qr-box:hover{opacity:0.85;} }
   .line-id{
     font-family:'Cormorant Garamond', serif;
     font-size:18px;
@@ -1349,7 +1374,7 @@ function gtag_report_conversion(url) {
     text-decoration:none;
     border-bottom:1px solid rgba(246,244,238,0.4);
   }
-  .line-id a:hover{opacity:0.7;}
+  @media (hover:hover){ .line-id a:hover{opacity:0.7;} }
   .cta-btn{
     display:inline-block;
     margin-top:22px;
@@ -1377,7 +1402,7 @@ function gtag_report_conversion(url) {
     animation:ctaSheen 3.5s ease-in-out infinite;
     pointer-events:none;
   }
-  .cta-btn:hover{opacity:0.7;}
+  @media (hover:hover){ .cta-btn:hover{opacity:0.7;} }
   @keyframes ctaGlow{
     0%,100%{ box-shadow:0 0 0 0 rgba(246,244,238,0), 0 0 6px rgba(246,244,238,0.25); }
     50%{     box-shadow:0 0 0 3px rgba(246,244,238,0.12), 0 0 22px rgba(246,244,238,0.55); }
@@ -1997,6 +2022,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // appear to fade or vanish on scroll. Mobile keeps a plain, stable
     // fixed backdrop instead; desktop keeps the subtle parallax.
     if (window.innerWidth < 700) return;
+    // Less motion asked for: the backdrop stays put on desktops too.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var ticking = false;
     // The backdrop only overhangs the screen by 12vh above and below
     // (top:-12vh; height:124vh). On a window shorter than 750px that is
@@ -2907,7 +2934,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 <!-- /YU xmas -->
 <nav class="site-nav" aria-label="頁面選單">
-  <button type="button" id="navBtn" class="nav-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="navMenu">
+  <button type="button" id="navBtn" class="nav-btn" aria-label="選單" aria-expanded="false" aria-controls="navMenu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="nb nb1" d="M4 6.5h16"/><path class="nb nb2" d="M4 12h16"/><path class="nb nb3" d="M4 17.5h16"/></svg>
   </button>
   <ul id="navMenu" class="nav-menu" hidden>
@@ -3119,7 +3146,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2 class="section-title">我的預約</h2>
     <div class="section-title-en" lang="en">My Bookings</div>
-    <div class="mine" id="mineBox" aria-live="polite"></div>
+    <div class="mine" id="mineBox"></div>
+    <div class="sr-only" id="mineLive" role="status"></div>
   </div>
 </section>
 
@@ -3249,7 +3277,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <footer>YU BODY STUDIO · MUZHA · TAIPEI<div class="foot-links"><a href="/privacy.html">隱私權說明</a></div></footer>
 
 <audio id="bgm" src="yu.mp3" loop preload="none"></audio>
-<button type="button" id="musicBtn" class="music-btn" aria-pressed="false" aria-label="播放背景音樂">
+<button type="button" id="musicBtn" class="music-btn" aria-label="播放背景音樂">
   <span class="ripple r1"></span>
   <span class="ripple r2"></span>
   <span class="ripple r3"></span>
@@ -3284,11 +3312,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // loaded at the top of the page) — push a dataLayer event on every click,
     // tagged with which action it was, so a GTM trigger can pick it up.
     window.dataLayer = window.dataLayer || [];
+    // The label says what a press does (播放 / 暫停), so there's no
+    // aria-pressed as well: together they read out as "pause, pressed".
     btn.addEventListener('click', function(){
       if(audio.paused){
         audio.play().then(function(){
           btn.classList.add('is-playing');
-          btn.setAttribute('aria-pressed','true');
           btn.setAttribute('aria-label','暫停背景音樂');
           window.dataLayer.push({ event: 'music_toggle', music_action: 'play' });
           // GTM doesn't forward music_toggle to GA4, so count plays there
@@ -3307,7 +3336,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       } else {
         audio.pause();
         btn.classList.remove('is-playing');
-        btn.setAttribute('aria-pressed','false');
         btn.setAttribute('aria-label','播放背景音樂');
         window.dataLayer.push({ event: 'music_toggle', music_action: 'pause' });
       }
@@ -3316,12 +3344,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // audio), keep the button's visual state in sync.
     audio.addEventListener('pause', function(){
       btn.classList.remove('is-playing');
-      btn.setAttribute('aria-pressed','false');
       btn.setAttribute('aria-label','播放背景音樂');
     });
     audio.addEventListener('play', function(){
       btn.classList.add('is-playing');
-      btn.setAttribute('aria-pressed','true');
       btn.setAttribute('aria-label','暫停背景音樂');
     });
   })();
@@ -3368,7 +3394,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var watch = function(el, margin){
           new IntersectionObserver(function(entries){
             onScreen[el.tagName] = entries[0].isIntersecting;
-            fab.classList.toggle('is-away', !!(onScreen.SECTION || onScreen.FOOTER));
+            var away = !!(onScreen.SECTION || onScreen.FOOTER);
+            // It can't keep the focus once it's hidden: pressed from the
+            // keyboard, the focus carries on from the schedule it led to
+            if(away && onScreen.SECTION && document.activeElement === fab){
+              section.setAttribute('tabindex', '-1');
+              try{ section.focus({ preventScroll:true }); }catch(err){}
+            }
+            fab.classList.toggle('is-away', away);
           }, { rootMargin:margin }).observe(el);
         };
         watch(section, '0px 0px -30% 0px');
@@ -3477,7 +3510,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var tw = new Date(Date.now() + 8 * 3600000);
       var today = tw.toISOString().slice(0, 10);
       var nowH = tw.getUTCHours() + tw.getUTCMinutes() / 60;
-      var min = json.min || 1;
+      // numbers, whatever the sheet sends: they're added to the start times
+      // and written into the page
+      var min = +json.min || 1;
       var segs = json.segments.map(function(s){
         var a = hours(s[1]), b = hours(s[2]);
         while(b <= a) b += 24;
@@ -3513,7 +3548,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         // ahead: days from today, for GA4's booking_day
         days.push({ date:date, md:(dt.getUTCMonth() + 1) + '/' + dt.getUTCDate(), wd:WEEK.charAt(dt.getUTCDay()), today:date === today, ahead:Math.round((dt - new Date(today + 'T00:00:00Z')) / 86400000), ws:ws, study:study });
       });
-      return { segs:segs, days:days, min:min, max:json.max || 3, nowH:nowH };
+      return { segs:segs, days:days, min:min, max:+json.max || 3, nowH:nowH };
     }
 
     function renderHead(){
@@ -3521,7 +3556,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var ticks = model.segs.map(function(s){ return s.a; });
       if(axisEnd > 24) ticks.push(24);
       model.segs.forEach(function(s, i){
-        html += '<div class="sched-seg" style="left:' + pct(s.a) + '%;width:' + (pct(s.b) - pct(s.a)) + '%">' + (SEG_ICONS[i] || '') + s.name + '</div>';
+        html += '<div class="sched-seg" style="left:' + pct(s.a) + '%;width:' + (pct(s.b) - pct(s.a)) + '%">' + (SEG_ICONS[i] || '') + escHTML(s.name) + '</div>';
       });
       ticks.forEach(function(h, i){
         html += '<div class="sched-tick" style="left:' + pct(h) + '%;transform:translateX(' + (i ? '-50%' : '0') + ')">' + Math.floor(h) + '</div>';
@@ -3774,12 +3809,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function chip(key, value, label, on){
       return '<button type="button" class="sched-chip' + (on ? ' is-on' : '') + '" data-' + key + '="' + value + '" aria-pressed="' + on + '">' + label + '</button>';
     }
-    // a LINE name goes into the on-screen message
+    // a LINE name goes into the on-screen message; so do the words that
+    // come from the booking sheet (the names of the parts of the day, the
+    // update time)
     function escHTML(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
     // Signed in or out after the picker was opened: redo its message
     document.addEventListener('yumember', function(){ if(sel) renderPick(); });
 
-    function renderPick(){
+    // refocus: selector of the chip that was just pressed. The picker is
+    // rebuilt on every press, so the new copy of that chip takes the focus
+    // back (keyboards and screen readers would lose their place otherwise).
+    function renderPick(refocus){
       dayEls.forEach(function(d){
         d.pick.hidden = true;
         d.pick.innerHTML = '';
@@ -3809,7 +3849,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var text = hello + '\n日期：' + day.md + '（' + day.wd + '）\n時間：' + range + '（' + sel.d + ' 小時）';
       // Same message on screen, with the chosen date and time made prominent
       var shown = escHTML(hello) + '\n日期：<strong class="sched-em">' + day.md + '（' + day.wd + '）</strong>\n時間：<strong class="sched-em">' + range + '</strong><span class="nw">（' + sel.d + ' 小時）</span>';
-      var html = '<div class="sched-pick-title">' + day.md + '（' + day.wd + '）' + segName(sel.a) + '・<span class="nw">可預約 ' + clock(sel.a) + '–' + clock(sel.b) + '</span></div>';
+      var html = '<div class="sched-pick-title">' + day.md + '（' + day.wd + '）' + escHTML(segName(sel.a)) + '・<span class="nw">可預約 ' + clock(sel.a) + '–' + clock(sel.b) + '</span></div>';
       html += '<div class="sched-label">時長</div><div class="sched-chips">';
       for(var h = model.min; h <= model.max && h <= sel.b - sel.a; h++) html += chip('d', h, h + ' 小時', h === sel.d);
       html += '</div><div class="sched-label">開始時間</div><div class="sched-chips">';
@@ -3836,19 +3876,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       el.pick.classList.toggle('is-new', sel.fresh);
       sel.fresh = false;
 
+      if(refocus){
+        var again = el.pick.querySelector(refocus);
+        if(again) try{ again.focus({ preventScroll:true }); }catch(err){}
+      }
+
+      // (only a chip that had the focus hands it on: a tap on an iPhone
+      // doesn't focus the button, and nothing should start showing a ring)
       each(el.pick.querySelectorAll('[data-d]'), function(c){
         c.addEventListener('click', function(){
+          var had = document.activeElement === c;
           sel.d = +c.getAttribute('data-d');
           if(sel.s + sel.d > sel.b) sel.s = sel.b - sel.d;
           sel.status = '';
-          renderPick();
+          renderPick(had && '[data-d="' + sel.d + '"]');
         });
       });
       each(el.pick.querySelectorAll('[data-s]'), function(c){
         c.addEventListener('click', function(){
+          var had = document.activeElement === c;
           sel.s = +c.getAttribute('data-s');
           sel.status = '';
-          renderPick();
+          renderPick(had && '[data-s="' + sel.s + '"]');
         });
       });
       el.pick.querySelector('.sched-send').addEventListener('click', function(){
@@ -3939,10 +3988,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       moreBtn.textContent = '看後 ' + Math.min(left, SHOW_DAYS) + ' 天';
     }
     moreBtn.addEventListener('click', function(){
-      dayEls.filter(function(d){ return d.el.hidden; }).slice(0, SHOW_DAYS)
-        .forEach(function(d){ d.el.hidden = false; });
+      var had = document.activeElement === moreBtn;
+      var added = dayEls.filter(function(d){ return d.el.hidden; }).slice(0, SHOW_DAYS);
+      added.forEach(function(d){ d.el.hidden = false; });
       updateMore();
       fitLabels();
+      // After the last week the button itself goes: its focus moves on to
+      // the first free time among the days it just showed
+      if(had && moreBtn.hidden){
+        var next = added.filter(function(d){ return d.bars.length; })[0];
+        if(next) try{ next.bars[0].focus({ preventScroll:true }); }catch(err){}
+      }
     });
     var lastWidth = window.innerWidth;
     window.addEventListener('resize', function(){
@@ -3971,7 +4027,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       axisStart = model.segs[0].a;
       axisEnd = model.segs[model.segs.length - 1].b;
       noteEl.innerHTML = CONFIRM + '<div class="sched-note-sub">每次 ' + model.min + '–' + model.max + ' 小時' +
-        (json.updated ? '・更新時間 ' + String(json.updated).slice(5).replace('-', '/') : '') + '</div>';
+        (json.updated ? '・更新時間 ' + escHTML(String(json.updated).slice(5).replace('-', '/')) : '') + '</div>';
       if(!model.days.length){ rowsEl.innerHTML = '<div class="sched-empty">目前沒有開放的時段，請直接透過 LINE 詢問</div>'; return; }
       renderHead();
       renderDays();
@@ -4079,11 +4135,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function api(body){
       body.idToken = state.token;
       // text/plain keeps it a simple request (no CORS preflight to Apps Script)
-      return fetch(MEMBER_API, {
+      var opts = {
         method:'POST',
         headers:{ 'Content-Type':'text/plain;charset=utf-8' },
         body:JSON.stringify(body)
-      }).then(function(r){
+      };
+      // A connection that hangs (common right after switching back from the
+      // LINE app) gives up after 20 s and goes down the usual failure path,
+      // instead of leaving 「讀取中…」 up until the page is reloaded. A
+      // booking the server did save by then comes back as a duplicate on the
+      // next try. Browsers without AbortSignal.timeout just wait as before.
+      if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(20000);
+      return fetch(MEMBER_API, opts).then(function(r){
         if(!r.ok) throw new Error(r.status);
         return r.json();
       });
@@ -4131,9 +4194,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
 
     function showText(t){ box.innerHTML = '<p class="mine-lead">' + t + '</p>'; }
+    // What a screen reader hears about the list: a short line when it has
+    // changed or can't be read. (The card itself used to be the live region,
+    // so 「讀取中…」 and then the whole list were read out on every refresh.)
+    var live = document.getElementById('mineLive'), lastList = null;
+    function say(t){ if(live) live.textContent = t; }
     function showSignedOut(msg){
       section.hidden = true;
       box.innerHTML = '';
+      lastList = null;
+      say('');
       setBtn();
       if(msg) flash(msg);
     }
@@ -4155,6 +4225,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function showError(){
       box.innerHTML = '<p class="mine-lead">目前無法讀取預約，請稍後再試，或直接在 LINE 詢問。</p><button type="button" class="mine-text-btn">重新讀取</button>';
       box.querySelector('.mine-text-btn').addEventListener('click', load);
+      lastList = '';
+      say('目前無法讀取預約，請稍後再試，或直接在 LINE 詢問。');
     }
     // back: 'mine' (the top-right button) or 'schedule' (the line under the
     // schedule's send button). The top-right one comes back to the top of
@@ -4192,6 +4264,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         setBtn();
         box.innerHTML = '<p class="mine-lead">登入已過期。</p><button type="button" class="mine-text-btn">重新整理</button>';
         box.querySelector('.mine-text-btn').addEventListener('click', function(){ location.reload(); });
+        lastList = '';
+        say('登入已過期。');
       } else {
         try{ liff.logout(); }catch(e){}
         showSignedOut('登入已過期，請重新登入');
@@ -4221,7 +4295,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function hm(t){
       var q = String(t).split(':'), h = +q[0];
       if(h >= 24) h -= 24;
-      return (h < 10 ? '0' : '') + h + ':' + (q[1] || '00');
+      // goes into the page as HTML: h is a number, the minutes are escaped
+      return (h < 10 ? '0' : '') + h + ':' + esc(q[1] || '00');
     }
     function item(b){
       var p = String(b.date).split('-').map(Number), dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
@@ -4246,6 +4321,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(past.length) html += '<details class="mine-past"><summary>過去的預約（' + past.length + '）</summary><ul class="mine-list">' + past.map(item).join('') + '</ul></details>';
       html += '<div class="mine-note">預約以我們在 LINE 回覆確認為準。要改期或取消，請直接在 LINE 告訴我們。</div>';
       box.innerHTML = html;
+      // the first list after signing in isn't announced; later changes are
+      // (and the list coming back after a failed read)
+      say(lastList !== null && html !== lastList ? '我的預約有更新，即將到來的預約 ' + up.length + ' 筆' : '');
+      lastList = html;
       var out = box.querySelector('.mine-logout');
       if(out) out.addEventListener('click', logout);
     }
@@ -4367,8 +4446,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         });
       }
       menu.hidden = !open;
+      // aria-expanded alone says open or closed; the label stays 「選單」
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
     }
     btn.addEventListener('click', function(){
       var opening = menu.hidden;
