@@ -501,7 +501,10 @@ function gtag_report_conversion(url) {
   .promo-perks-note{margin-top:12px; font-size:13px; letter-spacing:0.04em; color:var(--accent-deep);}
   .promo-perks-note .en{display:block; margin-top:2px; font-size:12px; letter-spacing:0.08em; color:var(--ink-soft);}
   /* Credentials */
+  /* (.cred-list, .feature-list and .transit are <ul role="list"> with <li>
+     rows: a screen reader says how many items and can skip the lot) */
   .cred-list{
+    list-style:none;
     max-width:480px;
     margin:0 auto;
     display:flex;
@@ -549,6 +552,7 @@ function gtag_report_conversion(url) {
   /* Feature list — a plain checklist (icon, zh, en on one line) separated
      by hairlines, no card backgrounds or borders */
   .feature-list{
+    list-style:none;
     display:flex;
     flex-direction:column;
     max-width:460px;
@@ -617,6 +621,7 @@ function gtag_report_conversion(url) {
   /* Getting here — same hairline-list language as the feature list, but
      zh/en stack because the route lines are longer */
   .transit{
+    list-style:none;
     max-width:480px;
     margin:0 auto;
     text-align:left;
@@ -1717,6 +1722,8 @@ function gtag_report_conversion(url) {
     height:20px;
     animation-name:rainFallNear;
   }
+  /* no rain on show: the drops wait where they are (see rainOff in the script) */
+  .rain-layer.is-idle .raindrop{animation-play-state:paused;}
   @keyframes rainFall{
     0%{ transform:translate(0,0) rotate(14deg) scaleX(0.75); }
     100%{ transform:translate(27vh,118vh) rotate(14deg) scaleX(0.75); }
@@ -2127,6 +2134,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var scheduled = null; // pending setTimeout id, so it can be cancelled on pause
 
     function spawnBird(){
+      // Nothing is drawn while the tab is in the background, so none set
+      // out then: they used to pile up and all fly at once on coming back.
+      if (document.hidden){ return; }
       if (active >= MAX_BIRDS){ return; }
       active++;
 
@@ -2224,10 +2234,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         drop.style.animationDelay = (Math.random() * -2).toFixed(2) + 's';
         rainDrops.appendChild(drop);
       }
-      audio.addEventListener('play', function(){ rainLayer.classList.add('is-raining'); });
-      audio.addEventListener('pause', function(){ rainLayer.classList.remove('is-raining'); });
-      audio.addEventListener('ended', function(){ rainLayer.classList.remove('is-raining'); });
-      if (!audio.paused) rainLayer.classList.add('is-raining');
+      // .is-idle holds the 64 drops still while there's no rain to see: they
+      // used to fall unseen from the moment the page loaded. It goes on a
+      // little after the music stops, once the layer has faded out (1.4s).
+      var rainIdle = 0;
+      var rainOn = function(){
+        clearTimeout(rainIdle);
+        rainLayer.classList.remove('is-idle');
+        rainLayer.classList.add('is-raining');
+      };
+      var rainOff = function(){
+        rainLayer.classList.remove('is-raining');
+        clearTimeout(rainIdle);
+        rainIdle = setTimeout(function(){ if(audio.paused) rainLayer.classList.add('is-idle'); }, 1600);
+      };
+      rainLayer.classList.add('is-idle');
+      audio.addEventListener('play', rainOn);
+      audio.addEventListener('pause', rainOff);
+      audio.addEventListener('ended', rainOff);
+      if (!audio.paused) rainOn();
     }
 
     // A faint rainbow sheen in the sky, also tied to playback — paired
@@ -2268,6 +2293,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var lensScheduled = null;
 
       function spawnLensDrop(){
+        if (document.hidden){ return; } // as with the birds
         if (lensActive >= MAX_LENS_DROPS){ return; }
         lensActive++;
 
@@ -3027,18 +3053,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="promo">
   <div class="wrap">
     <div class="promo-box">
-      <h2 class="promo-label">試營運優惠　OPENING SPECIAL</h2>
+      <h2 class="promo-label">試營運優惠　<span lang="en">OPENING SPECIAL</span></h2>
       <div class="promo-price"><sup>NT$</sup>800</div>
       <div class="promo-old">原價 NT$1,200</div>
-      <div class="promo-unit">／ 1 小時　per hour</div>
-      <ul class="promo-list">
+      <div class="promo-unit">／ 1 小時　<span lang="en">per hour</span></div>
+      <!-- role="list" on the lists drawn without bullets: Safari stops
+           calling a <ul> a list once list-style is none (VoiceOver then
+           doesn't say how many items there are) -->
+      <ul class="promo-list" role="list">
         <li><span>1 小時 <span class="en" lang="en">1 hr</span></span><span class="promo-dots" aria-hidden="true"></span><span>NT$800</span></li>
         <li><span>2 小時 <span class="en" lang="en">2 hrs</span></span><span class="promo-dots" aria-hidden="true"></span><span>NT$1,400</span></li>
         <li><span>3 小時 <span class="en" lang="en">3 hrs</span></span><span class="promo-dots" aria-hidden="true"></span><span>NT$2,100</span></li>
       </ul>
       <div class="promo-perks">
         <div class="promo-perks-title">另有專屬優惠<span class="en" lang="en">Special Offers</span></div>
-        <ul>
+        <ul role="list">
           <li><span class="check">✓</span>當月壽星優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Birthday month</span></li>
           <li><span class="check">✓</span>軍警醫護優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Military, Police &amp; Medical</span></li>
           <li><span class="check">✓</span>政大師生教職員優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">NCCU Students, Faculty &amp; Staff</span></li>
@@ -3053,22 +3082,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2 class="section-title">國家證照</h2>
     <div class="section-title-en" lang="en">Credentials</div>
-    <div class="cred-list">
-      <div class="cred-item">
+    <ul class="cred-list" role="list">
+      <li class="cred-item">
         <span class="cred-mark"></span>
         <div>
           <div class="cred-zh">國家傳統整復推拿技術士</div>
           <div class="cred-en" lang="en">Certified Traditional Massage &amp; Manipulation Technician</div>
         </div>
-      </div>
-      <div class="cred-item">
+      </li>
+      <li class="cred-item">
         <span class="cred-mark"></span>
         <div>
           <div class="cred-zh">國家經絡調理技術士</div>
           <div class="cred-en" lang="en">Certified Meridian Conditioning Technician</div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </section>
 
@@ -3086,8 +3115,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="service-intro">
       座落木柵、鄰近貓空與政大的 YU Body Studio，提供道地的中式推拿放鬆按摩。以傳統推拿手法放鬆身體，從肩頸、腰背到腿部，久坐久站最容易緊繃的地方都會一併照顧到，讓你好好卸下一整天的疲憊。無論你住在木柵、景美、萬芳一帶，是政大師生，或是逛完動物園、上貓空走走後想在附近找個地方休息，都歡迎預約屬於自己的舒壓時光——如果你正在找木柵按摩推薦、文山推拿，這裡就是你在地的放鬆選擇。
     </p>
-    <div class="feature-list">
-      <div class="feature-row">
+    <ul class="feature-list" role="list">
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="5" width="16" height="15" rx="2"/>
@@ -3100,8 +3129,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>預約制</div>
           <div class="feature-en" lang="en">By Appointment</div>
         </div>
-      </div>
-      <div class="feature-row">
+      </li>
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="7.6" r="3.2"/>
@@ -3112,8 +3141,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>男師</div>
           <div class="feature-en" lang="en">Male Therapist</div>
         </div>
-      </div>
-      <div class="feature-row">
+      </li>
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 12.5 12.5 20 4 11.5V5c0-.6.4-1 1-1h6.5z"/>
@@ -3124,8 +3153,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>政大師生教職員優惠</div>
           <div class="feature-en" lang="en">NCCU Students, Faculty &amp; Staff Discount</div>
         </div>
-      </div>
-      <div class="feature-row">
+      </li>
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3.2 18.5 6v5.3c0 4.6-2.9 7.9-6.5 9.5-3.6-1.6-6.5-4.9-6.5-9.5V6L12 3.2Z"/>
@@ -3136,8 +3165,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>軍警醫護優惠</div>
           <div class="feature-en" lang="en">Military, Police &amp; Medical Discount</div>
         </div>
-      </div>
-      <div class="feature-row">
+      </li>
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
             <circle cx="12" cy="12" r="9"/>
@@ -3148,8 +3177,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>停車</div>
           <div class="feature-en" lang="en">Parking</div>
         </div>
-      </div>
-      <div class="feature-row">
+      </li>
+      <li class="feature-row">
         <div class="feature-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5.5 6c0-1.7 1.6-2.8 3.3-2.2"/>
@@ -3163,8 +3192,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="feature-zh"><span class="check">✓</span>淋浴</div>
           <div class="feature-en" lang="en">Shower</div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </section>
 
@@ -3238,10 +3267,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2 class="section-title">交通方式</h2>
     <div class="section-title-en" lang="en">Getting Here</div>
     <div class="access-map">
-      <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%9C%A8%E6%9F%B5%E6%8C%89%E6%91%A9%EF%BD%9CYU%20Body%20Studio&amp;destination_place_id=ChIJ40BlnL2rQjQRe56yrwmgKEg" target="_blank" rel="noopener"><svg class="map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Google 地圖・規劃路線 · Directions<!-- Lucide "search" (lucide-static 0.460.0), ISC, https://lucide.dev/license --><svg class="map-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
+      <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%9C%A8%E6%9F%B5%E6%8C%89%E6%91%A9%EF%BD%9CYU%20Body%20Studio&amp;destination_place_id=ChIJ40BlnL2rQjQRe56yrwmgKEg" target="_blank" rel="noopener"><svg class="map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Google 地圖・規劃路線 · <span lang="en">Directions</span><!-- Lucide "search" (lucide-static 0.460.0), ISC, https://lucide.dev/license --><svg class="map-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
     </div>
-    <div class="transit">
-      <div class="transit-row">
+    <ul class="transit" role="list">
+      <li class="transit-row">
         <div class="transit-icon" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="3.5" width="12" height="13" rx="3"/>
@@ -3255,8 +3284,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="transit-zh"><b>捷運動物園站・貓空纜車動物園站</b><br><span class="nw">公車約 6 分鐘・</span><span class="nw">YouBike 約 5 分鐘</span></div>
           <div class="transit-en" lang="en">Taipei Zoo MRT / Maokong Gondola Taipei Zoo Station — 6 min by bus or 5 min by YouBike</div>
         </div>
-      </div>
-      <div class="transit-row">
+      </li>
+      <li class="transit-row">
         <div class="transit-icon" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="5" y="3.5" width="14" height="13.5" rx="2.5"/>
@@ -3270,8 +3299,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="transit-zh"><b>公車</b>　282、66、棕6、棕15、<span class="nw">羅斯福路幹線（236）</span><br><span class="nw">「萬興國小」站下車，</span><span class="nw">步行約 2 分鐘</span></div>
           <div class="transit-en" lang="en">Bus 282, 66, Brown 6, Brown 15 or Roosevelt Rd. Main Line (236) to Wanxing Elementary School stop, then a 2-min walk</div>
         </div>
-      </div>
-      <div class="transit-row">
+      </li>
+      <li class="transit-row">
         <div class="transit-icon" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="6" cy="15.5" r="3.5"/>
@@ -3283,8 +3312,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="transit-zh"><b>YouBike 2.0</b>　<span class="nw">「萬興國小」站，</span><span class="nw">步行約 2 分鐘</span></div>
           <div class="transit-en" lang="en">YouBike 2.0 Wanxing Elementary School station, a 2-min walk</div>
         </div>
-      </div>
-      <div class="transit-row">
+      </li>
+      <li class="transit-row">
         <div class="transit-icon" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="13" cy="4.5" r="1.6"/>
@@ -3295,8 +3324,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="transit-zh"><b>政大</b>　<span class="nw">國立政治大學正門，</span><span class="nw">步行約 6 分鐘</span></div>
           <div class="transit-en" lang="en">A 6-min walk from the NCCU main gate</div>
         </div>
-      </div>
-      <div class="transit-row">
+      </li>
+      <li class="transit-row">
         <div class="transit-icon" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
             <circle cx="12" cy="12" r="9"/>
@@ -3307,8 +3336,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="transit-zh"><b>開車</b>　免費室內車位</div>
           <div class="transit-en" lang="en">Free indoor parking</div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </section>
 
@@ -3330,7 +3359,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </main>
 
-<footer>YU BODY STUDIO · MUZHA · TAIPEI<div class="foot-links"><a href="/privacy.html">隱私權說明</a></div></footer>
+<footer><span lang="en">YU BODY STUDIO · MUZHA · TAIPEI</span><div class="foot-links"><a href="/privacy.html">隱私權說明</a></div></footer>
 
 <audio id="bgm" src="yu.mp3" loop preload="none"></audio>
 <button type="button" id="musicBtn" class="music-btn" aria-label="播放背景音樂">
@@ -3926,7 +3955,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(member) html += '<div class="sched-member">' + (member.signedIn()
         ? '送出後會記錄在下方「我的預約」，等我們在 LINE 回覆確認'
         : '想在官網查看預約進度？先<button type="button" class="sched-login">用 LINE 登入</button>再送出（不登入也能直接傳送）') + '</div>';
-      if(!isPhone) html += '<div class="sched-qr" hidden><div class="sched-qr-code"></div><div class="sched-qr-text"><span class="nw">手機掃 QR Code</span> <span class="nw">自動帶入預約訊息</span><span class="en"><span class="nw">Scan with your phone</span> <span class="nw">to auto-fill it in LINE</span></span></div></div>';
+      if(!isPhone) html += '<div class="sched-qr" hidden><div class="sched-qr-code"></div><div class="sched-qr-text"><span class="nw">手機掃 QR Code</span> <span class="nw">自動帶入預約訊息</span><span class="en" lang="en"><span class="nw">Scan with your phone</span> <span class="nw">to auto-fill it in LINE</span></span></div></div>';
       el.pick.innerHTML = html;
       el.pick.hidden = false;
       var loginLink = el.pick.querySelector('.sched-login');
@@ -4283,8 +4312,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     tip.innerHTML = '<span role="status"></span><button type="button" class="member-tip-x" aria-label="關閉訊息" hidden>' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
     var tipText = tip.firstChild, tipX = tip.lastChild;
-    document.body.appendChild(btn);
-    document.body.appendChild(tip);
+    // They go in the page right after the menu (both are position:fixed, so
+    // they look the same wherever they sit): the Tab key then reaches the
+    // button second, where it looks to be, not last, after the footer.
+    var navEl = document.querySelector('nav.site-nav');
+    if(navEl && navEl.parentNode){
+      navEl.parentNode.insertBefore(btn, navEl.nextSibling);
+      navEl.parentNode.insertBefore(tip, btn.nextSibling);
+    } else {
+      document.body.appendChild(btn);
+      document.body.appendChild(tip);
+    }
     var lastSigned = null;
     function setBtn(){
       btn.innerHTML = state.signedIn ? CHECK_ICON + '我的預約' : CHAT_ICON + 'LINE 登入';
@@ -4315,7 +4353,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(had) try{ btn.focus({ preventScroll:true }); }catch(e){}
     });
     btn.addEventListener('click', function(){
-      if(state.signedIn) section.scrollIntoView({ block:'start' });
+      if(state.signedIn){
+        // like an entry of the menu: keyboard and screen-reader users carry
+        // on from the list, not from the top of the page
+        section.setAttribute('tabindex', '-1');
+        try{ section.focus({ preventScroll:true }); }catch(e){}
+        section.scrollIntoView({ block:'start' });
+      }
       else login('mine');
     });
 
@@ -4444,9 +4488,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var html = '<div class="mine-who"><span>' + (state.name ? esc(state.name) + '，你好' : '你好') + '</span>' +
         (state.inClient ? '' : '<button type="button" class="mine-text-btn mine-logout">登出</button>') + '</div>';
       html += up.length
-        ? '<ul class="mine-list">' + up.map(item).join('') + '</ul>'
+        ? '<ul class="mine-list" role="list">' + up.map(item).join('') + '</ul>'
         : '<div class="mine-empty">目前沒有即將到來的預約。在上方「可預約時段」選好時間送出，就會出現在這裡。</div>';
-      if(past.length) html += '<details class="mine-past"><summary>過去的預約（' + past.length + '）</summary><ul class="mine-list">' + past.map(item).join('') + '</ul></details>';
+      if(past.length) html += '<details class="mine-past"><summary>過去的預約（' + past.length + '）</summary><ul class="mine-list" role="list">' + past.map(item).join('') + '</ul></details>';
       html += '<div class="mine-note">預約以我們在 LINE 回覆確認為準。要改期或取消，請直接在 LINE 告訴我們。</div>';
       box.innerHTML = html;
       // the first list after signing in isn't announced; later changes are
