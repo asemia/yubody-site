@@ -489,7 +489,8 @@ function gtag_report_conversion(url) {
   }
   .promo-list .en{margin-left:4px; font-size:13px; color:var(--ink-soft);}
   .promo-dots{flex:1; border-bottom:1px dotted var(--accent); transform:translateY(-4px);}
-  /* Birthday / military-police-medical / NCCU discounts */
+  /* Birthday / military-police-medical / NCCU discounts (and, for December
+     2026, the Christmas one: li.promo-dec) */
   .promo-perks{margin-top:20px; padding-top:16px; border-top:1px solid var(--line);}
   .promo-perks-title{font-size:13px; letter-spacing:0.2em; color:var(--ink-soft);}
   .promo-perks-title .en{display:block; margin-top:2px; letter-spacing:0.25em; text-transform:uppercase; font-size:11px;}
@@ -3132,6 +3133,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="promo-perks">
         <div class="promo-perks-title">另有專屬優惠<span class="en" lang="en">Special Offers</span></div>
         <ul role="list">
+          <!-- 12 月聖誕優惠, the offer named at the end of the Christmas film.
+               Hidden in the page: the script under this section shows it
+               from 2026-12-01 to 2026-12-31 (Taiwan dates) and not after. -->
+          <li class="promo-dec" hidden><span class="check">✓</span>12 月聖誕優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Christmas offer, all December</span></li>
           <li><span class="check">✓</span>當月壽星優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Birthday month</span></li>
           <li><span class="check">✓</span>軍警醫護優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Military, Police &amp; Medical</span></li>
           <li><span class="check">✓</span>政大師生教職員優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">NCCU Students, Faculty &amp; Staff</span></li>
@@ -3158,6 +3163,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 <script>
+  (function(){
+    // 12 月聖誕優惠 in the list of offers: on show from DEC_FROM to DEC_UNTIL
+    // (Taiwan dates) and hidden before and after, so it takes itself down
+    // when December is over. This runs right after the list is parsed, so
+    // the line is there from the first paint.
+    //   ?dec=1 / ?dec=0 in the address force it on / off, for checking.
+    var DEC_FROM = '2026-12-01', DEC_UNTIL = '2026-12-31';
+    var li = document.querySelector('.promo-dec');
+    if(!li) return;
+    var asked = location.search.match(/[?&]dec=([01])\b/);
+    var today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    li.hidden = asked ? asked[1] === '0' : !(today >= DEC_FROM && today <= DEC_UNTIL);
+  })();
   (function(){
     // 聖誕動畫: the first tap swaps the poster for YouTube's player
     // (youtube-nocookie, autoplay) and pauses the background music so the
