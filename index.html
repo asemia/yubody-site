@@ -500,6 +500,64 @@ function gtag_report_conversion(url) {
   .promo-off{margin-left:8px; font-size:14px; color:var(--accent-deep); font-variant-numeric:tabular-nums; white-space:nowrap;}
   .promo-perks-note{margin-top:12px; font-size:13px; letter-spacing:0.04em; color:var(--accent-deep);}
   .promo-perks-note .en{display:block; margin-top:2px; font-size:12px; letter-spacing:0.08em; color:var(--ink-soft);}
+  /* 聖誕動畫 (2026-12): a card under the price box with the video and the
+     owner's December note. Only the poster loads with the page; YouTube's
+     player goes in on the first tap (see the script after #promo). */
+  .promo-video{
+    max-width:640px;
+    margin:28px auto 0;
+    padding:28px 22px 30px;
+    text-align:center;
+    background:rgba(246,244,238,0.94);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .promo-video-label{font-weight:inherit; font-size:13px; letter-spacing:0.2em; color:var(--ink-soft);}
+  .promo-video-frame{
+    position:relative;
+    margin-top:16px;
+    aspect-ratio:16/9;
+    border-radius:10px;
+    overflow:hidden;
+    background:#1d1b18;
+  }
+  .promo-video-frame iframe,
+  .promo-video-play,
+  .promo-video-play img{position:absolute; inset:0; width:100%; height:100%; border:0;}
+  .promo-video-play{display:block; padding:0; background:none; cursor:pointer;}
+  .promo-video-play img{object-fit:cover;}
+  .promo-video-play:focus-visible{outline:3px solid var(--accent-deep); outline-offset:-3px;}
+  .promo-video-icon{
+    position:absolute;
+    top:12px;
+    right:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 16px 8px 14px;
+    border-radius:999px;
+    background:rgba(20,18,16,0.72);
+    color:#fff;
+    font-size:14px;
+    letter-spacing:0.1em;
+    transition:background .2s ease;
+  }
+  .promo-video-icon::before{
+    content:"";
+    border-style:solid;
+    border-width:7px 0 7px 12px;
+    border-color:transparent transparent transparent #fff;
+  }
+  .promo-video-play:hover .promo-video-icon,
+  .promo-video-play:focus-visible .promo-video-icon{background:var(--accent-deep);}
+  .promo-video-text{margin-top:20px; font-size:15px; line-height:1.95; letter-spacing:0.06em; color:var(--ink);}
+  .promo-video-text p + p{margin-top:14px;}
+  /* a long line breaks only at its space, never mid-phrase */
+  .promo-video-text span{display:inline-block;}
+  @media (max-width:400px){
+    .promo-video{padding-left:16px; padding-right:16px;}
+    .promo-video-icon{top:8px; right:8px; padding:6px 12px 6px 11px; font-size:13px;}
+  }
   /* Credentials */
   /* (.cred-list, .feature-list and .transit are <ul role="list"> with <li>
      rows: a screen reader says how many items and can skip the lot) */
@@ -3075,8 +3133,51 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="promo-perks-note">可疊加使用<span class="en" lang="en">NT$100 off each · stackable</span></div>
       </div>
     </div>
+      <!-- 聖誕動畫 (2026-12). data-yt = the YouTube video id. -->
+      <div class="promo-video">
+        <h3 class="promo-video-label">聖誕動畫　<span lang="en">CHRISTMAS FILM</span></h3>
+        <div class="promo-video-frame">
+          <button type="button" class="promo-video-play" data-yt="3sNk554sY-8" aria-label="播放影片：小黑的十二月大冒險">
+            <img src="kuro-xmas.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+            <span class="promo-video-icon" aria-hidden="true">播放影片</span>
+          </button>
+        </div>
+        <div class="promo-video-text">
+          <p>12月，轉眼間又到了歲末年終<br><span>跑快跑慢</span> <span>世界的齒輪都不曾停歇</span><br><span>在不斷變化的風景中</span> <span>總能抓到些什麼珍藏著</span><br><span>那些好好陪伴自己的時刻</span> <span>會給我們力量</span><br>支持我們繼續走下去</p>
+          <p><span>聖誕月</span> <span>祝福大家闔家安康</span><br>老闆們生意興隆<br>同學們期末考ALL PASS<br>考生們金榜題名<br>各項賽事都有好成績~</p>
+          <p>我們2027見</p>
+        </div>
+      </div>
   </div>
 </section>
+
+<script>
+  (function(){
+    // 聖誕動畫: the first tap swaps the poster for YouTube's player
+    // (youtube-nocookie, autoplay) and pauses the background music so the
+    // two don't play over each other (#musicBtn follows the audio's own
+    // pause event). The iframe asks for a referrer itself: the site-wide
+    // Referrer-Policy is same-origin, and YouTube refuses to play embeds
+    // that arrive without one. GA4 gets one video_play per tap.
+    var btn = document.querySelector('.promo-video-play');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-yt');
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+      f.title = '小黑的十二月大冒險';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      btn.replaceWith(f);
+      var bgm = document.getElementById('bgm');
+      if(bgm && !bgm.paused) bgm.pause();
+      if(typeof gtag === 'function'){
+        gtag('event', 'video_play', { send_to: 'G-6EM0KHESDS', video_id: id });
+      }
+    });
+  })();
+</script>
 
 <section id="about">
   <div class="wrap">
