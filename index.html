@@ -3365,11 +3365,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2 class="cta-title">加入 LINE 好友預約</h2>
     <div class="cta-title-en" lang="en">Book via LINE</div>
-    <a class="qr-box" href="https://line.me/ti/p/@291lycqc" target="_blank" rel="noopener" onclick="gtag_report_conversion();">
+    <a class="qr-box" href="https://lin.ee/WOj8fsF" data-line-route="qr" target="_blank" rel="noopener" onclick="gtag_report_conversion();">
       <img src="line-qr.png" alt="LINE QR code：加入 YU Body Studio 好友" width="260" height="260" loading="lazy">
     </a>
-    <div class="line-id"><a href="https://line.me/ti/p/@291lycqc" target="_blank" rel="noopener" onclick="gtag_report_conversion();">@yubody.studio</a></div>
-    <a class="cta-btn" href="https://line.me/ti/p/@291lycqc" target="_blank" rel="noopener" onclick="gtag_report_conversion();">
+    <div class="line-id"><a href="https://lin.ee/Vq8q8Cc" data-line-route="link" target="_blank" rel="noopener" onclick="gtag_report_conversion();">@yubody.studio</a></div>
+    <a class="cta-btn" href="https://lin.ee/Vq8q8Cc" data-line-route="link" target="_blank" rel="noopener" onclick="gtag_report_conversion();">
       <span class="cta-btn-en en" lang="en">Add me on LINE</span>
       <span class="cta-btn-zh">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4872,6 +4872,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 <script>
   (function(){
+    // LINE friend-add routes (LINE Official Account Manager > 增加好友工具 >
+    // 加入好友管道, created 2026-12-03). Every lin.ee link adds the same
+    // account (@291lycqc); LINE counts which route each new friend came
+    // through (分析 > 好友 > 加入管道). The page ships the "一般瀏覽" routes.
+    // A visit that started from a Google Ads click (auto-tagging adds
+    // gclid / gbraid / wbraid / gad_source) switches to the "Google廣告"
+    // routes for the rest of that tab's session.
+    //   官網／按鈕與LINE ID／一般瀏覽   https://lin.ee/Vq8q8Cc
+    //   官網／按鈕與LINE ID／Google廣告  https://lin.ee/pKxopJl
+    //   官網／QR碼／一般瀏覽           https://lin.ee/WOj8fsF  line-qr.png
+    //   官網／QR碼／Google廣告          https://lin.ee/Y8eFRNF  line-qr-ads.png
+    // The links' onclick gtag_report_conversion() (Google Ads) is untouched.
+    var ADS = { link: 'https://lin.ee/pKxopJl', qr: 'https://lin.ee/Y8eFRNF', img: 'line-qr-ads.png' };
+    var fromAds = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
+    try{
+      if(fromAds) sessionStorage.setItem('yuFromAds', '1');
+      else fromAds = sessionStorage.getItem('yuFromAds') === '1';
+    }catch(e){}
+    if(!fromAds) return;
+    var links = document.querySelectorAll('a[data-line-route]');
+    for(var i = 0; i < links.length; i++){
+      var a = links[i], isQr = a.getAttribute('data-line-route') === 'qr';
+      a.setAttribute('href', isQr ? ADS.qr : ADS.link);
+      var img = isQr ? a.querySelector('img') : null;
+      if(img) img.setAttribute('src', ADS.img);
+    }
+  })();
+</script>
+<script>
+  (function(){
     // GA4 key events line_click / phone_click (marked as key events in GA4
     // property 555327222). The GA4 tag G-6EM0KHESDS is loaded by GTM, and
     // gtag() events with send_to reach it directly (verified 2026-10-24).
@@ -4884,7 +4914,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var href = a.getAttribute('href');
       // The schedule's send button reports booking_line_send itself
       if(a.classList.contains('sched-send')) return;
-      if(href.indexOf('line.me/') !== -1){
+      if(href.indexOf('line.me/') !== -1 || href.indexOf('lin.ee/') !== -1){
         // Which LINE entry was used: QR code, the @ID, the button, or a
         // link that names itself with data-cta
         var cta = a.getAttribute('data-cta') || (a.classList.contains('qr-box') ? 'qr' : (a.closest('.line-id') ? 'line_id' : 'button'));
