@@ -442,26 +442,7 @@ function gtag_report_conversion(url) {
     padding:44px 28px;
     max-width:460px;
     margin:0 auto;
-    position:relative;
   }
-  /* 「LINE 分享」 in the price card's top right corner: sends 木柵按摩 優惠方案
-     and a link to this section to a LINE friend (see the script after
-     #promo). Same paper and ink as the 「LINE 登入」 button, smaller, with a
-     share arrow instead of the chat bubble: landing on #promo puts it right
-     under that button, and the two shouldn't look alike. */
-  .promo-share{
-    position:absolute; top:10px; right:10px;
-    display:inline-flex; align-items:center; gap:4px;
-    height:28px; padding:0 10px 0 8px;
-    border:1px solid var(--line); border-radius:10px;
-    background:rgba(246,244,238,0.9);
-    color:var(--accent-deep); font-size:13px; letter-spacing:0.06em; white-space:nowrap; text-decoration:none;
-  }
-  /* a fingertip-sized target round the small button */
-  .promo-share::before{content:""; position:absolute; inset:-8px;}
-  .promo-share svg{width:15px; height:15px; flex:0 0 auto;}
-  @media (hover:hover){ .promo-share:hover{background:rgba(246,244,238,1); border-color:var(--accent);} }
-  .promo-share:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
   .promo-label{
     font-weight:inherit;
     font-size:13px;
@@ -512,6 +493,35 @@ function gtag_report_conversion(url) {
      2026, the Christmas one: li.promo-dec) */
   .promo-perks{margin-top:20px; padding-top:16px; border-top:1px solid var(--line);}
   .promo-perks-title{font-size:13px; letter-spacing:0.2em; color:var(--ink-soft);}
+  /* 另有專屬優惠 with 「LINE 分享」 to its right (under it if a phone is too
+     narrow for both) */
+  .promo-perks-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 12px;}
+  /* 「LINE 分享」: sends 木柵按摩 優惠方案 and a link to #promo to a LINE
+     friend (see the script after #promo). LINE green so it's seen at a
+     glance, a shade deeper than LINE's own #06C755 so the white text keeps
+     4.5 : 1, and the add-friend button's light sheen (ctaSheen). */
+  .promo-share{
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; gap:5px;
+    height:36px; padding:0 12px 0 10px;
+    border-radius:10px;
+    background:#00873c; color:#fff;
+    box-shadow:0 3px 12px rgba(0,135,60,0.3);
+    font-size:14px; letter-spacing:0.04em; white-space:nowrap; text-decoration:none;
+  }
+  .promo-share svg{width:18px; height:18px; flex:0 0 auto;}
+  .promo-share::after{
+    content:"";
+    position:absolute; top:0; bottom:0; left:0;
+    width:35%;
+    background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%);
+    transform:translateX(-150%) skewX(-18deg);
+    animation:ctaSheen 3.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @media (hover:hover){ .promo-share:hover{background:#00702f;} }
+  .promo-share:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
+  @media (prefers-reduced-motion: reduce){ .promo-share::after{animation:none; opacity:0;} }
   .promo-perks-title .en{display:block; margin-top:2px; letter-spacing:0.25em; text-transform:uppercase; font-size:11px;}
   .promo-perks ul{list-style:none; margin-top:10px;}
   .promo-perks li{padding:3px 0; font-size:15px; color:var(--ink);}
@@ -3141,9 +3151,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="promo">
   <div class="wrap">
     <div class="promo-box">
-      <!-- LINE share: LINE's web share page here; the script after #promo
-           puts phones on LINE's own share link (text included) instead -->
-      <a class="promo-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fyubody.tw%2F%3Fgo%3Dpromo%26utm_source%3Dline%26utm_medium%3Dsocial%26utm_campaign%3Dpromo_share" target="_blank" rel="noopener" aria-label="用 LINE 分享優惠方案"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16"/></svg>LINE 分享</a>
       <h2 class="promo-label">試營運優惠　<span lang="en">OPENING SPECIAL</span></h2>
       <div class="promo-price"><sup>NT$</sup>800</div>
       <div class="promo-old">原價 NT$1,200</div>
@@ -3157,7 +3164,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><span>3 小時 <span class="en" lang="en">3 hrs</span></span><span class="promo-dots" aria-hidden="true"></span><span>NT$2,100</span></li>
       </ul>
       <div class="promo-perks">
-        <div class="promo-perks-title">另有專屬優惠<span class="en" lang="en">Special Offers</span></div>
+        <div class="promo-perks-head">
+          <div class="promo-perks-title">另有專屬優惠<span class="en" lang="en">Special Offers</span></div>
+          <!-- LINE share: LINE's web share page here; the script after
+               #promo puts phones on LINE's own share link (text included) -->
+          <a class="promo-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fyubody.tw%2F%3Fgo%3Dpromo%26utm_source%3Dline%26utm_medium%3Dsocial%26utm_campaign%3Dpromo_share" target="_blank" rel="noopener" aria-label="用 LINE 分享優惠方案"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11.1c0 4 3.6 7.4 8.4 8l-.5 2.4c-.1.4.3.7.7.5 2.2-1.2 7.3-4.4 9.4-7.4C21.3 13.3 22 12.2 22 11.1 22 6.6 17.5 3 12 3z"/></svg>LINE 分享</a>
+        </div>
         <ul role="list">
           <!-- Lines with dates (data-from / data-until, Taiwan dates): the
                script under this section puts each one up and takes it down
@@ -3215,7 +3227,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
   })();
   (function(){
-    // 「LINE 分享」 (price card, top right). Phones: line.me/R/share opens
+    // 「LINE 分享」 (right of 另有專屬優惠). Phones: line.me/R/share opens
     // LINE's pick-a-friend screen with the text and link filled in. LINE for
     // PC can't take that link, so desktops keep the href in the page: LINE's
     // web share page (link only; it shows the page's title and picture).
