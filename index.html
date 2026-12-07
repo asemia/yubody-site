@@ -442,7 +442,26 @@ function gtag_report_conversion(url) {
     padding:44px 28px;
     max-width:460px;
     margin:0 auto;
+    position:relative;
   }
+  /* 「LINE 分享」 in the price card's top right corner: sends 木柵按摩 優惠方案
+     and a link to this section to a LINE friend (see the script after
+     #promo). Same paper and ink as the 「LINE 登入」 button, smaller, with a
+     share arrow instead of the chat bubble: landing on #promo puts it right
+     under that button, and the two shouldn't look alike. */
+  .promo-share{
+    position:absolute; top:10px; right:10px;
+    display:inline-flex; align-items:center; gap:4px;
+    height:28px; padding:0 10px 0 8px;
+    border:1px solid var(--line); border-radius:10px;
+    background:rgba(246,244,238,0.9);
+    color:var(--accent-deep); font-size:13px; letter-spacing:0.06em; white-space:nowrap; text-decoration:none;
+  }
+  /* a fingertip-sized target round the small button */
+  .promo-share::before{content:""; position:absolute; inset:-8px;}
+  .promo-share svg{width:15px; height:15px; flex:0 0 auto;}
+  @media (hover:hover){ .promo-share:hover{background:rgba(246,244,238,1); border-color:var(--accent);} }
+  .promo-share:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
   .promo-label{
     font-weight:inherit;
     font-size:13px;
@@ -498,6 +517,10 @@ function gtag_report_conversion(url) {
   .promo-perks li{padding:3px 0; font-size:15px; color:var(--ink);}
   .promo-perks .check{margin-right:5px; color:var(--accent-deep);}
   .promo-perks li .en{display:block; font-size:13px; letter-spacing:0.04em; color:var(--ink-soft);}
+  /* Terms under an offer's name (政大馬拉松優惠: what to show, when, how often) */
+  .promo-perks li .promo-cond{display:block; margin-top:2px; font-size:13px; line-height:1.7; letter-spacing:0.04em; color:var(--ink);}
+  /* narrow phones break a line only between these pieces */
+  .promo-cond span{display:inline-block;}
   .promo-off{margin-left:8px; font-size:14px; color:var(--accent-deep); font-variant-numeric:tabular-nums; white-space:nowrap;}
   .promo-perks-note{margin-top:12px; font-size:13px; letter-spacing:0.04em; color:var(--accent-deep);}
   .promo-perks-note .en{display:block; margin-top:2px; font-size:12px; letter-spacing:0.08em; color:var(--ink-soft);}
@@ -3118,6 +3141,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="promo">
   <div class="wrap">
     <div class="promo-box">
+      <!-- LINE share: LINE's web share page here; the script after #promo
+           puts phones on LINE's own share link (text included) instead -->
+      <a class="promo-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fyubody.tw%2F%3Fgo%3Dpromo%26utm_source%3Dline%26utm_medium%3Dsocial%26utm_campaign%3Dpromo_share" target="_blank" rel="noopener" aria-label="用 LINE 分享優惠方案"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16"/></svg>LINE 分享</a>
       <h2 class="promo-label">試營運優惠　<span lang="en">OPENING SPECIAL</span></h2>
       <div class="promo-price"><sup>NT$</sup>800</div>
       <div class="promo-old">原價 NT$1,200</div>
@@ -3133,10 +3159,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="promo-perks">
         <div class="promo-perks-title">另有專屬優惠<span class="en" lang="en">Special Offers</span></div>
         <ul role="list">
-          <!-- 12 月聖誕優惠, the offer named at the end of the Christmas film.
-               Hidden in the page: the script under this section shows it
-               from 2026-12-01 to 2026-12-31 (Taiwan dates) and not after. -->
-          <li class="promo-dec" hidden><span class="check">✓</span>12 月聖誕優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Christmas offer, all December</span></li>
+          <!-- Lines with dates (data-from / data-until, Taiwan dates): the
+               script under this section puts each one up and takes it down
+               by itself; data-key names the ?key=1 / ?key=0 that forces it.
+               12 月聖誕優惠, the offer named at the end of the Christmas
+               film: hidden in the page, on show 2026-12-01 to 2026-12-31. -->
+          <li class="promo-dec" data-key="dec" data-from="2026-12-01" data-until="2026-12-31" hidden><span class="check">✓</span>12 月聖誕優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Christmas offer, all December</span></li>
+          <!-- 政大馬拉松優惠 (owner, 2026-12-07): 2026 NCCU Marathon runners,
+               good from January to December 2027, once per person. On show
+               from now; taken down from 2028-01-01. -->
+          <li class="promo-run" data-key="run" data-until="2027-12-31"><span class="check">✓</span>政大馬拉松優惠<span class="promo-off">折 NT$100</span><span class="promo-cond"><span>出示 2026 政大馬拉松</span><span>號碼牌或參賽自拍照</span><br><span>2027 年 1～12 月適用，</span><span>每人限用一次</span></span><span class="en" lang="en">2026 NCCU Marathon runners: show your bib or race selfie · 2027, once per person</span></li>
           <li><span class="check">✓</span>當月壽星優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Birthday month</span></li>
           <li><span class="check">✓</span>軍警醫護優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">Military, Police &amp; Medical</span></li>
           <li><span class="check">✓</span>政大師生教職員優惠<span class="promo-off">折 NT$100</span><span class="en" lang="en">NCCU Students, Faculty &amp; Staff</span></li>
@@ -3164,17 +3196,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script>
   (function(){
-    // 12 月聖誕優惠 in the list of offers: on show from DEC_FROM to DEC_UNTIL
-    // (Taiwan dates) and hidden before and after, so it takes itself down
-    // when December is over. This runs right after the list is parsed, so
-    // the line is there from the first paint.
-    //   ?dec=1 / ?dec=0 in the address force it on / off, for checking.
-    var DEC_FROM = '2026-12-01', DEC_UNTIL = '2026-12-31';
-    var li = document.querySelector('.promo-dec');
-    if(!li) return;
-    var asked = location.search.match(/[?&]dec=([01])\b/);
+    // Offers with dates in the list of offers (li[data-until]): each is on
+    // show from data-from (or from now, if it has none) to data-until,
+    // Taiwan dates, and hidden before and after, so it takes itself down
+    // when its time is over:
+    //   12 月聖誕優惠  li.promo-dec  2026-12-01 to 2026-12-31
+    //   政大馬拉松優惠 li.promo-run  until 2027-12-31
+    // This runs right after the list is parsed, so the lines are right from
+    // the first paint. ?dec=1 / ?dec=0, ?run=1 / ?run=0 (the line's
+    // data-key) in the address force a line on / off, for checking.
     var today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    li.hidden = asked ? asked[1] === '0' : !(today >= DEC_FROM && today <= DEC_UNTIL);
+    var lines = document.querySelectorAll('.promo-perks li[data-until]');
+    for(var i = 0; i < lines.length; i++){
+      var li = lines[i], key = li.getAttribute('data-key');
+      var from = li.getAttribute('data-from') || '', until = li.getAttribute('data-until');
+      var asked = key && location.search.match(new RegExp('[?&]' + key + '=([01])\\b'));
+      li.hidden = asked ? asked[1] === '0' : !(today >= from && today <= until);
+    }
+  })();
+  (function(){
+    // 「LINE 分享」 (price card, top right). Phones: line.me/R/share opens
+    // LINE's pick-a-friend screen with the text and link filled in. LINE for
+    // PC can't take that link, so desktops keep the href in the page: LINE's
+    // web share page (link only; it shows the page's title and picture).
+    // The link carries UTM, so visits from shares show as line / social /
+    // promo_share in GA4, and ?go=promo lands on this section.
+    // GA4 gets share (method LINE), not line_click: the LINE-link listener
+    // further down skips .promo-share, so shares aren't counted as add-friend.
+    var a = document.querySelector('.promo-share');
+    if(!a) return;
+    var URL = 'https://yubody.tw/?go=promo&utm_source=line&utm_medium=social&utm_campaign=promo_share';
+    var TEXT = '木柵按摩 優惠方案';
+    var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    if(isPhone) a.href = 'https://line.me/R/share?text=' + encodeURIComponent(TEXT + '\n' + URL);
+    a.addEventListener('click', function(){
+      if(typeof gtag === 'function') gtag('event', 'share', { send_to:'G-6EM0KHESDS', method:'LINE', content_type:'promo', item_id:'promo' });
+    });
   })();
   (function(){
     // 聖誕動畫: the first tap swaps the poster for YouTube's player
@@ -4912,8 +4970,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var a = e.target.closest ? e.target.closest('a[href]') : null;
       if(!a || typeof gtag !== 'function') return;
       var href = a.getAttribute('href');
-      // The schedule's send button reports booking_line_send itself
-      if(a.classList.contains('sched-send')) return;
+      // The schedule's send button reports booking_line_send itself, and
+      // the promo's 「LINE 分享」 reports share: neither is an add-friend click
+      if(a.classList.contains('sched-send') || a.classList.contains('promo-share')) return;
       if(href.indexOf('line.me/') !== -1 || href.indexOf('lin.ee/') !== -1){
         // Which LINE entry was used: QR code, the @ID, the button, or a
         // link that names itself with data-cta
