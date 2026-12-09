@@ -2315,15 +2315,47 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     sh.style.width = sh.style.height = A.width + 'px';
     document.body.appendChild(sh);
     var cx = 42 + Math.random() * 16, cy = 52 + Math.random() * 14;
-    var rim = [[0,0],[38,0],[72,0],[100,0],[100,34],[100,70],[100,100],[60,100],[26,100],[0,100],[0,62],[0,28]];
-    var pieces = rim.map(function(p1, n){
-      var p2 = rim[(n + 1) % rim.length], mx = (p1[0] + p2[0] + cx) / 3, my = (p1[1] + p2[1] + cy) / 3;
+    /* Fine shards: rays from the crack to the edge, each wedge broken again
+       into three rings (small near the crack, larger toward the rim), so the
+       frame goes in sixty-odd slivers instead of a dozen slabs. Paper dust
+       flies with them. */
+    var RAYS = 22, rays = [], pieces = [], TONES = ['#fbf9f4', '#f7f4ec', '#f2eee4', '#fdfcf8'], n, k;
+    for(n = 0; n < RAYS; n++){
+      var a = (n + 0.15 + Math.random() * 0.7) / RAYS * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
+      // where this ray leaves the square
+      var tx = dx > 0 ? (100 - cx) / dx : dx < 0 ? -cx / dx : 1e9, ty = dy > 0 ? (100 - cy) / dy : dy < 0 ? -cy / dy : 1e9, tt = Math.min(tx, ty);
+      rays.push({r:[cx + dx * tt, cy + dy * tt], e:tx < ty ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3),      // edge: right, bottom, left, top
+                 f1:0.2 + Math.random() * 0.16, f2:0.5 + Math.random() * 0.2});
+    }
+    var CORNER = [[100,100], [0,100], [0,0], [100,0]];
+    function along(ry, f){ return [cx + (ry.r[0] - cx) * f, cy + (ry.r[1] - cy) * f]; }
+    function shard(pts){
+      var mx = 0, my = 0, d = '', i2;
+      for(i2 = 0; i2 < pts.length; i2++){ mx += pts[i2][0]; my += pts[i2][1]; d += (i2 ? 'L' : 'M') + pts[i2][0].toFixed(1) + ' ' + pts[i2][1].toFixed(1); }
+      mx /= pts.length; my /= pts.length;
       var g = el('g', {}, sh);
-      el('path', {d:'M' + cx.toFixed(1) + ' ' + cy.toFixed(1) + 'L' + p1[0] + ' ' + p1[1] + 'L' + p2[0] + ' ' + p2[1] + 'Z',
-                  fill:'#fbf9f4', stroke:'#a8a291', 'stroke-width':'0.9', 'stroke-linejoin':'round'}, g);
-      var ang = Math.atan2(my - cy, mx - cx), sp = 60 + Math.random() * 80;
-      return {g:g, mx:mx, my:my, vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp - 45, vr:(Math.random() - 0.5) * 300};
-    });
+      var path = el('path', {d:d + 'Z', fill:TONES[(Math.random() * TONES.length) | 0], stroke:'#a8a291', 'stroke-width':'0.45', 'stroke-linejoin':'round', 'stroke-opacity':'0'}, g);
+      var dist = Math.sqrt((mx - cx) * (mx - cx) + (my - cy) * (my - cy)), ang = Math.atan2(my - cy, mx - cx) + (Math.random() - 0.5) * 0.5;
+      var sp = (55 + Math.random() * 85) * (0.55 + dist / 70);
+      pieces.push({g:g, p:path, mx:mx, my:my, dist:dist, late:dist / 100 * 0.13,                  // the break runs outward from the crack
+                   vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp - 30 - Math.random() * 40,
+                   vr:(Math.random() - 0.5) * (360 + 520 * (1 - dist / 75)), life:0.75 + Math.random() * 0.45, tilt:0.5 + Math.random() * 0.5});
+    }
+    for(n = 0; n < RAYS; n++){
+      var r1 = rays[n], r2 = rays[(n + 1) % RAYS];
+      shard([[cx, cy], along(r1, r1.f1), along(r2, r2.f1)]);
+      shard([along(r1, r1.f1), along(r1, r1.f2), along(r2, r2.f2), along(r2, r2.f1)]);
+      var outer = [along(r1, r1.f2), r1.r];
+      if(r1.e !== r2.e) outer.push(CORNER[r1.e]);
+      outer.push(r2.r, along(r2, r2.f2));
+      shard(outer);
+    }
+    var dust = [];
+    for(k = 0; k < 30; k++){
+      var ry = rays[(Math.random() * RAYS) | 0], at = along(ry, 0.1 + Math.random() * 0.85), da = Math.random() * Math.PI * 2, ds = 30 + Math.random() * 120;
+      dust.push({c:el('circle', {cx:at[0].toFixed(1), cy:at[1].toFixed(1), r:(0.35 + Math.random() * 0.8).toFixed(2), fill:'#cfc9b8', opacity:'0'}, sh),
+                 vx:Math.cos(da) * ds, vy:Math.sin(da) * ds - 50, life:0.5 + Math.random() * 0.5});
+    }
     btn.classList.add('is-shattered');
     if(fig0) fig0.hide(true);
     setTimeout(function(){ btn.classList.remove('is-shattered'); if(fig0) fig0.hide(false); if(sh.parentNode) sh.parentNode.removeChild(sh); }, 2400);
@@ -2338,12 +2370,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var t = now - t0, tau = (t - CRACK) / 1000;
       pieces.forEach(function(pc){
         if(tau < 0){
-          var j = 1.4 * t / CRACK;
+          // the crack lines spread out from the middle before anything moves
+          var j = 1.1 * t / CRACK;
+          pc.p.setAttribute('stroke-opacity', clamp(t / CRACK * 1.9 - pc.dist / 80).toFixed(2));
           pc.g.setAttribute('transform', 'translate(' + ((Math.random() - 0.5) * j).toFixed(2) + ' ' + ((Math.random() - 0.5) * j).toFixed(2) + ')');
           return;
         }
-        pc.g.setAttribute('transform', 'translate(' + (pc.vx * tau).toFixed(1) + ' ' + (pc.vy * tau + 280 * tau * tau).toFixed(1) + ') rotate(' + (pc.vr * tau).toFixed(1) + ' ' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ')');
-        pc.g.style.opacity = Math.max(0, 1 - tau / 0.9);
+        var u = tau - pc.late;
+        if(u < 0) return;
+        pc.p.setAttribute('stroke-opacity', '1');
+        // each sliver tumbles: it turns, and thins as it tips edge-on
+        var sq = 1 - 0.5 * pc.tilt * (1 - Math.cos(u * 9 * pc.tilt)) / 2;
+        pc.g.setAttribute('transform', 'translate(' + (pc.vx * u).toFixed(1) + ' ' + (pc.vy * u + 300 * u * u).toFixed(1) + ') rotate(' + (pc.vr * u).toFixed(1) + ' ' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ') translate(' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ') scale(1 ' + sq.toFixed(3) + ') translate(' + (-pc.mx).toFixed(1) + ' ' + (-pc.my).toFixed(1) + ')');
+        pc.g.style.opacity = Math.max(0, 1 - Math.pow(u / pc.life, 1.6));
+      });
+      if(tau >= 0) dust.forEach(function(dd){
+        dd.c.setAttribute('transform', 'translate(' + (dd.vx * tau).toFixed(1) + ' ' + (dd.vy * tau + 220 * tau * tau).toFixed(1) + ')');
+        dd.c.setAttribute('opacity', Math.max(0, 0.9 * (1 - tau / dd.life)).toFixed(2));
       });
       // free fall: slow at first, then faster, and a dead stop
       var f = clamp((t - DROP) / (HIT - DROP)), e = f * f;
