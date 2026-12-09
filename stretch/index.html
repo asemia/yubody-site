@@ -965,10 +965,12 @@
     box-shadow:0 8px 14px -10px rgba(43,48,43,0.28);
   }
   .fig-cap{
-    position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
+    position:absolute; left:50%; top:100%; margin-top:2px; transform:translateX(-50%);   /* under the floor line, clear of the feet */
     padding:1px 10px; border-radius:10px; background:rgba(246,244,238,0.92); border:1px solid var(--line);
     font-size:12.5px; letter-spacing:0.14em; color:var(--accent-deep); white-space:nowrap;
   }
+  .slide-fig.has-cap{margin-bottom:30px;}
+  .slide-fig.has-cap.is-stuck::before{bottom:-36px;}
   @media (max-width:899px){
     .slide-fig{width:min(176px, 58%);}
     .top{padding-top:54px;}
@@ -1022,6 +1024,7 @@
     .deck{--w:min(820px, calc(100vw - 140px)); gap:22px;}
     .slide{display:grid; grid-template-columns:270px 1fr; column-gap:30px; align-items:start; padding:26px 30px 26px 22px;}
     .slide .slide-fig{grid-row:1 / span 2; width:100%; align-self:center;}
+    .slide .slide-fig.has-cap{margin-bottom:0;}
     .slide.slide-seal{display:flex;}
   }
 </style>
@@ -1988,7 +1991,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(born){ doll(svg); fig.classList.add('is-born'); }
       if(n === 0 && !still){ fg.set(m.rest); fg.glow(0); } else { fg.set(m.to); fg.glow(1); }
       var cap = null;
-      if(m.vars){ cap = document.createElement('div'); cap.className = 'fig-cap'; cap.textContent = m.vars[0]; fig.appendChild(cap); }
+      if(m.vars){ cap = document.createElement('div'); cap.className = 'fig-cap'; cap.textContent = m.vars[0]; fig.appendChild(cap); fig.classList.add('has-cap'); }
       live.push({fg:fg, m:m, el:fig, cap:cap, v:0, t0:performance.now() + (born ? 2000 : 500)});
 
       var head = document.createElement('div');
