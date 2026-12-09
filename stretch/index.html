@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Tracking loads only on the live site, so local previews stay out of the
+     reports. Same GTM container and Google Ads tag as the home page. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  var YU_LIVE = location.hostname === 'yubody.tw';
+  if(YU_LIVE){
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NTN4S23Z');
+    (function(){
+      var s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18472576684';
+      document.head.appendChild(s);
+    })();
+    gtag('js', new Date());
+    gtag('config', 'AW-18472576684');
+  }
+  // LINE buttons open a new tab, so (as on the home page) this only reports
+  // the conversion and never navigates.
+  function gtag_report_conversion(){
+    if(!YU_LIVE) return;
+    gtag('event', 'conversion', {'send_to': 'AW-18472576684/IJPOCM7L5oMdEKzNtOhE', 'value': 1.0, 'currency': 'TWD'});
+  }
+  function yuEvent(name, params){
+    if(!YU_LIVE) return;
+    params = params || {};
+    params.send_to = 'G-6EM0KHESDS';
+    gtag('event', name, params);
+  }
+</script>
+<title>留白帖｜久坐肩頸、跑步後、爬山後的伸展小卡｜YU Body Studio 木柵按摩</title>
+<meta name="description" content="坐了一整天、剛跑完步、打完球、爬完山？選一個今天的情境，或點一下覺得緊的地方，留白帖會給你三到四個伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。">
+<link rel="canonical" href="https://yubody.tw/stretch/">
+<link rel="preload" as="image" href="/hero-mountains.avif" type="image/avif" fetchpriority="high">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YU Body Studio">
+<meta property="og:title" content="留白帖｜今天的伸展小卡 — YU Body Studio 木柵按摩">
+<meta property="og:description" content="選一個今天的情境，或點一下覺得緊的地方，拿到三到四個伸展動作。">
+<meta property="og:image" content="https://yubody.tw/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://yubody.tw/stretch/">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="/favicon.ico?v=20261109" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=20261109" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261109">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"></noscript>
+
+<style>
+  /* Paper, ink and the misty backdrop are the home page's (index.html);
+     keep the two in step when either changes. */
+  :root{
+    --paper:#eeebe2;
+    --paper-soft:#f6f4ee;
+    --ink:#2b302b;
+    --ink-soft:#3e443b;
+    --line:#c7c2b3;
+    --accent:#6b7263;
+    --accent-deep:#3f453d;
+    /* ochre wash: where a stretch is felt, and what is picked */
+    --ochre:#a9692f;
+    --fog-boost:1;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  @media (prefers-reduced-motion: no-preference){
+    html{scroll-behavior:smooth;}
+  }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Serif TC', serif;
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  .en{font-family:'Cormorant Garamond', serif;}
+  .wrap{max-width:720px; margin:0 auto; padding:0 24px;}
+  .kicker{
+    font-family:'Cormorant Garamond', serif;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    font-size:12px;
+    font-weight:500;
+    color:var(--ink-soft);
+  }
+  .divider{width:40px; height:1px; background:var(--line); margin:20px auto;}
+
+  /* Backdrop (from the home page, without birds, rain and tree sway) */
+  .site-bg{
+    position:fixed;
+    top:-12vh; left:0; right:0;
+    height:124vh;
+    z-index:0;
+    overflow:hidden;
+  }
+  .scene-photo{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:50% 72%;
+    filter:sepia(0.1) saturate(1) hue-rotate(18deg) brightness(1.18) contrast(0.96);
+  }
+  .scene-tint{
+    position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(238,235,226,0.55) 0%, rgba(238,235,226,0.04) 26%, rgba(238,235,226,0.04) 30%, rgba(238,235,226,0.57) 55%, rgba(238,235,226,0.65) 68%, rgba(238,235,226,0.91) 100%),
+      linear-gradient(180deg, rgba(238,235,226,0.14), rgba(217,213,199,0.16));
+    pointer-events:none;
+  }
+  .fog-layer{
+    position:absolute;
+    background:
+      radial-gradient(ellipse 24% 26% at 30% 42%, rgba(255,255,252,0.98) 0%, rgba(250,248,242,0.5) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 22% 24% at 62% 30%, rgba(255,255,252,0.94) 0%, rgba(250,248,242,0.44) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 17% 22% at 78% 58%, rgba(255,255,252,0.85) 0%, rgba(250,248,242,0.36) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 22% 24% at 46% 66%, rgba(255,255,252,0.88) 0%, rgba(250,248,242,0.4) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 16% 22% at 20% 58%, rgba(255,255,252,0.75) 0%, rgba(250,248,242,0.3) 50%, rgba(250,248,242,0) 100%);
+    opacity:calc(var(--fog-op) * var(--fog-boost, 1));
+    will-change:transform;
+    pointer-events:none;
+  }
+  .fog-1{ width:75vw; min-width:280px; height:34vw; min-height:130px; top:8%; left:3%; --fog-op:0.9; animation:driftRight 13s ease-in-out infinite; animation-delay:-1.1s; }
+  .fog-2{ width:65vw; min-width:240px; height:30vw; min-height:110px; top:36%; left:48%; --fog-op:0.78; animation:driftLeft 15.5s ease-in-out infinite; animation-delay:-3.3s; }
+  .fog-3{ width:85vw; min-width:300px; height:36vw; min-height:140px; top:60%; left:2%; --fog-op:0.78; animation:driftRight 17.5s ease-in-out infinite; animation-delay:-6.05s; }
+  .fog-4{ width:55vw; min-width:220px; height:26vw; min-height:100px; top:74%; left:52%; --fog-op:0.65; animation:driftLeft 11.5s ease-in-out infinite; animation-delay:-2.2s; }
+  .fog-5{ width:40vw; min-width:180px; height:20vw; min-height:80px; top:24%; left:20%; --fog-op:0.6; animation:driftRight 10.5s ease-in-out infinite; animation-delay:-4.4s; }
+  .fog-6{ width:60vw; min-width:230px; height:27vw; min-height:105px; top:66%; left:44%; --fog-op:0.5; animation:driftLeft 24s ease-in-out infinite; animation-delay:-7.7s; }
+  @media (max-width:600px){ :root{ --fog-boost:1.55; } }
+  @keyframes driftRight{
+    0%{ transform:translateX(-3vw) translateY(4px) scale(0.92) rotate(-0.4deg); opacity:0; }
+    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    50%{ transform:translateX(6vw) translateY(-10px) scale(1.05) rotate(0.6deg); }
+    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    100%{ transform:translateX(15vw) translateY(-22px) scale(1.16) rotate(1.6deg); opacity:0; }
+  }
+  @keyframes driftLeft{
+    0%{ transform:translateX(3vw) translateY(-4px) scale(0.92) rotate(0.4deg); opacity:0; }
+    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    50%{ transform:translateX(-6vw) translateY(10px) scale(1.05) rotate(-0.6deg); }
+    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    100%{ transform:translateX(-15vw) translateY(20px) scale(1.16) rotate(-1.6deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .fog-layer{ animation-play-state:paused; }
+  }
+
+  /* Top left: back to the home page, the frosted paper of its menu button */
+  .home-link{
+    position:fixed; top:calc(env(safe-area-inset-top, 0px) + 14px); left:14px; z-index:5;
+    display:inline-flex; align-items:center; gap:6px;
+    height:40px; padding:0 14px 0 10px;
+    border:1px solid var(--line); border-radius:14px;
+    background:rgba(246,244,238,0.82);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    box-shadow:0 4px 18px rgba(43,48,43,0.12);
+    color:var(--accent-deep); font-size:14px; letter-spacing:0.08em; text-decoration:none;
+  }
+  .home-link svg{width:16px; height:16px;}
+  .home-link:hover{background:rgba(246,244,238,0.96);}
+  .home-link:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
+
+  /* Hero */
+  .hero{
+    position:relative; z-index:1;
+    min-height:64vh;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    padding:96px 24px 48px;
+  }
+  .hero-content{
+    max-width:640px;
+    padding:44px 36px;
+    background:radial-gradient(ellipse farthest-side at center, rgba(238,235,226,0.82) 0%, rgba(238,235,226,0.58) 45%, rgba(238,235,226,0.18) 78%, rgba(238,235,226,0) 100%);
+  }
+  .hero h1{
+    font-size:clamp(34px,7vw,52px);
+    font-weight:700;
+    letter-spacing:0.28em;
+    margin-right:-0.28em;
+    line-height:1.4;
+  }
+  .hero-sub{
+    font-family:'Cormorant Garamond', serif;
+    font-size:clamp(13px,2vw,16px);
+    letter-spacing:0.38em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+  .hero-zh{margin-top:30px; font-size:clamp(15px,2.4vw,17px); letter-spacing:0.04em;}
+  .hero-zh p{margin:2px 0;}
+  .hero-en{
+    margin-top:14px;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:clamp(14px,2.2vw,16px);
+    color:var(--ink-soft);
+  }
+
+  section{
+    position:relative; z-index:1;
+    padding:64px 0;
+    border-top:1px solid var(--line);
+    background:rgba(238,235,226,0.16);
+  }
+  /* the card takes the focus after a pick, without showing a ring */
+  section:focus{outline:none;}
+  .section-title{
+    text-align:center;
+    font-size:clamp(20px,3vw,24px);
+    font-weight:600;
+    letter-spacing:0.04em;
+    margin-bottom:8px;
+    text-shadow:0 1px 14px rgba(238,235,226,0.9);
+  }
+  .section-title-en{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:32px;
+    text-shadow:0 1px 12px rgba(238,235,226,0.9);
+  }
+
+  /* Step 1: what the day was like. One paper card, two ways to answer. */
+  .pick{
+    max-width:560px;
+    margin:0 auto;
+    padding:26px 22px 28px;
+    background:rgba(246,244,238,0.94);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .pick-label{
+    text-align:center;
+    font-size:13px;
+    letter-spacing:0.2em;
+    color:var(--ink-soft);
+  }
+  .pick-label-2{margin-top:22px;}
+  .days{
+    list-style:none;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:16px;
+  }
+  .day{
+    width:100%; min-height:60px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:rgba(255,255,255,0.4);
+    color:var(--ink);
+    font:inherit; text-align:left; line-height:1.5;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+  }
+  .day b{display:block; font-size:16px; font-weight:500; letter-spacing:0.04em;}
+  .day b, .day span{white-space:nowrap;}
+  .day span{display:block; margin-top:1px; font-size:13px; color:var(--ink-soft); letter-spacing:0.02em;}
+  @media (hover:hover){ .day:hover{border-color:var(--accent);} }
+  .day:focus-visible, .part:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
+  .day[aria-pressed="true"]{
+    background:var(--accent-deep);
+    border-color:var(--accent-deep);
+    color:var(--paper-soft);
+    box-shadow:0 6px 18px rgba(63,69,61,0.22);
+  }
+  .day[aria-pressed="true"] span{color:#c9d0c4;}
+
+  .pick-or{
+    display:flex; align-items:center; gap:14px;
+    margin:26px 0 6px;
+    font-size:13px; letter-spacing:0.2em; color:var(--ink-soft);
+  }
+  .pick-or::before, .pick-or::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  /* The two ink figures. A dot is a place that can feel tight. */
+  .bodies{display:flex; justify-content:center; gap:10px; margin-top:8px;}
+  .body{flex:0 1 190px; text-align:center;}
+  .body svg{display:block; width:100%; height:auto; overflow:visible;}
+  .body figcaption{margin-top:-4px; font-size:13px; letter-spacing:0.3em; margin-right:-0.3em; color:var(--ink-soft);}
+  .dot{cursor:pointer; -webkit-tap-highlight-color:transparent; outline:none;}
+  .dot .dot-ring{fill:#f6f4ee; stroke:var(--ochre); stroke-width:1.6; transition:fill .2s;}
+  .dot .dot-halo{fill:#e0913f; opacity:0.3; transform-box:fill-box; transform-origin:center; animation:dotPulse 3.2s ease-in-out infinite;}
+  .dot.is-on .dot-ring{fill:#e0913f; stroke:#f6f4ee;}
+  .dot.is-on .dot-halo{opacity:0.6; animation:none;}
+  .dot:focus-visible .dot-ring{stroke:var(--accent-deep); stroke-width:2.2;}
+  @keyframes dotPulse{
+    0%,100%{ transform:scale(0.75); opacity:0.2; }
+    50%{ transform:scale(1.15); opacity:0.42; }
+  }
+  @media (prefers-reduced-motion: reduce){ .dot .dot-halo{animation:none;} }
+
+  .parts{
+    list-style:none;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin-top:18px;
+  }
+  .part{
+    min-height:36px; padding:0 13px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:rgba(255,255,255,0.4);
+    color:var(--ink);
+    font:inherit; font-size:14px; letter-spacing:0.06em;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .2s, border-color .2s, color .2s;
+  }
+  @media (hover:hover){ .part:hover{border-color:var(--ochre);} }
+  .part[aria-pressed="true"]{background:var(--ochre); border-color:var(--ochre); color:#fff;}
+  .pick-hint{margin-top:14px; text-align:center; font-size:13px; letter-spacing:0.04em; color:var(--ink-soft);}
+
+  /* Step 2: the card that comes out */
+  .card-empty[hidden]{display:none;}
+  .card-empty{
+    max-width:460px; margin:0 auto;
+    text-align:center; font-size:15px; letter-spacing:0.04em;
+    text-shadow:0 1px 14px rgba(238,235,226,0.9);
+  }
+  .card-head{max-width:560px; margin:0 auto 22px; text-align:center;}
+  .card-line{font-size:17px; letter-spacing:0.05em; text-shadow:0 1px 14px rgba(238,235,226,0.9);}
+  .card-meta{margin-top:6px; font-size:13px; letter-spacing:0.14em; color:var(--ink-soft); text-shadow:0 1px 12px rgba(238,235,226,0.9);}
+  .moves{list-style:none; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+  .move{
+    display:grid;
+    grid-template-columns:132px 1fr;
+    gap:4px 18px;
+    padding:18px 20px 18px 14px;
+    background:rgba(246,244,238,0.94);
+    border:1px solid var(--line);
+    border-radius:14px;
+    animation:moveIn .5s ease both;
+  }
+  @keyframes moveIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:none; }
+  }
+  @media (prefers-reduced-motion: reduce){ .move{animation:none;} }
+  .move-fig{
+    grid-row:1 / span 2;
+    align-self:start;
+    aspect-ratio:1;
+    border-radius:10px;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255,255,255,0.7), rgba(255,255,255,0) 100%);
+  }
+  .move-fig svg{display:block; width:100%; height:100%;}
+  .move-no{font-family:'Cormorant Garamond', serif; font-size:13px; letter-spacing:0.24em; color:var(--ink-soft);}
+  .move-name{font-size:18px; font-weight:600; letter-spacing:0.06em; line-height:1.5;}
+  /* What it relaxes, and when to do it: said outright on every card */
+  .move-facts{margin-top:8px; font-size:14px; letter-spacing:0.03em; line-height:1.7;}
+  .move-facts div{display:flex; gap:10px; padding:2px 0;}
+  .move-facts dt{flex:0 0 auto; width:4.6em; color:var(--ink-soft); font-size:13px; letter-spacing:0.08em; padding-top:1px;}
+  .move-facts dd{flex:1; min-width:0;}
+  .move-part{
+    display:inline-block; padding:0 9px;
+    border-radius:6px;
+    background:rgba(169,105,47,0.14);
+    color:#74440f;
+    font-weight:500; letter-spacing:0.08em;
+  }
+  .card-key{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-top:10px; font-size:13px; letter-spacing:0.04em; color:var(--ink-soft);
+    text-shadow:0 1px 12px rgba(238,235,226,0.9);
+  }
+  .card-key i{
+    flex:0 0 auto; width:18px; height:18px; border-radius:50%;
+    background:radial-gradient(circle, rgba(217,138,60,0.95) 0%, rgba(217,138,60,0.5) 55%, rgba(217,138,60,0) 100%);
+  }
+
+  /* The little paper figure (小紙人): a brush draws it, then it melts into
+     the figure doing the stretch. .dl = a stroke that gets drawn. */
+  .doll{pointer-events:none; opacity:0; transform-box:fill-box; transform-origin:center;}
+  .doll path{fill:none; stroke:var(--accent-deep); stroke-linecap:round; stroke-linejoin:round;}
+  .doll .dl{stroke-dasharray:1; stroke-dashoffset:1; opacity:0;}
+  .doll .doll-paper{fill:#fbf9f4; stroke:none; opacity:0;}
+  .is-born .doll{animation:dollGo 2.1s ease both; animation-delay:var(--d, 0s);}
+  .is-born .doll .dl-head{animation:dollDraw .5s cubic-bezier(.45,0,.25,1) forwards; animation-delay:var(--d, 0s);}
+  .is-born .doll .dl-body{animation:dollDraw 1s cubic-bezier(.45,0,.25,1) forwards; animation-delay:calc(var(--d, 0s) + .3s);}
+  .is-born .doll .doll-paper{animation:paperIn .5s ease forwards; animation-delay:calc(var(--d, 0s) + .9s);}
+  .is-born .fig-g{animation:figIn .8s ease both; animation-delay:calc(var(--d, 0s) + 1.5s);}
+  @keyframes dollDraw{ from{ opacity:1; } to{ opacity:1; stroke-dashoffset:0; } }
+  @keyframes paperIn{ to{ opacity:1; } }
+  @keyframes dollGo{
+    0%{ opacity:1; transform:none; filter:blur(0); }
+    70%{ opacity:1; transform:none; filter:blur(0); }
+    100%{ opacity:0; transform:scale(1.1); filter:blur(4px); }
+  }
+  @keyframes figIn{ from{ opacity:0; } to{ opacity:1; } }
+  /* waiting in the empty card: drawn once, then it stays */
+  .card-wait{display:block; width:132px; height:132px; margin:0 auto 6px;}
+  .card-wait .doll{opacity:1;}
+  .card-wait.is-seen .dl-head{animation:dollDraw .6s cubic-bezier(.45,0,.25,1) forwards;}
+  .card-wait.is-seen .dl-body{animation:dollDraw 1.3s cubic-bezier(.45,0,.25,1) .4s forwards;}
+  .card-wait.is-seen .doll-paper{animation:paperIn .6s ease 1.3s forwards;}
+  .card-wait.is-seen{animation:waitSway 5s ease-in-out 2s infinite; transform-origin:50% 92%;}
+  @keyframes waitSway{ 0%,100%{ transform:rotate(-2deg); } 50%{ transform:rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .card-wait{animation:none;}
+    .card-wait .dl{stroke-dashoffset:0; opacity:1; animation:none;}
+    .card-wait .doll-paper{opacity:1; animation:none;}
+  }
+  .move-steps{margin-top:10px; padding-left:1.3em; font-size:15px; letter-spacing:0.02em; color:var(--ink-soft);}
+  .move-steps li{padding:1px 0;}
+  .move-steps li::marker{color:var(--accent); font-family:'Cormorant Garamond', serif;}
+  .move-hold{
+    margin-top:10px; padding-top:10px;
+    border-top:1px solid var(--line);
+    font-size:14px; letter-spacing:0.06em; color:var(--accent-deep);
+    font-variant-numeric:tabular-nums;
+  }
+  .move-note{margin-top:4px; font-size:13px; letter-spacing:0.02em; color:var(--ink-soft);}
+  @media (max-width:520px){
+    .move{grid-template-columns:128px 1fr; gap:4px 12px; padding:16px 14px 16px 10px;}
+    .move-body{grid-column:1 / -1; margin-top:6px;}
+    .move-facts dt{width:auto;}
+    .move-facts div{flex-direction:column; gap:0;}
+    .move-fig{grid-row:auto;}
+    .move-name{font-size:17px;}
+  }
+
+  .card-foot{max-width:560px; margin:22px auto 0; text-align:center;}
+  /* 「LINE 分享」: the green of the home page's share button */
+  .share{
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; gap:6px;
+    height:44px; padding:0 18px 0 14px;
+    border-radius:14px;
+    background:#00873c; color:#fff;
+    box-shadow:0 3px 12px rgba(0,135,60,0.3);
+    font-size:15px; letter-spacing:0.06em; white-space:nowrap; text-decoration:none;
+  }
+  .share svg{width:20px; height:20px; flex:0 0 auto;}
+  @media (hover:hover){ .share:hover{background:#00702f;} }
+  .share:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
+  .card-again{
+    display:block; width:max-content; margin:14px auto 0;
+    font-size:14px; letter-spacing:0.08em; color:var(--accent-deep);
+    text-underline-offset:3px; text-decoration-thickness:1px;
+    text-shadow:0 1px 12px rgba(238,235,226,0.9);
+  }
+
+  /* Notes: the home page's FAQ card */
+  .faq{
+    max-width:560px; margin:0 auto; padding:6px;
+    background:rgba(246,244,238,0.94);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .faq details + details{border-top:1px solid var(--line);}
+  .faq summary{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    min-height:52px; padding:12px 16px;
+    border-radius:8px;
+    font-size:16px; font-weight:500; letter-spacing:0.03em;
+    cursor:pointer; list-style:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .2s, color .2s;
+  }
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{
+    content:""; flex:0 0 auto;
+    width:8px; height:8px; margin:-4px 4px 0 0;
+    border-right:1.5px solid var(--accent-deep);
+    border-bottom:1.5px solid var(--accent-deep);
+    transform:rotate(45deg);
+    transition:transform .3s ease, margin .3s ease;
+  }
+  .faq details[open] > summary{color:var(--accent-deep);}
+  .faq details[open] > summary::after{transform:rotate(-135deg); margin-top:4px;}
+  @media (hover:hover){ .faq summary:hover{background:rgba(63,69,61,0.05);} }
+  .faq summary:focus-visible{outline:2px solid var(--accent-deep); outline-offset:-2px;}
+  .faq details p{padding:0 16px 14px; font-size:15px; letter-spacing:0.02em; color:var(--ink-soft);}
+  .faq details ul{padding:0 16px 14px 38px; font-size:15px; letter-spacing:0.02em; color:var(--ink-soft);}
+  .faq details li::marker{color:var(--accent);}
+  .faq details a{color:var(--accent-deep); text-underline-offset:3px; text-decoration-thickness:1px;}
+  .faq details p:has(+ ul){padding-bottom:4px;}
+  @media (max-width:400px){
+    .pick{padding:22px 14px 24px;}
+    .faq summary{padding:12px; font-size:15px;}
+    .faq details p{padding:0 12px 14px;}
+    .faq details ul{padding:0 12px 12px 32px;}
+  }
+  .notes-by{max-width:560px; margin:16px auto 0; text-align:center; font-size:13px; letter-spacing:0.04em; color:var(--ink-soft); text-shadow:0 1px 12px rgba(238,235,226,0.9);}
+
+  /* LINE block and footer: the home page's */
+  .cta{background:rgba(63,69,61,0.88); color:var(--paper-soft); padding:70px 0; border-top:none;}
+  .cta .wrap{text-align:center;}
+  .cta-title{font-size:clamp(22px,3.4vw,28px); font-weight:600; letter-spacing:0.05em;}
+  .cta-title-en{font-family:'Cormorant Garamond', serif; letter-spacing:0.3em; text-transform:uppercase; font-size:12px; color:#c9d0c4; margin-top:10px;}
+  .cta-text{max-width:420px; margin:22px auto 0; font-size:15px; letter-spacing:0.04em; color:#e4e7df;}
+  .cta-btn{
+    display:inline-block; margin-top:26px; padding:12px 28px;
+    border:1px solid var(--paper-soft); border-radius:14px;
+    color:var(--paper-soft); text-decoration:none;
+    letter-spacing:0.1em; font-size:14px;
+    transition:opacity .2s;
+    position:relative; overflow:hidden;
+    animation:ctaGlow 2.5s ease-in-out infinite;
+  }
+  .cta-btn::after{
+    content:""; position:absolute; top:0; bottom:0; left:0; width:35%;
+    background:linear-gradient(100deg, rgba(246,244,238,0) 0%, rgba(246,244,238,0.32) 50%, rgba(246,244,238,0) 100%);
+    transform:translateX(-150%) skewX(-18deg);
+    animation:ctaSheen 3.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @media (hover:hover){ .cta-btn:hover{opacity:0.7;} }
+  @keyframes ctaGlow{
+    0%,100%{ box-shadow:0 0 0 0 rgba(246,244,238,0), 0 0 6px rgba(246,244,238,0.25); }
+    50%{     box-shadow:0 0 0 3px rgba(246,244,238,0.12), 0 0 22px rgba(246,244,238,0.55); }
+  }
+  @keyframes ctaSheen{
+    0%{   transform:translateX(-150%) skewX(-18deg); }
+    70%{  transform:translateX(420%) skewX(-18deg); }
+    100%{ transform:translateX(420%) skewX(-18deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cta-btn{animation:none; box-shadow:0 0 0 2px rgba(246,244,238,0.12), 0 0 14px rgba(246,244,238,0.4);}
+    .cta-btn::after{animation:none; opacity:0;}
+  }
+  .cta-btn-en{display:block; font-size:12px; letter-spacing:0.3em;}
+  .cta-btn-zh{display:block; margin-top:4px; font-size:15px; letter-spacing:0.08em;}
+  .cta-links{margin-top:22px; font-size:14px; letter-spacing:0.08em;}
+  .cta-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .cta-links a:hover{color:var(--paper);}
+  footer{
+    position:relative; z-index:1;
+    text-align:center; padding:32px 0;
+    font-family:'Cormorant Garamond', serif;
+    font-size:12px; letter-spacing:0.2em;
+    background:rgba(63,69,61,0.96);
+    color:#c9d0c4;
+  }
+  .foot-links{margin-top:10px; font-family:'Noto Serif TC', serif; letter-spacing:0.1em;}
+  .foot-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .foot-links a:hover{color:var(--paper);}
+
+  /* ================= v2 (2026-12-10) =================
+     The page opens on the question. Two ways to answer, one at a time:
+     small paintings of the day, or the paper figure's own body. The card
+     is a deck swiped sideways, signed with a seal when every move is done. */
+  :root{
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .28  0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    --seal:#b23a2a;
+  }
+  .home-link{position:absolute;}
+  .top{position:relative; z-index:1; text-align:center; padding:66px 24px 0;}
+  .top-doll{display:block; width:76px; height:auto; margin:0 auto 4px; overflow:visible;}
+  /* above the title: a paper figure pounding herbs in a mortar */
+  .pounder{display:block; width:136px; height:auto; margin:0 auto 2px; overflow:visible; filter:drop-shadow(0 2px 2px rgba(43,48,43,0.16));}
+  .pd-paper{fill:#fdfcf8; stroke:#3f453d; stroke-width:2.2; stroke-linejoin:round;}
+  .pd-fold{fill:none; stroke:#c7c2b3; stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round;}
+  .pd-eye{fill:#3f453d;}
+  .pd-cuff{fill:none; stroke:#e0913f; stroke-width:2.6; stroke-linecap:round;}
+  .pd-wood{fill:#b9a27c; stroke:#3f453d; stroke-width:2; stroke-linejoin:round;}
+  .pd-bowl{fill:#d9d4c6; stroke:#3f453d; stroke-width:2.2; stroke-linejoin:round;}
+  .pd-bits ellipse{fill:#8a9a6c; opacity:0; animation:pdBits 1.15s infinite;}
+  .pd-blush{fill:#e0913f; opacity:0.4;}
+  /* the rabbit's outline is brushed: a pale wash under a darker, drier stroke */
+  .pounder .pd-nostroke{stroke:none;}
+  .pd-ink{fill:none; stroke:#23272a; stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round; filter:url(#brush);}
+  .pd-inkwash{fill:none; stroke:#3f453d; stroke-width:5.2; stroke-linecap:round; stroke-linejoin:round; opacity:0.2; filter:blur(1.1px);}
+  .pd-moon{fill:#f1e6c4; opacity:0.62;}
+  .pd-inner{fill:#f0c9a8;}
+  .pd-nose{fill:#c9705a;}
+  .pd-ear-l{transform-origin:50px 24px; animation:pdEarL 1.15s infinite;}
+  .pd-ear-r{transform-origin:72px 24px; animation:pdEarR 1.15s infinite;}
+  @keyframes pdEarL{0%,100%{transform:none;} 46%,56%{transform:rotate(-7deg);} 72%{transform:rotate(9deg) scaleY(0.95);} 88%{transform:rotate(-2deg);}}
+  @keyframes pdEarR{0%,100%{transform:none;} 46%,56%{transform:rotate(-5deg);} 74%{transform:rotate(11deg) scaleY(0.94);} 90%{transform:rotate(-2deg);}}
+  .pd-smile{fill:none; stroke:#3f453d; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
+  .pd-eye{transform-box:fill-box; transform-origin:center; animation:pdBlink 3.45s infinite;}
+  .pd-head{transform-origin:62px 76px; animation:pdHead 1.15s infinite;}
+  .pd-pow path{fill:none; stroke:#3f453d; stroke-width:1.6; stroke-linecap:round; opacity:0; animation:pdPow 1.15s infinite;}
+  @keyframes pdBlink{0%,93%,100%{transform:scaleY(1);} 96%{transform:scaleY(0.12);}}
+  @keyframes pdHead{0%,100%{transform:none;} 46%,56%{transform:rotate(-5deg) translateY(-1.5px);} 71%{transform:rotate(4.5deg) translateY(2.5px);} 86%{transform:rotate(-1.5deg);}}
+  @keyframes pdPow{0%,67%,88%,100%{opacity:0;} 72%{opacity:0.85;}}
+  .pd-pestle{animation:pdPestle 1.15s infinite;}
+  .pd-arms{transform-origin:78px 86px; animation:pdArms 1.15s infinite;}
+  .pd-fig{transform-origin:62px 121px; animation:pdFig 1.15s infinite;}
+  .pd-mortar{transform-origin:106px 124px; animation:pdMortar 1.15s infinite;}
+  @keyframes pdPestle{0%{transform:translateY(0); animation-timing-function:cubic-bezier(.3,0,.3,1);} 46%,56%{transform:translate(-4px,-17px); animation-timing-function:cubic-bezier(.7,0,1,.6);} 68%,100%{transform:translateY(0);}}
+  @keyframes pdArms{0%{transform:rotate(0); animation-timing-function:cubic-bezier(.3,0,.3,1);} 46%,56%{transform:rotate(-36deg); animation-timing-function:cubic-bezier(.7,0,1,.6);} 68%,100%{transform:rotate(0);}}
+  @keyframes pdFig{0%,100%{transform:none;} 46%,56%{transform:translateY(-4px) rotate(-3deg) scale(0.98,1.04);} 70%{transform:rotate(2deg) scale(1.04,0.93);} 84%{transform:none;}}
+  @keyframes pdMortar{0%,66%,86%,100%{transform:none;} 72%{transform:scale(1.06,0.92);}}
+  @keyframes pdBits{0%,67%{opacity:0; transform:translate(0,0);} 72%{opacity:1;} 100%{opacity:0; transform:translate(var(--x),-17px);}}
+  .is-still .pounder *{animation:none !important;}
+  @media (prefers-reduced-motion: reduce){ .pounder *{animation:none !important;} }
+  .top h1{
+    font-size:clamp(32px,7vw,46px); font-weight:700;
+    letter-spacing:0.28em; margin-right:-0.28em; line-height:1.3;
+    text-shadow:0 1px 14px rgba(238,235,226,0.9);
+  }
+  .top-sub span{display:inline-block;}
+  .top-sub{margin-top:6px; font-size:15px; letter-spacing:0.04em; color:var(--ink-soft); text-shadow:0 1px 12px rgba(238,235,226,0.9);}
+
+  #pick{border-top:none; background:transparent; padding:28px 0 52px;}
+  #pick .section-title-en{margin-bottom:18px;}
+  .tabs{
+    display:flex; max-width:340px; margin:0 auto 14px; padding:4px;
+    border:1px solid var(--line); border-radius:14px;
+    background:rgba(246,244,238,0.92);
+  }
+  .tabs button{
+    flex:1; height:40px; border:0; border-radius:10px;
+    background:transparent; color:var(--ink);
+    font:inherit; font-size:15px; letter-spacing:0.06em; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .2s, color .2s;
+  }
+  .tabs button[aria-selected="true"]{background:var(--accent-deep); color:var(--paper-soft);}
+  .tabs button:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
+  .pick[hidden]{display:none;}
+  .pick{padding:20px 18px 22px; background-image:var(--grain);}
+  .faq{background-image:var(--grain);}
+
+  /* The paintings: the paper figure in the middle of that kind of day */
+  .scenes{list-style:none; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 10px; margin-top:12px;}
+  @media (min-width:520px){ .scenes{grid-template-columns:repeat(4, 1fr);} }
+  .scene{
+    display:block; width:100%; padding:0; border:0; background:none;
+    font:inherit; color:var(--ink); text-align:center; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .scene-frame{
+    display:block; aspect-ratio:1;
+    border:1px solid #b9b3a2; border-radius:8px;
+    background:#fbf9f4 var(--grain);
+    box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 3px 10px rgba(43,48,43,0.08);
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s, opacity .7s ease;
+  }
+  .scene-frame svg{display:block; width:100%; height:100%;}
+  .scene-name{display:block; margin-top:5px; font-size:14px; letter-spacing:0.08em; white-space:nowrap;}
+  @media (hover:hover){ .scene:hover .scene-frame{transform:translateY(-2px); box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 8px 18px rgba(43,48,43,0.14);} }
+  .scene[aria-pressed="true"] .scene-frame{border-color:var(--accent-deep); box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 0 0 2px var(--accent-deep);}
+  .scene[aria-pressed="true"] .scene-name{font-weight:600; color:var(--accent-deep);}
+  .scene:focus-visible .scene-frame{outline:2px solid var(--accent-deep); outline-offset:3px;}
+  .scene-parts{display:block; margin-top:1px; font-size:12px; line-height:1.5; letter-spacing:0.02em; color:var(--accent); text-wrap:balance; word-break:keep-all;}
+  .scenes-wide{grid-template-columns:repeat(2, 1fr); gap:16px 14px;}
+  @media (min-width:520px){ .scenes-wide{grid-template-columns:repeat(4, 1fr); gap:14px 10px;} }
+  .pick-label-2{margin-top:24px;}
+
+  /* The paper figure, drawn by the brush once it is on screen */
+  .doll .doll-paper.doll-mark{fill:#b23a2a;}
+  .doll .doll-paper.doll-eye{fill:#3f453d;}
+  .is-back .doll-eye, .is-back .doll-mark, .is-back .fig-face{display:none;}
+  .body-doll.is-seen .dots{animation-delay:.25s !important;}
+  .paperdoll .doll{opacity:1;}
+  .paperdoll.is-seen .dl-head{animation:dollDraw .6s cubic-bezier(.45,0,.25,1) forwards;}
+  .paperdoll.is-seen .dl-body{animation:dollDraw 1.3s cubic-bezier(.45,0,.25,1) .4s forwards;}
+  .paperdoll.is-seen .doll-paper{animation:paperIn .6s ease 1.3s forwards;}
+  .top-doll.is-seen{animation:waitSway 5s ease-in-out 2s infinite; transform-origin:50% 92%;}
+  .body-doll{display:block; width:min(250px, 74%); height:auto; margin:2px auto 0; overflow:visible;}
+  .body-doll .dots{opacity:0;}
+  .body-doll.is-seen .dots{animation:paperIn .5s ease 1.5s forwards;}
+  .turn{transform-box:fill-box; transform-origin:center;}
+  .turn.is-turning{animation:turn .5s ease-in-out;}
+  @keyframes turn{ 0%,100%{ transform:scaleX(1); } 50%{ transform:scaleX(0.04); } }
+  .dot-name{
+    font-family:'Noto Serif TC', serif; font-size:9px; letter-spacing:0.04em;
+    fill:var(--ink); stroke:#fbf9f4; stroke-width:3px; paint-order:stroke;
+    opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  .dot.is-on .dot-name, .dot:focus-visible .dot-name{opacity:1;}
+  @media (hover:hover){ .dot:hover .dot-name{opacity:1;} }
+  .body-face{margin-top:-2px; text-align:center; font-size:13px; letter-spacing:0.3em; margin-right:-0.3em; color:var(--ink-soft);}
+  .flip{
+    display:block; margin:8px auto 0; height:36px; padding:0 14px;
+    border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,0.4);
+    font:inherit; font-size:14px; letter-spacing:0.08em; color:var(--ink); cursor:pointer;
+  }
+  .go{
+    display:block; margin:14px auto 0; height:46px; padding:0 26px;
+    border:0; border-radius:14px; background:var(--accent-deep); color:var(--paper-soft);
+    font:inherit; font-size:15px; letter-spacing:0.1em; cursor:pointer;
+    transition:opacity .2s;
+  }
+  .go:disabled{opacity:0.38; cursor:default;}
+  .flip:focus-visible, .go:focus-visible, .done:focus-visible, .arrow:focus-visible, .pip:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){
+    .paperdoll .dl{stroke-dashoffset:0; opacity:1; animation:none !important;}
+    .paperdoll .doll-paper{opacity:1; animation:none !important;}
+    .body-doll .dots{opacity:1; animation:none !important;}
+    .top-doll.is-seen, .turn.is-turning{animation:none;}
+  }
+
+  .is-still .paperdoll .dl{stroke-dashoffset:0; opacity:1; animation:none !important;}
+  .is-still .paperdoll .doll-paper{opacity:1; animation:none !important;}
+  .is-still .body-doll .dots{opacity:1; animation:none !important;}
+  .is-still .top-doll.is-seen{animation:none;}
+
+  /* The deck */
+  #card[hidden]{display:none;}
+  #card{padding:46px 0 52px;}
+  .deck{
+    --w:min(420px, calc(100vw - 64px));
+    position:relative;
+    display:flex; gap:14px;
+    overflow-x:auto; scroll-snap-type:x mandatory;
+    padding:6px calc((100% - var(--w)) / 2) 16px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .deck::-webkit-scrollbar{display:none;}
+  .deck:focus-visible{outline:2px solid var(--accent-deep); outline-offset:-2px;}
+  .slide{
+    flex:0 0 var(--w); scroll-snap-align:center;
+    display:flex; flex-direction:column;
+    padding:14px 20px 20px;
+    background:rgba(246,244,238,0.96) var(--grain);
+    border:1px solid var(--line); border-radius:14px;
+  }
+  .slide-fig{
+    width:min(230px, 72%); aspect-ratio:1; margin:0 auto;
+    background:radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255,255,255,0.75), rgba(255,255,255,0) 100%);
+  }
+  .slide-fig svg{display:block; width:100%; height:100%;}
+  .slide .move-no, .slide .move-name{text-align:center;}
+  .slide .move-name{font-size:20px;}
+  .slide .move-facts{margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
+  .slide .move-facts div{flex-direction:row; gap:10px;}
+  .slide .move-facts dt{width:4.6em;}
+  .move-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; margin-top:2px;}
+  .done{
+    position:relative; flex:none; height:38px; padding:0 16px; margin:0;
+    border:1px solid var(--accent-deep); border-radius:12px;
+    background:transparent; color:var(--accent-deep);
+    font:inherit; font-size:14px; letter-spacing:0.1em; cursor:pointer; white-space:nowrap;
+    transition:background-color .2s, color .2s;
+  }
+  .slide-body{flex:1;}
+  .done[aria-pressed="true"]{background:var(--accent-deep); color:var(--paper-soft);}
+  .done::after{content:""; position:absolute; left:-6px; right:-6px; top:-6px; bottom:-6px;}
+  /* done: a small seal lands on the card, the figure hops, paper scraps fly from the button */
+  .slide{position:relative;}
+  .done-seal{
+    position:absolute; top:16px; right:16px; width:46px; height:46px; border-radius:7px;
+    display:grid; place-items:center; background:var(--seal); color:#fdf3e7;
+    font-size:14px; font-weight:600; line-height:1.2; letter-spacing:0.04em; writing-mode:vertical-rl;
+    box-shadow:0 2px 6px rgba(178,58,42,0.28); opacity:0; transform:rotate(7deg); pointer-events:none;
+  }
+  .is-done-card .done-seal{opacity:0.93;}
+  .is-done-fx .done-seal{animation:doneStamp .5s cubic-bezier(.2,.9,.3,1.25) both;}
+  @keyframes doneStamp{
+    0%{opacity:0; transform:rotate(-8deg) scale(2.4);}
+    60%{opacity:1; transform:rotate(7deg) scale(0.92);}
+    100%{opacity:0.93; transform:rotate(7deg) scale(1);}
+  }
+  .is-done-fx .slide-fig svg{animation:doneHop .75s cubic-bezier(.3,.6,.4,1) .12s both;}
+  @keyframes doneHop{
+    0%,100%{transform:translateY(0);}
+    12%{transform:translateY(3px) scaleY(0.97);}
+    38%{transform:translateY(-14px);}
+    62%{transform:translateY(0);}
+    78%{transform:translateY(-5px);}
+  }
+  .is-done-fx .done{animation:donePress .45s ease both;}
+  @keyframes donePress{0%{transform:scale(1);} 35%{transform:scale(0.94);} 70%{transform:scale(1.04);} 100%{transform:scale(1);}}
+  /* done: the card turns to vapour. It wavers, lifts and thins out until
+     nothing is left; wisps of mist rise where it was. Then the next card
+     condenses out of the air. */
+  .slide.is-leaving{will-change:transform, opacity, filter; pointer-events:none;}
+  .slide.is-settling{transition:opacity .6s ease;}
+  .slide.is-arriving{animation:arrCard 1s cubic-bezier(.2,.7,.2,1) both;}
+  @keyframes arrCard{from{opacity:0; filter:blur(14px); transform:scale(1.035);}}
+  .slide:not(.slide-seal).is-arriving .slide-fig{animation:arrFig 1s cubic-bezier(.2,.7,.2,1) .3s both;}
+  .slide:not(.slide-seal).is-arriving > :nth-child(2){animation:arrUp .7s cubic-bezier(.2,.7,.2,1) .46s both;}
+  .slide:not(.slide-seal).is-arriving > :nth-child(3){animation:arrUp .7s cubic-bezier(.2,.7,.2,1) .56s both;}
+  .slide:not(.slide-seal).is-arriving > :nth-child(4){animation:arrUp .7s cubic-bezier(.2,.7,.2,1) .66s both;}
+  @keyframes arrFig{from{opacity:0; filter:blur(8px); transform:scale(0.93);}}
+  @keyframes arrUp{from{opacity:0; transform:translateY(14px);}}
+  .vapor{position:fixed; pointer-events:none; z-index:30;}
+  .vapor i{
+    position:absolute; border-radius:50%;
+    background:radial-gradient(circle, rgba(250,249,245,0.95) 0, rgba(214,216,208,0.5) 38%, rgba(214,216,208,0) 70%);
+    animation:puff 1.9s cubic-bezier(.2,.6,.3,1) both; animation-delay:var(--t);
+  }
+  @keyframes puff{0%{opacity:0; transform:translate(0,0) scale(0.45);} 25%{opacity:0.95;} 100%{opacity:0; transform:translate(var(--x), var(--y)) scale(2.1);}}
+  .burst{position:absolute; width:0; height:0; pointer-events:none; z-index:3;}
+  .burst i{
+    position:absolute; left:-4px; top:-3px; width:8px; height:6px; border-radius:1.5px;
+    background:var(--c); box-shadow:0 1px 1.5px rgba(43,48,43,0.22);
+    animation:scrap 1s cubic-bezier(.15,.7,.3,1) both; animation-delay:var(--t);
+  }
+  @keyframes scrap{
+    0%{opacity:0; transform:translate(0,0) rotate(0) scale(0.4);}
+    12%{opacity:1;}
+    70%{opacity:1;}
+    100%{opacity:0; transform:translate(var(--x), var(--y)) rotate(var(--r)) scale(1);}
+  }
+  /* last card: the seal (落款) */
+  /* The last page is blank for real: after the final card has evaporated
+     there is no card at all, only the landscape behind the page. A seal
+     lands in the emptiness, a ring of ink spreads from it, mist passes. No
+     words. */
+  .slide.slide-seal{
+    position:relative; min-height:440px; padding:0; overflow:visible;
+    background:none; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+    align-items:center; justify-content:center; gap:26px; text-align:center;
+  }
+  .slide.slide-seal.is-arriving{animation:none;}
+  .seal-wrap{position:relative; width:92px; height:92px;}
+  .seal-wrap .seal{width:92px; height:92px; filter:drop-shadow(0 6px 14px rgba(120,40,28,0.22));}
+  .seal-wrap::before, .seal-wrap::after{
+    content:""; position:absolute; left:50%; top:50%; width:92px; height:92px; margin:-46px 0 0 -46px;
+    border-radius:50%; border:1.5px solid rgba(178,58,42,0.55); opacity:0; pointer-events:none;
+  }
+  .is-stamped.end-go .seal-wrap::before{animation:sealRing 2.6s cubic-bezier(.2,.6,.3,1) 1.35s both;}
+  .is-stamped.end-go .seal-wrap::after{animation:sealRing 3.2s cubic-bezier(.2,.6,.3,1) 1.75s both; border-color:rgba(63,69,61,0.35);}
+  @keyframes sealRing{0%{opacity:0.75; transform:scale(0.7);} 100%{opacity:0; transform:scale(3.4);}}
+  .end-mist{position:absolute; left:-30%; right:-30%; height:120px; border-radius:50%; pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, rgba(250,249,245,0.85) 0, rgba(250,249,245,0) 68%); filter:blur(6px);}
+  .end-mist-1{top:14%;} .end-mist-2{bottom:10%;}
+  .is-stamped.end-go .end-mist-1{animation:endMist 16s ease-in-out .4s infinite alternate;}
+  .is-stamped.end-go .end-mist-2{animation:endMist 21s ease-in-out 1.2s infinite alternate-reverse;}
+  @keyframes endMist{0%{opacity:0; transform:translateX(-14%);} 30%{opacity:0.85;} 100%{opacity:0.5; transform:translateX(14%);}}
+  .seal-line{display:none;}
+  .is-stamped .seal-count{display:none;}
+  .is-stamped .seal-wrap{display:none;}
+  .slide-seal .share{position:relative; z-index:1;}
+  .is-stamped .share{opacity:0; pointer-events:none;}
+  .is-stamped.end-go .share{opacity:1; pointer-events:auto; transition:opacity 1.6s ease 3s;}
+  .is-stamped.end-static .share{opacity:1; pointer-events:auto;}
+  .back-studio{position:relative; z-index:1; display:none; padding:10px 6px 4px; font-size:14px; letter-spacing:0.22em; color:var(--ink); text-decoration:none;
+    border-bottom:1px solid rgba(43,48,43,0.45); text-shadow:0 1px 12px rgba(246,244,238,0.95);}
+  .is-stamped .back-studio{display:inline-block; opacity:0; pointer-events:none;}
+  .is-stamped.end-go .back-studio{opacity:1; pointer-events:auto; transition:opacity 1.6s ease 3.6s;}
+  .is-stamped.end-static .back-studio{opacity:1; pointer-events:auto;}
+  .back-studio:focus-visible{outline:2px solid var(--accent-deep); outline-offset:4px;}
+  .seed-air{position:fixed; left:0; top:0; width:100%; height:100%; z-index:4; pointer-events:none;}
+  .fog-veil{position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden;}
+  .fog-veil i{position:absolute; border-radius:50%; opacity:0;
+    background:radial-gradient(circle, rgba(250,249,245,1) 0, rgba(250,249,245,0.96) 42%, rgba(250,249,245,0) 70%);
+    animation:veilPuff .95s cubic-bezier(.3,.6,.3,1) forwards; animation-delay:var(--t);}
+  @keyframes veilPuff{from{opacity:0; transform:scale(0.25);} to{opacity:1; transform:scale(1);}}
+  .is-still .end-mist{animation:none !important;}
+  /* when every card has gone: the veil over the backdrop lifts, the ink
+     landscape comes forward, and smoke rises slowly through it */
+  .scene-tint{transition:opacity 3.4s ease;}
+  .scene-photo{transition:filter 3.4s ease, transform 16s cubic-bezier(.2,.6,.3,1);}
+  .is-ended .scene-tint{opacity:0.12;}
+  .is-ended .scene-photo{filter:sepia(0.12) saturate(1) hue-rotate(18deg) brightness(1.03) contrast(1.08); transform:scale(1.06);}
+  .is-ended .deck .slide:not(.slide-seal){opacity:0 !important; transition:opacity .9s ease;}
+  .end-smoke{
+    position:absolute; left:-30%; width:160%; height:70%; opacity:0; pointer-events:none;
+    filter:url(#smoke); transition:opacity 3s ease; will-change:transform;
+    background:
+      radial-gradient(ellipse 20% 30% at 22% 62%, rgba(252,251,247,0.95) 0, rgba(252,251,247,0) 100%),
+      radial-gradient(ellipse 16% 36% at 44% 48%, rgba(252,251,247,0.85) 0, rgba(252,251,247,0) 100%),
+      radial-gradient(ellipse 22% 28% at 66% 66%, rgba(252,251,247,0.9) 0, rgba(252,251,247,0) 100%),
+      radial-gradient(ellipse 14% 34% at 84% 44%, rgba(252,251,247,0.8) 0, rgba(252,251,247,0) 100%);
+  }
+  .end-smoke-1{top:44%;} .end-smoke-2{top:20%;} .end-smoke-3{top:58%;}
+  .is-ended .end-smoke-1{opacity:0.9; animation:smokeA 38s ease-in-out infinite alternate;}
+  .is-ended .end-smoke-2{opacity:0.6; animation:smokeB 52s ease-in-out infinite alternate;}
+  .is-ended .end-smoke-3{opacity:0.8; animation:smokeC 30s ease-in-out infinite alternate;}
+  @keyframes smokeA{from{transform:translate(-9%, 6%) scale(1);} to{transform:translate(9%, -12%) scale(1.15);}}
+  @keyframes smokeB{from{transform:translate(10%, 4%) scale(1.1);} to{transform:translate(-8%, -10%) scale(1);}}
+  @keyframes smokeC{from{transform:translate(-6%, 0) scale(1);} to{transform:translate(12%, -16%) scale(1.2);}}
+  .is-still .end-smoke{animation:none !important;}
+  @media (prefers-reduced-motion:reduce){ .end-smoke{animation:none !important;} .scene-photo{transition:none;} }
+  .seal{overflow:visible;}
+  .seal-on{opacity:0; transform-box:fill-box; transform-origin:center; transform:rotate(-5deg);}
+  .is-stamped.end-go .seal-on{animation:stamp .6s cubic-bezier(.2,.9,.3,1.2) .95s forwards;}
+  .is-stamped.end-static .seal-on{opacity:1;}
+  .is-stamped .seal-off{opacity:0;}
+  @keyframes stamp{
+    0%{ opacity:0; transform:scale(1.7) rotate(-14deg); }
+    55%{ opacity:1; transform:scale(0.93) rotate(-5deg); }
+    100%{ opacity:1; transform:scale(1) rotate(-5deg); }
+  }
+  .seal-count{font-size:14px; letter-spacing:0.12em; color:var(--ink-soft);}
+  .deck-nav{display:flex; align-items:center; justify-content:center; gap:12px; margin-top:2px;}
+  .arrow{
+    width:40px; height:40px; padding:0;
+    border:1px solid var(--line); border-radius:14px;
+    background:rgba(246,244,238,0.85); color:var(--accent-deep); cursor:pointer;
+  }
+  .arrow svg{display:block; width:16px; height:16px; margin:0 auto;}
+  .arrow:disabled{opacity:0.35; cursor:default;}
+  .pips{display:flex; align-items:center; gap:4px;}
+  .pip{width:24px; height:24px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
+  .pip::before{content:""; width:8px; height:8px; border-radius:50%; border:1px solid var(--accent-deep); transition:background-color .2s, transform .2s;}
+  .pip.is-done::before{background:var(--accent);}
+  .pip[aria-current="true"]::before{background:var(--accent-deep); transform:scale(1.4);}
+  .pip-seal::before{border-radius:2px; border-color:var(--seal);}
+  .pip-seal.is-done::before, .pip-seal[aria-current="true"]::before{background:var(--seal);}
+  .card-again{margin-top:16px;}
+  /* the figure on its way out of the painting */
+  .shards{position:absolute; z-index:5; pointer-events:none; overflow:visible;}
+  .is-shattered > .scene-frame{opacity:0; transition:none;}
+  /* where it gets sore: clear orange points on the figure */
+  .spot .dot-ring{fill:#d8601c; stroke:#fdfcf8; stroke-width:1.8;}
+  .spot .dot-halo{fill:#e57a2c; opacity:0.42;}
+  .spots{pointer-events:none;}
+  .spots-big{pointer-events:auto;}
+  .spots-big .spot{cursor:pointer;}
+  .spots-big .dot-name{opacity:1; font-size:10px; font-weight:600; fill:#2b302b; pointer-events:none;}
+  .spots-big .dot-pill{fill:#fdfcf8; stroke:#d8601c; stroke-width:1.3;}
+  .spots-big .dot-lead{stroke:#d8601c; stroke-width:1.3; stroke-linecap:round;}
+  .dot-pulse{fill:none; stroke:#d8601c; stroke-width:1.6; transform-box:fill-box; transform-origin:center; animation:spotPulse 1.9s ease-out infinite; pointer-events:none;}
+  @keyframes spotPulse{0%{transform:scale(1); opacity:0.9;} 70%,100%{transform:scale(3.1); opacity:0;}}
+  .is-still .dot-pulse{animation:none; opacity:0;}
+  .spots-big .spot:active .dot-pill, .spots-big .spot:focus-visible .dot-pill{fill:#fbe3cf;}
+  @media (hover:hover){ .spots-big .spot:hover .dot-pill{fill:#fbe3cf;} }
+  .spots-big .spot:focus-visible .dot-ring{stroke:#2b302b; stroke-width:2.4;}
+  @media (hover:hover){ .spots-big .spot:hover .dot-ring{stroke:#2b302b;} }
+  #sceneGrid[hidden], .stage[hidden]{display:none;}
+  .scene-key{justify-content:center; margin:6px 0 2px;}
+  .stage{text-align:center;}
+  .stage-back{
+    display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 14px 0 8px;
+    border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,0.4);
+    font:inherit; font-size:14px; letter-spacing:0.06em; color:var(--ink); cursor:pointer;
+  }
+  .stage-back svg{width:16px; height:16px;}
+  .stage-back:focus-visible, .chip:focus-visible{outline:2px solid var(--accent-deep); outline-offset:2px;}
+  .stage-title{margin:14px 0 12px; display:flex; align-items:baseline; justify-content:center; gap:12px;}
+  .stage-title b{font-size:20px; font-weight:600; letter-spacing:0.1em;}
+  .stage-title span{font-size:13.5px; letter-spacing:0.06em; color:#b24e14;}
+  .stage-scene{width:min(310px, 92%); margin:0 auto;}
+  .stage-hint{margin-top:14px; font-size:13.5px; letter-spacing:0.04em; color:var(--ink-soft);}
+  .stage-chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px;}
+  .chip{
+    height:42px; padding:0 16px; border:1px solid #dba878; border-radius:12px;
+    background:rgba(229,122,44,0.1); color:var(--ink);
+    font:inherit; font-size:15px; letter-spacing:0.06em; cursor:pointer;
+  }
+  .chip::before{content:""; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:#d8601c; vertical-align:1px;}
+  .chip-all{border-color:var(--accent-deep); background:var(--accent-deep); color:var(--paper-soft);}
+  .chip-all::before{display:none;}
+  .walker{position:fixed; left:0; top:0; z-index:6; pointer-events:none; overflow:visible;}
+
+  /* ===== review pass: cards that can be followed, not only read ===== */
+  .seed-air{z-index:0;}                       /* seeds drift behind the cards and never cross the text */
+  .slide .move-steps{font-size:16px; line-height:1.75;}
+  .slide .move-note{font-size:14.5px; line-height:1.75;}
+  .slide .move-hold{font-size:15px;}
+  .slide .move-facts{font-size:15px;}
+  .slide-fig{position:relative; z-index:2;}
+  .slide-fig.is-stuck::before{
+    content:""; position:absolute; z-index:-1; left:50%; top:-14px; bottom:-8px; width:var(--w);
+    transform:translateX(-50%); background:#f6f4ee; border-bottom:1px solid var(--line);
+    box-shadow:0 8px 14px -10px rgba(43,48,43,0.28);
+  }
+  .fig-cap{
+    position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
+    padding:1px 10px; border-radius:10px; background:rgba(246,244,238,0.92); border:1px solid var(--line);
+    font-size:12.5px; letter-spacing:0.14em; color:var(--accent-deep); white-space:nowrap;
+  }
+  @media (max-width:899px){
+    .slide-fig{width:min(176px, 58%);}
+    .top{padding-top:54px;}
+    .pounder{width:104px;}
+  }
+  .card-safe{margin-top:8px; font-size:13.5px; letter-spacing:0.03em; line-height:1.7; color:var(--ink-soft); text-shadow:0 1px 12px rgba(238,235,226,0.9);}
+  .card-safe a{color:var(--accent-deep); text-underline-offset:3px; text-decoration-thickness:1px; white-space:nowrap;}
+  /* follow-along timer */
+  .timer{
+    position:relative; display:block; width:100%; min-height:48px; margin-top:12px; padding:0 14px; overflow:hidden;
+    border:1px solid var(--accent-deep); border-radius:12px; background:transparent; color:var(--accent-deep);
+    font:inherit; font-size:15.5px; letter-spacing:0.1em; font-variant-numeric:tabular-nums; cursor:pointer;
+  }
+  .timer::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--p, 0) * 100%);
+    background:rgba(197,138,74,0.24); transition:width .25s linear;
+  }
+  .timer span{position:relative;}
+  .timer.is-gap::before{background:rgba(63,69,61,0.12);}
+  .timer.is-fin{background:var(--accent-deep); color:var(--paper-soft);}
+  .timer.is-fin::before{display:none;}
+  .timer:focus-visible{outline:2px solid var(--accent-deep); outline-offset:3px;}
+  /* every point on the paper figure also has its name below it, to tap instead */
+  .part-chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:360px; margin:14px auto 2px;}
+  .part-chips .chip[hidden]{display:none;}
+  .part-chips .chip.is-on{border-color:#d8601c; background:#fbe3cf;}
+  /* the last dot is a dot like the others */
+  .pip-seal::before{border-radius:50%; border-color:var(--accent-deep);}
+  .pip-seal.is-done::before{background:var(--accent);}
+  .pip-seal[aria-current="true"]::before{background:var(--accent-deep);}
+  /* the ending: nothing left over under the landscape */
+  .is-ended .deck .slide:not(.slide-seal){max-height:440px; overflow:hidden;}
+  .is-ended .deck-nav, .is-ended .card-again{display:none;}
+  .is-ended .card-key, .is-ended .card-safe{visibility:hidden;}
+  .end-words{display:none; position:relative; z-index:1; font-size:19px; letter-spacing:0.14em; line-height:1.9; color:var(--ink);
+    text-shadow:0 1px 14px rgba(246,244,238,0.98), 0 0 3px rgba(246,244,238,0.9);}
+  .end-words span{display:block; font-size:14.5px; letter-spacing:0.2em; color:var(--ink-soft);}
+  .is-stamped .end-words{display:block; opacity:0;}
+  .is-stamped.end-go .end-words{opacity:1; transition:opacity 1.8s ease 1.8s;}
+  .is-stamped.end-static .end-words{opacity:1;}
+  .end-links{display:none; position:relative; z-index:1; gap:28px; align-items:baseline; justify-content:center;}
+  .is-stamped .end-links{display:flex; opacity:0; pointer-events:none;}
+  .is-stamped.end-go .end-links{opacity:1; pointer-events:auto; transition:opacity 1.6s ease 3.6s;}
+  .is-stamped.end-static .end-links{opacity:1; pointer-events:auto;}
+  .is-stamped .end-links .back-studio{display:inline-block; opacity:1; pointer-events:auto; transition:none;}
+  .end-again{padding:10px 6px 4px; border:0; border-bottom:1px solid rgba(43,48,43,0.45); background:none; cursor:pointer;
+    font:inherit; font-size:14px; letter-spacing:0.22em; color:var(--ink); text-shadow:0 1px 12px rgba(246,244,238,0.95);}
+  .end-again:focus-visible{outline:2px solid var(--accent-deep); outline-offset:4px;}
+  /* wide screens: the figure on the left, the words beside it */
+  @media (min-width:900px){
+    .deck{--w:min(820px, calc(100vw - 140px)); gap:22px;}
+    .slide{display:grid; grid-template-columns:270px 1fr; column-gap:30px; align-items:start; padding:26px 30px 26px 22px;}
+    .slide .slide-fig{grid-row:1 / span 2; width:100%; align-self:center;}
+    .slide.slide-seal{display:flex;}
+  }
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NTN4S23Z"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<div class="site-bg" aria-hidden="true">
+  <picture><source srcset="/hero-mountains.avif" type="image/avif"><source srcset="/hero-mountains.webp" type="image/webp"><img class="scene-photo" src="/hero-mountains.jpg" alt="" width="988" height="1960" fetchpriority="high"></picture>
+  <div class="scene-tint"></div>
+  <div class="end-smoke end-smoke-1"></div>
+  <div class="end-smoke end-smoke-2"></div>
+  <div class="end-smoke end-smoke-3"></div>
+  <div class="fog-layer fog-1"></div>
+  <div class="fog-layer fog-2"></div>
+  <div class="fog-layer fog-3"></div>
+  <div class="fog-layer fog-4"></div>
+  <div class="fog-layer fog-5"></div>
+  <div class="fog-layer fog-6"></div>
+</div>
+
+<!-- Brush and ink. #line: a slight wobble, for thin lines (the paper
+     figure, floor, wall). #ink: the same wobble, a rough edge, and uneven
+     ink with dry streaks, for the figure's body. #wash: the pale bleed
+     round it. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="line" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="ink" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="11" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="3" result="g"/>
+    <feDisplacementMap in="d" in2="g" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="e"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.045 0.07" numOctaves="3" seed="8" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.68" result="m"/>
+    <feComposite in="e" in2="m" operator="in"/>
+  </filter>
+  <filter id="brush" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="5" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="2" result="g"/>
+    <feDisplacementMap in="d" in2="g" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="e"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.05 0.09" numOctaves="2" seed="9" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.1 1.78" result="m"/>
+    <feComposite in="e" in2="m" operator="in"/>
+  </filter>
+  <filter id="vapor" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.019" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="vaporMap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="smoke" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="150" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="wash" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="2.6"/>
+  </filter>
+</defs></svg>
+
+<a class="home-link" href="/">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>
+  木柵按摩
+</a>
+
+<main>
+<header class="top">
+  <svg class="pounder" viewBox="18 -10 132 132" aria-hidden="true"><circle class="pd-moon" cx="84" cy="56" r="66"/></svg>
+  <h1>留白帖</h1>
+  <p class="top-sub"><span>今天身體經歷了什麼，</span><span>就給它一帖剛好的伸展。</span></p>
+</header>
+
+<section id="pick">
+  <div class="wrap">
+    <h2 class="section-title">今天，身體經歷了什麼？</h2>
+    <div class="section-title-en" lang="en">How Was Your Day</div>
+    <div class="tabs" role="tablist" aria-label="選擇方式">
+      <button type="button" role="tab" id="tabDay" aria-selected="true" aria-controls="panelDay">今天做了什麼</button>
+      <button type="button" role="tab" id="tabPart" aria-selected="false" aria-controls="panelPart" tabindex="-1">哪裡覺得緊</button>
+    </div>
+
+    <div class="pick" id="panelDay" role="tabpanel" aria-labelledby="tabDay">
+      <div id="sceneGrid">
+        <div class="pick-label" id="daysLabel">今天是哪一種？</div>
+        <p class="card-key scene-key"><i aria-hidden="true"></i>容易痠的地方</p>
+        <ul class="scenes scenes-wide" role="list" aria-labelledby="daysLabel">
+        <li><button type="button" class="scene" data-day="desk"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">久坐</span></button></li>
+        <li><button type="button" class="scene" data-day="phone"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">低頭</span></button></li>
+        <li><button type="button" class="scene" data-day="stand"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">久站</span></button></li>
+        <li><button type="button" class="scene" data-day="run"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">跑步</span></button></li>
+        <li><button type="button" class="scene" data-day="hike"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">爬山・健走</span></button></li>
+        <li><button type="button" class="scene" data-day="bike"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">騎車</span></button></li>
+        <li><button type="button" class="scene" data-day="racket"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">球類運動</span></button></li>
+        <li><button type="button" class="scene" data-day="gym"><span class="scene-frame"><svg viewBox="8 14 184 184" aria-hidden="true"></svg></span><span class="scene-name">重訓</span></button></li>
+        </ul>
+      </div>
+      <div class="stage" id="stage" hidden>
+        <button type="button" class="stage-back" id="stageBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>換一個情境</button>
+        <p class="stage-title"><b id="stageTitle" aria-live="polite"></b><span>點橘點，看伸展</span></p>
+        <div class="stage-scene"><span class="scene-frame"><svg id="stageSvg" viewBox="8 14 184 184" role="group" aria-label="點一下標出來的地方"></svg></span></div>
+        <div class="stage-chips" id="stageChips"></div>
+      </div>
+    </div>
+
+    <div class="pick" id="panelPart" role="tabpanel" aria-labelledby="tabPart" hidden>
+      <div class="pick-label">點一下小紙人身上覺得緊的地方</div>
+      <svg class="body-doll paperdoll" id="bodyDoll" viewBox="28 4 144 194" role="group" aria-label="小紙人"></svg>
+      <div class="body-face" id="bodyFace">正面</div>
+      <button type="button" class="flip" id="flip">請它轉身</button>
+      <div class="part-chips" id="partChips" role="group" aria-label="部位名稱"></div>
+      <p class="pick-hint" id="pickHint" aria-live="polite">最多選四個地方</p>
+      <button type="button" class="go" id="go" disabled>看我的留白帖</button>
+    </div>
+  </div>
+</section>
+
+<section id="card" tabindex="-1" hidden>
+  <div class="wrap">
+    <h2 class="section-title">今天的留白帖</h2>
+    <div class="section-title-en" lang="en">Your Stretch Card</div>
+    <div class="card-head">
+      <p class="card-line" id="cardLine"></p>
+      <p class="card-meta" id="cardMeta"></p>
+      <p class="card-key"><i aria-hidden="true"></i>圖上暈開的赭色，是這個動作放鬆的部位</p>
+      <p class="card-safe">到「有點緊、還能自在呼吸」就停；出現麻、電、刺痛就停下來。<a href="#notes">先看伸展須知</a></p>
+    </div>
+  </div>
+  <div class="deck" id="deck" tabindex="0" role="group" aria-label="伸展小卡，可以左右滑動"></div>
+  <div class="deck-nav">
+    <button type="button" class="arrow" id="prev" aria-label="上一張"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+    <div class="pips" id="pips"></div>
+    <button type="button" class="arrow" id="next" aria-label="下一張"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  </div>
+  <a class="card-again" href="#pick">換一個</a>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <h2 class="section-title">伸展之前</h2>
+    <div class="section-title-en" lang="en">Before You Stretch</div>
+    <div class="faq">
+      <details open>
+        <summary>怎麼伸展才對？</summary>
+        <ul>
+          <li>到「有點緊、還能自在呼吸」就停，不要拉到痛。</li>
+          <li>慢慢進、慢慢出，停住不動，不要一下一下彈。</li>
+          <li>停留的時候照常呼吸，不要憋氣。</li>
+          <li>每個動作停 20～30 秒，分左右的動作兩邊都做。</li>
+          <li>時間夠的話，每個動作可以重複 2～3 次；一星期做 2～3 天以上，比偶爾拉很久有用。</li>
+          <li>感覺應該是肌肉被拉長的緊。如果是麻、電、刺的感覺，或往手腳竄，就退回來或停下來。</li>
+          <li>同一個部位不只一個方向：前彎和後仰、內側和外側、左右和旋轉，輪著做。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>什麼時候做最好？</summary>
+        <p>運動後，等呼吸平順、身體還溫熱的時候最適合。平常在辦公室或家裡，先起來走個 5～10 分鐘，讓身體暖一點再伸展。</p>
+        <p>運動前請做動態熱身（快走、開合跳、關節活動），這裡停住不動的伸展留到運動後。伸展是幫身體放鬆、維持活動的幅度，不能代替熱身，也不保證不會受傷或不痠痛。</p>
+      </details>
+      <details>
+        <summary>哪些情況先不要自己伸展？</summary>
+        <p>有下面的情況，請先找醫師評估：</p>
+        <ul>
+          <li>剛受傷的地方：48～72 小時內，或還在腫、熱、痛的時候，先不要伸展。</li>
+          <li>手腳發麻、刺痛，或覺得沒力。</li>
+          <li>不舒服持續幾個星期都沒有好轉，或休息後沒改善、晚上更痛。</li>
+          <li>懷孕中，或有慢性疾病、舊傷：先問過醫師或物理治療師哪些動作適合。</li>
+          <li>骨質疏鬆：避免用力往前彎、拱背的動作（抱圓伸展上背、嬰兒式）。</li>
+          <li>剛開完刀、換過人工關節：照醫師或物理治療師給的範圍做。</li>
+          <li>關節天生比較鬆的人：做到有感覺就好，不用追求拉到最底。</li>
+        </ul>
+        <p>突然劇烈疼痛、發燒、胸痛、大小便異常，或是在意外之後開始痛，請盡快就醫。</p>
+      </details>
+      <details id="refs">
+        <summary>參考資料</summary>
+        <ul id="refList"></ul>
+      </details>
+    </div>
+    <p class="notes-by">這裡是日常保養的一般資訊，不能取代醫師的診斷與建議。</p>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="wrap">
+    <h2 class="cta-title">自己伸展不到的地方</h2>
+    <div class="cta-title-en" lang="en">Let Skilled Hands Do the Rest</div>
+    <p class="cta-text">有些緊繃藏得比較深。預約一段中式推拿放鬆，把它交給國家證照推拿師的雙手。</p>
+    <a class="cta-btn" href="https://lin.ee/Vq8q8Cc" data-line-route="link" target="_blank" rel="noopener" onclick="gtag_report_conversion();">
+      <span class="cta-btn-en en" lang="en">Book via LINE</span>
+      <span class="cta-btn-zh">加入 LINE 好友預約</span>
+    </a>
+    <div class="cta-links"><a href="/?go=schedule">看可預約時段</a>　·　<a href="/?go=promo">活動優惠</a></div>
+  </div>
+</section>
+</main>
+
+<footer><span lang="en">YU BODY STUDIO · MUZHA · TAIPEI</span><div class="foot-links"><a href="/">回首頁</a>　<a href="/privacy.html">隱私權說明</a></div></footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- The ink figure ----------
+     One small rig draws every pose: a pose is a hip position plus an angle
+     for each segment (0 = pointing down, 90 = to the right, 180 = up), so
+     limbs keep their length and a pose can glide to another by blending the
+     angles. w / hw are the half-widths of shoulders and hips: 0 for a
+     figure seen from the side, wider for one seen from the front. */
+  // the rabbit: every outline is redrawn as brush strokes over its paper
+  [].forEach.call(document.querySelectorAll('.pounder .pd-paper, .pounder .pd-wood, .pounder .pd-bowl'), function(n){
+    var a = n.cloneNode(false), b = n.cloneNode(false);
+    a.setAttribute('class', 'pd-inkwash'); b.setAttribute('class', 'pd-ink');
+    n.classList.add('pd-nostroke');
+    n.parentNode.insertBefore(b, n.nextSibling); n.parentNode.insertBefore(a, b);
+  });
+  var LEN = {torso:48, head:24, ua:25, fa:23, hand:8, th:38, sh:38, ft:12};
+  var NS = 'http://www.w3.org/2000/svg';
+  var INK = '#3f453d';
+
+  function P(p, a, l){ a = a * Math.PI / 180; return [p[0] + Math.sin(a) * l, p[1] + Math.cos(a) * l]; }
+  function mix(a, b, k){ return a + (b - a) * k; }
+  function pose(o){
+    var b = {hip:[100,110], t:180, h:180, w:0, hw:0, bend:0,
+             aL:[3,8], aR:[-3,6], lL:[0,0,90], lR:[0,0,90], fR:null, fl:LEN.hand};
+    for(var k in o) b[k] = o[k];
+    return b;
+  }
+  function blend(a, b, k){
+    var o = {}, key, i;
+    for(key in a){
+      var x = a[key], y = b[key];
+      if(x === null || y === null){ o[key] = k > 0.5 ? y : x; continue; }
+      if(typeof x === 'number'){ o[key] = mix(x, y, k); continue; }
+      o[key] = [];
+      for(i = 0; i < x.length; i++) o[key][i] = mix(x[i], y[i], k);
+    }
+    return o;
+  }
+  var NECK = 5;
+  function solve(q){
+    var j = {}, r = q.t * Math.PI / 180, d = [Math.sin(r), Math.cos(r)], n = [-d[1], d[0]];
+    j.hip = q.hip;
+    j.sh = P(q.hip, q.t, LEN.torso);
+    j.shL = [j.sh[0] - n[0] * q.w, j.sh[1] - n[1] * q.w];
+    j.shR = [j.sh[0] + n[0] * q.w, j.sh[1] + n[1] * q.w];
+    j.hipL = [q.hip[0] - q.hw, q.hip[1]];
+    j.hipR = [q.hip[0] + q.hw, q.hip[1]];
+    j.neck = P(j.sh, q.h, 9);
+    j.head = P(j.sh, q.h, 14.5 + NECK + Math.max(15.5, 2 * q.w + 8) / 2);   // always a neck's length clear of the shoulders
+    j.mid = [(j.hip[0] + j.sh[0]) / 2 + n[0] * q.bend, (j.hip[1] + j.sh[1]) / 2 + n[1] * q.bend];
+    j.elL = P(j.shL, q.aL[0], LEN.ua); j.haL = P(j.elL, q.aL[1], LEN.fa);
+    j.elR = P(j.shR, q.aR[0], LEN.ua); j.haR = P(j.elR, q.aR[1], LEN.fa);
+    j.fiR = q.fR === null ? null : P(j.haR, q.fR, q.fl);
+    j.knL = P(j.hipL, q.lL[0], LEN.th); j.anL = P(j.knL, q.lL[1], LEN.sh); j.toL = P(j.anL, q.lL[2], LEN.ft);
+    j.knR = P(j.hipR, q.lR[0], LEN.th); j.anR = P(j.knR, q.lR[1], LEN.sh); j.toR = P(j.anR, q.lR[2], LEN.ft);
+    return j;
+  }
+  function f(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+  function line(){ var s = 'M' + f(arguments[0]); for(var i = 1; i < arguments.length; i++) if(arguments[i]) s += 'L' + f(arguments[i]); return s; }
+  function el(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  var uid = 0;
+  /* A smooth curve through the joints (Catmull-Rom), then a band around it
+     whose width goes from w0 to w1. cap: how flat the far end is cut
+     (1 = round, larger = flatter, like the end of a sleeve). */
+  function ribbon(pts, w0, w1, cap, open){
+    var c = [], i, k, n;
+    for(i = 0; i < pts.length - 1; i++){
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      for(k = 0; k < 7; k++){
+        var t = k / 7, t2 = t * t, t3 = t2 * t;
+        c.push([0.5 * (2 * p1[0] + (p2[0] - p0[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (3 * p1[0] - p0[0] - 3 * p2[0] + p3[0]) * t3),
+                0.5 * (2 * p1[1] + (p2[1] - p0[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (3 * p1[1] - p0[1] - 3 * p2[1] + p3[1]) * t3)]);
+      }
+    }
+    c.push(pts[pts.length - 1]);
+    n = c.length;
+    var A = [], B = [];
+    for(i = 0; i < n; i++){
+      var a = c[Math.max(0, i - 1)], b = c[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.sqrt(dx * dx + dy * dy) || 1;
+      var w = mix(w0, w1, i / (n - 1)) / 2;
+      A.push((c[i][0] - dy / m * w).toFixed(1) + ' ' + (c[i][1] + dx / m * w).toFixed(1));
+      B.unshift((c[i][0] + dy / m * w).toFixed(1) + ' ' + (c[i][1] - dx / m * w).toFixed(1));
+    }
+    var r1 = (w1 / 2 * cap).toFixed(1), r0 = (w0 / 2).toFixed(1);
+    var d = 'M' + A.join('L') + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + B.join('L');
+    // open: the band just starts, uncapped, so an arm grows out of the body
+    return open ? d : d + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + A[0] + 'Z';
+  }
+
+  /* Builds the figure's strokes once inside <svg>; set(pose) redraws them.
+     opt.front: both sides in full ink (nothing is "the far side").
+     opt.hl: where the stretch is felt, as washes of ochre.
+     opt.props: floor / wall lines. */
+  function figure(svg, opt){
+    opt = opt || {};
+    var id = 'hl' + (++uid);
+    var defs = el('defs', {}, svg);
+    var g0 = el('radialGradient', {id:id}, defs);
+    el('stop', {offset:'0', 'stop-color':'#dc8f44', 'stop-opacity':'0.85'}, g0);
+    el('stop', {offset:'0.5', 'stop-color':'#d98a3c', 'stop-opacity':'0.55'}, g0);
+    el('stop', {offset:'1', 'stop-color':'#d98a3c', 'stop-opacity':'0'}, g0);
+    var root = el('g', {'class':'fig-g'}, svg);
+    var gp = el('g', {fill:'none', 'stroke-linecap':'round', filter:'url(#line)'}, root);
+    (opt.props || []).forEach(function(p){
+      if(p[0] === 'floor') el('path', {d:'M16 193.5Q100 191.5 184 193.5', stroke:'#a8a291', 'stroke-width':'1.6'}, gp);
+      if(p[0] === 'wall') el('path', {d:'M' + p[1] + ' 28Q' + (p[1] + 1.5) + ' 110 ' + p[1] + ' 193', stroke:'#a8a291', 'stroke-width':'1.6'}, gp);
+      if(p[0] === 'path') el('path', {d:p[1], stroke:p[3] || '#757c70', 'stroke-width':p[2] || 2, 'stroke-linejoin':'round'}, gp);
+      if(p[0] === 'circle') el('circle', {cx:p[1], cy:p[2], r:p[3], stroke:'#757c70', 'stroke-width':p[4] || 2}, gp);
+    });
+    /* A paper figure, cut from one sheet: every limb is a smooth ribbon
+       (a curve through its joints, wider at one end: sleeves flare to the
+       hand, legs taper to the toe). Parts in one layer are drawn twice,
+       outlined and then plain on top, so they read as a single silhouette
+       with one unbroken edge. From the front the whole figure is one
+       layer; from the side the far arm and leg sit behind in greyer paper
+       and the near arm lies on top. Two dots for eyes. */
+    var gs = el('g', {style:'filter:drop-shadow(0 1.8px 1.6px rgba(43,48,43,0.18))'}, root);
+    var gi = el('g', {}, gs);
+    var PAPER = '#fdfcf8', FAR = '#e9e5da', EDGE = 2.8;
+    function layer(paper){
+      var go = el('g', {fill:paper, stroke:INK, 'stroke-width':EDGE, 'stroke-linejoin':'round'}, gi), gf = el('g', {fill:paper}, gi);
+      return function(){
+        var o = el('path', {}, go), i = el('path', {}, gf);
+        return function(d){ o.setAttribute('d', d); i.setAttribute('d', d); };
+      };
+    }
+    var e = {}, L;
+    if(opt.front){
+      // opt.under 'R': that arm reaches up and over the head, so it is drawn behind the body
+      if(opt.under === 'R') e.armR = layer(PAPER)();
+      L = layer(PAPER);
+      e.legL = L(); e.legR = L(); e.torso = L(); e.neck = L(); e.head = L();
+      e.face = el('g', {fill:INK, 'class':'fig-face'}, gi);
+      e.armL = layer(PAPER)();
+      if(opt.under !== 'R') e.armR = layer(PAPER)();
+      else e.handR = layer(PAPER)();          // the hand itself rests on top of the head
+    } else {
+      e.armL = layer(FAR)();
+      e.legL = layer(FAR)();
+      L = layer(PAPER);
+      e.legR = L(); e.torso = L(); e.neck = L(); e.head = L();
+      e.face = el('g', {fill:INK, 'class':'fig-face'}, gi);
+      // opt.hand: the hand is its own shape, tucked under the end of the arm, so a bent wrist reads clearly
+      if(opt.hand) e.palmR = layer(PAPER)();
+      e.armR = layer(PAPER)();
+    }
+    e.mark = el('circle', {r:'2.2', fill:'#b23a2a', opacity:'0', display:'none'}, e.face);
+    e.eye1 = el('circle', {r:'1.55'}, e.face);
+    e.eye2 = el('circle', {r:'1.55'}, e.face);
+    var washes = (opt.hl || []).map(function(h){
+      return {h:h, c:el('circle', {r:(h.r || 12) + 3, fill:'url(#' + id + ')'}, root)};
+    });
+    // opt.spots: points where it gets sore, each tied to the joints so it moves with the figure
+    var gd = el('g', {'class':'spots' + (opt.big ? ' spots-big' : '')}, root);
+    var spots = (opt.spots || []).map(function(sp){
+      var g = el('g', {'class':'dot spot'}, gd), o = {at:sp.at};
+      if(opt.big){
+        o.l = el('line', {'class':'dot-lead'}, g);
+        o.p = el('circle', {'class':'dot-pulse', r:5}, g);
+        o.p.style.animationDelay = (gd.childNodes.length * 0.45) + 's';
+      }
+      o.h = el('circle', {'class':'dot-halo', r:opt.big ? 9 : 10.5}, g);
+      o.r = el('circle', {'class':'dot-ring', r:opt.big ? 4.8 : 5.6}, g);
+      if(opt.big){
+        o.x = el('circle', {r:10, fill:'transparent'}, g);
+        o.w = PART_LABEL[sp.id].length * 10.4 + 11;
+        o.b = el('rect', {'class':'dot-pill', width:o.w, height:16, rx:8}, g);
+        o.t = el('text', {'class':'dot-name', 'text-anchor':'middle'}, g);
+        o.t.textContent = PART_LABEL[sp.id];
+        g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', PART_LABEL[sp.id] + '的伸展');
+        g.addEventListener('click', function(){ opt.onSpot(sp.id); });
+        g.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); opt.onSpot(sp.id); } });
+      }
+      return o;
+    });
+    function set(q){
+      var j = solve(q);
+      var on = [0.25 * j.hip[0] + 0.5 * j.mid[0] + 0.25 * j.sh[0], 0.25 * j.hip[1] + 0.5 * j.mid[1] + 0.25 * j.sh[1]];
+      e.legL(ribbon([j.hipL, j.knL, j.anL, j.toL], 12.5, 7.5, 1));
+      e.legR(ribbon([j.hipR, j.knR, j.anR, j.toR], 12.5, 7.5, 1));
+      e.armL(ribbon([j.shL, j.elL, j.haL], 9, 13.5, 1.7, true));
+      e.armR(ribbon(j.fiR && !e.palmR ? [j.shR, j.elR, j.haR, j.fiR] : [j.shR, j.elR, j.haR], 9, 13.5, 1.7, true));
+      if(e.palmR) e.palmR(j.fiR ? ribbon([j.haR, j.fiR], 10.5, 8, 1) : '');
+      if(e.handR) e.handR(j.fiR && q.fl > 1.5 ? ribbon([j.haR, j.fiR], 11 * Math.min(1, q.fl / 6), 11.5 * Math.min(1, q.fl / 6), 1) : '');
+      e.torso(ribbon([j.hip, on, j.sh], Math.max(20, 2 * q.hw + 12), Math.max(15.5, 2 * q.w + 8), 1));
+      e.neck(ribbon([j.sh, j.head], 7.5, 6.5, 1));
+      var hx = j.head[0], hy = j.head[1], R = 14.5;
+      e.head('M' + (hx - R).toFixed(1) + ' ' + hy.toFixed(1) + 'a' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0a' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0Z');
+      // eyes: u points to the top of the head, v the way it faces
+      var hr = q.h * Math.PI / 180, u = [Math.sin(hr), Math.cos(hr)], v = [-u[1], u[0]];
+      var a1 = q.w > 0.5 ? -5.6 : 3.6, a2 = q.w > 0.5 ? 5.6 : 10.4;
+      e.eye1.setAttribute('cx', (hx + v[0] * a1 - u[0] * 1.5).toFixed(1)); e.eye1.setAttribute('cy', (hy + v[1] * a1 - u[1] * 1.5).toFixed(1));
+      e.eye2.setAttribute('cx', (hx + v[0] * a2 - u[0] * 1.5).toFixed(1)); e.eye2.setAttribute('cy', (hy + v[1] * a2 - u[1] * 1.5).toFixed(1));
+      e.mark.setAttribute('cx', mix(j.sh[0], on[0], 0.7).toFixed(1));
+      e.mark.setAttribute('cy', mix(j.sh[1], on[1], 0.7).toFixed(1));
+      washes.forEach(function(w){
+        var a = j[w.h.a], b = j[w.h.b], t = w.h.t;
+        w.c.setAttribute('cx', (mix(a[0], b[0], t) + (w.h.dx || 0)).toFixed(1));
+        w.c.setAttribute('cy', (mix(a[1], b[1], t) + (w.h.dy || 0)).toFixed(1));
+      });
+      spots.forEach(function(o){
+        // t along a→b, then n sideways (positive = the front of a standing body)
+        var at = o.at, a = j[at.a], b = j[at.b], vx = b[0] - a[0], vy = b[1] - a[1], m = Math.sqrt(vx * vx + vy * vy) || 1, nn = at.n || 0;
+        var x = mix(a[0], b[0], at.t) + vy / m * nn + (at.dx || 0), y = mix(a[1], b[1], at.t) - vx / m * nn + (at.dy || 0);
+        [o.h, o.r, o.x, o.p].forEach(function(c){ if(c){ c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); } });
+        o.xy = [x, y];
+        if(o.t) o.sd = at.lab ? 'f' : at.side || (nn < 0 ? 'l' : 'r');
+      });
+      if(opt.big){
+        var vbb = svg.viewBox.baseVal;
+        var tag = function(o, cx, cy){   // cx, cy: the middle of the tag
+          cx = Math.max(vbb.x + 3 + o.w / 2, Math.min(vbb.x + vbb.width - 3 - o.w / 2, cx));
+          o.b.setAttribute('x', (cx - o.w / 2).toFixed(1)); o.b.setAttribute('y', (cy - 8).toFixed(1));
+          o.t.setAttribute('x', cx.toFixed(1)); o.t.setAttribute('y', (cy + 3.6).toFixed(1));
+          o.l.setAttribute('x1', o.xy[0].toFixed(1)); o.l.setAttribute('y1', o.xy[1].toFixed(1));
+          o.l.setAttribute('x2', cx.toFixed(1)); o.l.setAttribute('y2', cy.toFixed(1));
+        };
+        ['l', 'r'].forEach(function(sd){
+          var col = spots.filter(function(o){ return o.sd === sd; }).sort(function(p, q){ return p.xy[1] - q.xy[1]; }), last = -1e9;
+          var ys = col.map(function(o){ last = Math.max(o.xy[1], last + 19); return last; });
+          var up = col.length ? (ys[ys.length - 1] - col[col.length - 1].xy[1]) / 2 : 0;   // share the push up and down
+          col.forEach(function(o, n){
+            var gap = (o.at.out || 20) + o.w / 2;
+            tag(o, o.xy[0] + (sd === 'l' ? -gap : gap), ys[n] - up);
+          });
+        });
+        spots.forEach(function(o){ if(o.sd === 'f') tag(o, o.xy[0] + o.at.lab[0], o.xy[1] + o.at.lab[1]); });
+      }
+      return j;
+    }
+    function glow(k){ washes.forEach(function(w){ w.c.setAttribute('opacity', k.toFixed(2)); }); }
+    function hide(h){ gs.style.display = gd.style.display = h ? 'none' : ''; }
+    return {set:set, glow:glow, hide:hide, props:gp};
+  }
+
+  /* The paper figure: a head ring and one outline, each drawn in a stroke */
+  var DOLL_BODY = 'M96.6 68.6C96.6 73 96 76.5 91 77.6C79 79 62 82 48 90C42 93 40 100 42 108C43 116 50 120 57 117C68 112 78 108 86 106C86 128 82 152 76 176C74 186 78 191 85 191L91 191C96 191 98 187 98.5 181C99 170 99.5 160 100 152C100.5 160 101 170 101.5 181C102 187 104 191 109 191L115 191C122 191 126 186 124 176C118 152 114 128 114 106C122 108 132 112 143 117C150 120 157 116 158 108C160 100 158 93 152 90C138 82 121 79 109 77.6C104 76.5 103.4 73 103.4 68.6';
+  var DOLL_HEAD = 'M103.4 68.6A19 19 0 1 0 96.6 68.6';
+  function doll(svg){
+    var d = el('g', {'class':'doll'}, svg);
+    el('path', {'class':'doll-paper', d:DOLL_BODY + 'Z'}, d);
+    el('circle', {'class':'doll-paper', cx:100, cy:50, r:19}, d);
+    el('circle', {'class':'doll-paper doll-eye', cx:93, cy:53, r:2}, d);
+    el('circle', {'class':'doll-paper doll-eye', cx:107, cy:53, r:2}, d);
+    var s = el('g', {filter:'url(#line)'}, d);
+    el('path', {'class':'dl dl-head', d:DOLL_HEAD, pathLength:1, 'stroke-width':'2'}, s);
+    el('path', {'class':'dl dl-body', d:DOLL_BODY, pathLength:1, 'stroke-width':'2'}, s);
+    return d;
+  }
+
+  /* ---------- Poses ---------- */
+  var STAND  = pose({});
+  var STANDF = pose({w:15, hw:8, aL:[-8,-4], aR:[8,4], lL:[-4,-4,-75], lR:[4,4,75]});
+  var KNEEL  = pose({hip:[72,158], lL:[52,-94,-90], lR:[50,-95,-90], aL:[4,22], aR:[6,24]});
+  var LIE    = pose({hip:[108,177], t:-90, h:-90, lL:[90,90,180], lR:[90,90,180], aL:[90,90], aR:[90,90]});
+  var FLOOR = [['floor']];
+  // the neck card's hand grows out of the wrist as the arm comes up, so it never pops in
+  var NECK_REST = blend(STANDF, STANDF, 0); NECK_REST.fR = 6; NECK_REST.fl = 0.6;
+
+  /* id = the body part it is for. sides: done once on each side (else twice). */
+  var MOVES = {
+    neck: {
+      name:'頸側伸展', part:'頸部', when:'久坐、低頭滑手機一段時間之後；工作中每隔一小時也可以做。', front:true, sides:true, hold:20,
+      rest:NECK_REST, dirs:2,
+      under:'R',
+      to:pose({w:15, hw:8, h:152, aL:[-12,-8], aR:[150,189], fR:238, fl:10, lL:[-4,-4,-75], lR:[4,4,75]}),
+      props:FLOOR,
+      hl:[{a:'shL', b:'head', t:0.52, dx:3, r:11}],
+      steps:['坐或站都可以，背打直，肩膀放鬆往下沉。', '臉朝正前方，頭慢慢倒向右邊。右手輕輕放在頭上，只是放著，不要往下拉。', '左手往地板的方向延伸，感覺左邊頸部慢慢拉長。', '換個方向：臉轉向右前方 45 度，再低頭看自己的右邊腋下，伸展左邊頸後到肩胛的那一條；一樣停 20 秒，再換邊。'],
+      note:'肩膀不要聳起來，頭不要繞圈。平常可以多做「收下巴」：下巴水平往後收、像做出雙下巴，停 5 秒、做 5 下。頭暈或手發麻就停下來。'
+    },
+    chest: {
+      name:'背後交握開胸', part:'胸口、肩膀前側', when:'打電腦、開車、騎車之後；覺得肩膀往前縮的時候。', sides:false, hold:20,
+      rest:STAND,
+      to:pose({t:178, bend:7, h:184, aL:[-38,-50], aR:[-42,-54]}),
+      hl:[{a:'sh', b:'hip', t:0.2, dx:8, r:12}],
+      props:FLOOR,
+      steps:['站直，雙手在背後十指交握。', '肩膀往後、往下收，胸口向前打開。', '手臂慢慢離開身體往後抬，胸口前側有拉開的感覺就停。'],
+      note:'腰不要跟著往前頂，下巴微收。雙手握不到，可以抓一條毛巾。肩膀比較緊的人改用門框：前臂貼著門框、手肘與肩同高，同一側的腳往前踏一步，胸口輕輕往前。'
+    },
+    upperback: {
+      name:'抱圓伸展上背', part:'上背、肩胛之間', when:'久坐之後；長時間抱小孩、提重物之後。', sides:false, hold:20,
+      rest:STAND,
+      to:pose({hip:[95,112], t:172, bend:-15, h:128, aL:[66,82], aR:[62,78], lL:[10,-10,90], lR:[8,-8,90]}),
+      hl:[{a:'sh', b:'hip', t:0.2, dx:-8, r:12}],
+      props:FLOOR,
+      steps:['雙手在胸前十指交握，手心朝外往前推。', '下巴微收，上背往後拱圓，像抱著一顆大球。', '感覺兩片肩胛骨之間慢慢被撐開。'],
+      note:'肩膀不要聳起來。這是往前拱的方向；久坐的人再搭配「四足跪姿轉體」把上背轉開。'
+    },
+    shoulder: {
+      name:'手臂橫胸伸展', part:'肩膀後側', when:'打球、揮拍、游泳、重訓之後；背了一整天後背包之後。', front:true, sides:true, hold:30,
+      rest:STANDF,
+      to:pose({w:15, hw:8, aL:[-12,154], aR:[-97,-92], lL:[-4,-4,-75], lR:[4,4,75]}),
+      props:FLOOR,
+      hl:[{a:'shR', b:'elR', t:0.08, dx:3, dy:-1, r:11}],
+      steps:['站或坐都可以，肩膀放鬆，右手臂橫過胸前。', '左手扶住右手的上臂，輕輕往身體的方向帶。', '感覺右邊肩膀後側慢慢拉開，再換邊。'],
+      note:'手扶在上臂，不要壓在手肘上。肩膀不要聳起來，身體不要跟著轉。'
+    },
+    forearm: {
+      name:'前臂伸展（內側、外側）', part:'前臂、手腕', when:'打字、用滑鼠、滑手機一段時間之後；握車把、握球拍之後。', sides:true, hold:20,
+      rest:pose({fR:4}), hand:true,
+      to:pose({aL:[88,106], aR:[90,90], fR:178, fl:15}),
+      to2:pose({aL:[76,72], aR:[90,90], fR:4, fl:20}), vars:['內側', '外側'], dirs:2,
+      hl:[{a:'elR', b:'haR', t:0.5, dy:5, r:10}],
+      props:FLOOR,
+      steps:['內側：右手往前伸直，手心朝前、指尖朝上，像在說「停」。左手扶住右手的手掌和手指，輕輕往自己的方向帶，感覺前臂內側慢慢拉長。', '外側：右手往前伸直，手心朝下，手腕往下彎，讓指尖指向地面。左手扶住右手手背，輕輕往自己的方向帶，感覺前臂外側慢慢拉長。', '兩個方向各停 20 秒，手臂伸直但手肘不要鎖死，再換手。'],
+      note:'打字、握滑鼠多的人內側比較緊；揮拍、提重物多的人外側比較緊，兩面都做。發麻的感覺變強就停。'
+    },
+    waist: {
+      name:'站姿側彎', part:'側腰', when:'久坐起身的時候；早上起床後。', front:true, sides:true, hold:20,
+      rest:STANDF,
+      to:pose({w:15, hw:8, t:157, bend:-5, h:150, aL:[-204,-212], aR:[2,8], lL:[-7,-7,-75], lR:[7,7,75]}),
+      props:FLOOR,
+      hl:[{a:'hipL', b:'shL', t:0.52, dx:-1, r:13}],
+      steps:['雙腳與肩同寬站穩。', '左手往上延伸，身體慢慢往右邊倒。', '骨盆不要跟著歪，感覺左側從腰到腋下被拉長。'],
+      note:'身體保持在同一個平面，不往前彎也不往後仰。'
+    },
+    lowback: {
+      name:'嬰兒式', part:'下背、腰', when:'久坐、久站一天之後；睡前。', sides:false, hold:30,
+      rest:KNEEL,
+      to:pose({hip:[72,158], t:80, bend:-8, h:96, aL:[68,84], aR:[70,86], lL:[52,-94,-90], lR:[50,-95,-90]}),
+      hl:[{a:'hip', b:'sh', t:0.28, dy:-7, r:13}],
+      props:FLOOR,
+      steps:['跪在墊子上，臀部往後坐向腳跟。', '上身往前趴，雙手往前延伸，額頭靠向地面；碰不到不用勉強，可以墊枕頭。', '慢慢呼吸，每次吐氣讓腰背再沉一點。'],
+      note:'膝蓋不舒服可以在膝蓋下墊毯子。懷孕時把兩膝打開；頭暈或呼吸不順，就慢慢坐起來。這是往前彎的方向；久坐一天的人，先做「站姿後仰」再做這個。'
+    },
+    glute: {
+      name:'仰躺抱膝', part:'臀部、下背', when:'久坐之後；跑步、爬山之後。睡前在床上也可以做。', sides:true, hold:30,
+      rest:LIE,
+      to:pose({hip:[108,177], t:-90, h:-90, lL:[90,90,180], lR:[210,82,170], aL:[148,123], aR:[150,125]}),
+      hl:[{a:'hip', b:'knR', t:0.16, dx:5, dy:7, r:12}],
+      props:FLOOR,
+      steps:['仰躺，雙腿伸直放鬆。', '右膝彎起來，雙手抱住大腿後側（膝蓋後方），慢慢帶向胸口。', '另一隻腳保持放鬆貼地，感覺右邊臀部和下背被拉開。'],
+      note:'肩膀和頭留在地上。下背不舒服時，另一隻腳可以屈膝踩地。臀部深處還是緊，再加做「仰躺 4 字伸展」。'
+    },
+    hip: {
+      name:'低弓箭步', part:'髖部前側', when:'坐了一整天之後；跑步、騎車之後。', sides:true, hold:30,
+      rest:STAND,
+      to:pose({hip:[92,148], t:183, aL:[30,60], aR:[34,48], lL:[-28,-88,-90], lR:[90,0,90]}),
+      hl:[{a:'hip', b:'knL', t:0.3, dx:7, dy:-1, r:12}],
+      props:FLOOR,
+      steps:['右腳往前跨一大步，左膝跪地，膝蓋下面可以墊毛巾。', '上身保持直立，輕收小腹、夾緊左邊臀部，身體整個慢慢往前移。', '感覺左邊大腿根部的前側被拉開。'],
+      note:'腰不要塌下去。前腳膝蓋對準腳踝上方。'
+    },
+    quad: {
+      name:'站姿大腿前側伸展', part:'大腿前側', when:'跑步、爬山、騎車之後；樓梯走得多的一天。', sides:true, hold:30,
+      rest:STAND,
+      to:pose({t:181, aL:[70,92], aR:[-28,-40], lR:[-14,-138,-150]}),
+      hl:[{a:'hip', b:'knR', t:0.42, dx:6, r:13}],
+      props:[['floor'], ['wall',149]],
+      steps:['一隻手扶著牆站穩。', '右腳往後彎，右手抓住腳踝，把腳跟帶向臀部。', '兩邊膝蓋靠攏，腰不往前凸、身體不扭轉，感覺大腿前側被拉長。'],
+      note:'抓不到腳踝，可以用毛巾套住腳背來拉。'
+    },
+    ham: {
+      name:'站姿大腿後側伸展', part:'大腿後側', when:'跑步、爬山之後；久坐起身的時候。', sides:true, hold:30,
+      rest:STAND,
+      to:pose({hip:[88,116], t:126, h:122, aL:[-16,-36], aR:[-20,-40], lL:[8,-31,90], lR:[25,25,130]}),
+      hl:[{a:'hip', b:'knR', t:0.55, dx:-6, dy:2, r:13}],
+      props:FLOOR,
+      steps:['右腳往前踩一小步，腳跟著地、腳尖翹起。', '後腳微彎，雙手扶在大腿上，臀部往後坐，上身挺直往前傾。', '背不要拱起來，感覺右邊大腿後側被拉長。'],
+      note:'重點是臀部往後，不是手去摸腳尖。如果麻或電的感覺往小腿、腳底竄，就放鬆一點或停下來。'
+    },
+    calf: {
+      name:'推牆小腿伸展（直膝、彎膝）', part:'小腿', when:'跑步、爬山之後；久站、走了一整天之後。', sides:true, hold:30,
+      rest:STAND,
+      to:pose({hip:[95,122], t:160, h:160, aL:[98,93], aR:[100,95], lL:[40,-14,90], lR:[-30,-30,90]}),
+      to2:pose({hip:[97,124], t:162, h:162, aL:[98,93], aR:[100,95], lL:[50,-10,90], lR:[15,-45,90]}), vars:['直膝', '彎膝'], dirs:2,
+      hl:[{a:'knR', b:'anR', t:0.42, dx:-4, r:12}],
+      props:[['floor'], ['wall',164]],
+      steps:['面向牆，雙手扶牆，右腳往後退一大步。', '直膝：後腳伸直、腳跟踩穩地面，腳尖朝正前方；前腳膝蓋慢慢往牆的方向彎，感覺後腳小腿上段被拉長。', '彎膝：後腳往前收半步，兩膝都微彎、腳跟仍然踩地，身體往下沉，感覺拉到小腿下段、靠近腳跟的地方。'],
+      note:'直膝、彎膝各停 30 秒，後腳腳跟都不要離地，背不要拱。跑步、爬山多的人兩種都做。'
+    },
+    adductor: {
+      name:'側弓箭步伸展', part:'大腿內側', when:'打球、跑跳、側向移動多的運動之後；久坐後覺得胯下緊的時候。', front:true, sides:true, hold:30,
+      rest:STANDF,
+      to:pose({hip:[110,140], w:15, hw:8, t:178, aL:[-16,22], aR:[16,-22], lL:[-46,-46,-80], lR:[64,-12,75]}),
+      props:FLOOR,
+      hl:[{a:'hipL', b:'knL', t:0.42, dx:5, dy:3, r:13}],
+      steps:['雙腳打開比肩膀寬很多，腳尖朝前。', '右膝彎曲、臀部往右後方坐，左腿保持伸直，兩腳腳掌都貼地。', '上身挺直，手可以扶在大腿上，感覺左邊大腿內側被拉長，再換邊。'],
+      note:'彎的那一邊，膝蓋對準腳尖、不往內倒。慢慢下去，不要用彈的。'
+    },
+    piri: {
+      name:'仰躺 4 字伸展', part:'臀部深層', when:'久坐之後；跑步、騎車之後。睡前在床上也可以做。', sides:true, hold:30,
+      rest:LIE,
+      to:pose({hip:[104,177], t:-90, h:-90, lL:[152,24,90], lR:[128,228,200], aL:[146,118], aR:[150,122]}),
+      hl:[{a:'hip', b:'knR', t:0.2, dx:1, dy:7, r:12}],
+      props:FLOOR,
+      steps:['仰躺，雙膝彎起、腳踩地。', '右腳踝跨到左膝上方，右膝往外打開，像數字「4」。', '雙手抱住左大腿後側，慢慢帶向胸口，感覺右邊臀部深處被拉開，再換邊。'],
+      note:'頭和肩膀留在地上。如果麻或電的感覺往腿下面竄，就放鬆一點或停下來。'
+    },
+    trot: {
+      name:'四足跪姿轉體', part:'背部旋轉、胸椎', when:'久坐一天之後；打球、揮拍等轉身多的運動之後。', sides:true, hold:20,
+      rest:pose({hip:[70,152], t:98, h:104, aL:[0,0], aR:[2,2], lL:[2,-90,-90], lR:[0,-90,-90]}),
+      to:pose({hip:[70,152], t:98, bend:-3, h:140, aL:[0,0], aR:[172,178], lL:[2,-90,-90], lR:[0,-90,-90]}),
+      hl:[{a:'sh', b:'hip', t:0.3, dy:-6, r:13}],
+      props:FLOOR,
+      steps:['四足跪姿：手在肩膀正下方，膝蓋在髖部正下方。', '左手撐穩，右手慢慢往天花板打開，眼睛跟著手看。', '骨盆不要跟著晃，感覺胸口和上背轉開；停一下再回來，換邊。'],
+      note:'轉的是上背，不是腰。手腕不舒服可以握拳撐地，膝蓋下面墊毛巾。'
+    },
+    backext: {
+      name:'站姿後仰', part:'下背（往後伸）', when:'久坐、彎腰一段時間之後；每坐一小時起來做幾下。', sides:false, hold:5, count:5, reps:'重複 5～8 下',
+      rest:STAND,
+      to:pose({t:197, bend:13, h:208, aL:[-30,22], aR:[-34,20]}),
+      hl:[{a:'sh', b:'hip', t:0.78, dx:-6, r:12}],
+      props:FLOOR,
+      steps:['雙腳與肩同寬站穩，雙手扶在後腰。', '膝蓋不彎，上身慢慢往後仰，胸口朝斜上方打開。', '停 3～5 秒就回正，重複 5～8 下；這個動作是輕輕來回，不用久停。'],
+      note:'仰到舒服的範圍就好，眼睛看前上方、不要把頭往後甩。後仰時腰或腿更痛、發麻，就不要做這個動作。'
+    },
+    lat: {
+      name:'扶牆下壓伸展', part:'腋下、背側', when:'重訓、引體向上、游泳、划船之後；提重物、抬手工作一整天之後。', sides:false, hold:30,
+      rest:STAND,
+      to:pose({hip:[70,116], t:95, bend:-4, h:92, aL:[99,100], aR:[101,102], lL:[1,1,90], lR:[-1,-1,90]}),
+      hl:[{a:'sh', b:'hip', t:0.16, dy:6, r:13}],
+      props:[['floor'], ['wall',166]],
+      steps:['面向牆或桌子，雙手扶在大約腰到胸口的高度，往後退到手臂伸直。', '臀部往後坐，上身往下沉，頭放在兩臂之間。', '感覺腋下到背部兩側被拉長，胸口慢慢往地板的方向放。'],
+      note:'膝蓋可以微彎，腰不要塌。肩膀有夾痛的感覺就把手放低一點。'
+    },
+    foot: {
+      name:'跪坐腳趾伸展', part:'腳底', when:'久站、走了一整天之後。', sides:false, hold:20,
+      rest:KNEEL,
+      to:pose({hip:[76,148], aL:[4,24], aR:[5,26], lL:[37,-105,10], lR:[35,-106,10]}),
+      hl:[{a:'anR', b:'toR', t:0.5, dx:-6, r:10}],
+      props:FLOOR,
+      steps:['跪在墊子上，腳趾踩地，讓腳趾頭往前彎。', '臀部慢慢往後坐向腳跟。', '感覺腳底被拉開。太強的話，雙手撐地分擔一些重量。'],
+      note:'膝蓋或腳趾不舒服，改成坐在椅子上：一腳跨到另一腿的膝上，用手把腳趾輕輕往腳背方向扳。'
+    }
+  };
+
+  var DAYS = {
+    desk:  {parts:['neck','chest','trot','hip','backext'],        line:'肩膀扛了一整天，讓它放下來。', who:'坐了一整天'},
+    phone: {parts:['neck','upperback','forearm'],                 line:'低頭太久了，抬頭看看山。', who:'滑了很久手機'},
+    stand: {parts:['calf','foot','lowback','glute'],              line:'站了一天，把重量還給地板。', who:'站了一整天'},
+    run:   {parts:['calf','ham','quad','hip','piri'],             line:'動了一路的雙腿，讓它慢慢放下。', who:'跑了步'},
+    hike:  {parts:['quad','calf','glute','ham'],                  line:'山走完了，換身體慢慢下山。', who:'爬了山'},
+    ball:  {parts:['calf','quad','hip','shoulder'],               line:'跳了一整場，讓雙腿好好落地。', who:'打了球'},
+    racket:{parts:['adductor','quad','shoulder','waist','trot'],  line:'球場上跑跳了一場，把身體還給自己。', who:'打了球'},
+    swim:  {parts:['shoulder','chest','waist','lat'],             line:'上岸了，讓肩膀也靠岸。', who:'游了泳'},
+    gym:   {parts:['chest','shoulder','lat','upperback','forearm'], line:'重量放下了，肌肉也可以放下。', who:'練了重訓'},
+    dance: {parts:['hip','ham','calf','waist'],                   line:'音樂停了，讓身體慢慢收拍。', who:'跳了舞'},
+    bike:  {parts:['hip','quad','lowback','neck','forearm'],      line:'風停了，把蜷著的身體打開。', who:'騎了車'}
+  };
+  var PART_LABEL = {neck:'頸部', chest:'胸口', waist:'側腰', forearm:'前臂手腕', hip:'髖部前側', quad:'大腿前側',
+                    shoulder:'肩膀後側', upperback:'上背', lowback:'下背', glute:'臀部', ham:'大腿後側', calf:'小腿', foot:'腳底',
+                    adductor:'大腿內側', piri:'臀部深層', trot:'背部旋轉', backext:'下背後伸', lat:'腋下背側'};
+  var MAX = 4;
+  /* Where each part is on the figure (side view): t along a→b, n sideways */
+  var PART_AT = {
+    neck:{a:'sh', b:'head', t:0.4, n:3, side:'l'},
+    chest:{a:'sh', b:'hip', t:0.26, n:5},
+    upperback:{a:'sh', b:'hip', t:0.16, n:-6},
+    shoulder:{a:'shR', b:'elR', t:0.06, side:'l'},
+    forearm:{a:'elR', b:'haR', t:0.55},
+    waist:{a:'sh', b:'hip', t:0.62, n:6},
+    lowback:{a:'sh', b:'hip', t:0.8, n:-7},
+    glute:{a:'hip', b:'knR', t:0.06, n:-8},
+    hip:{a:'hip', b:'knR', t:0.1, n:7},
+    quad:{a:'hipR', b:'knR', t:0.62, n:4},
+    ham:{a:'hipR', b:'knR', t:0.5, n:-5},
+    calf:{a:'knR', b:'anR', t:0.45, n:-4},
+    foot:{a:'anR', b:'toR', t:0.6, n:-2, side:'r'},
+    adductor:{a:'hipR', b:'knR', t:0.3, n:0, side:'l'},
+    piri:{a:'hip', b:'knR', t:0.03, n:-7},
+    trot:{a:'sh', b:'hip', t:0.4, n:-6},
+    backext:{a:'sh', b:'hip', t:0.82, n:-7},
+    lat:{a:'sh', b:'hip', t:0.3, n:-7}
+  };
+
+  /* Sources the instructions were checked against */
+  var REFS = [
+    ['衛生福利部國民健康署｜伸展運動好處多多', 'https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=571&pid=14180'],
+    ['Mayo Clinic｜Stretching: Focus on flexibility', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20047931', 'en'],
+    ['Harvard Health Publishing｜The importance of stretching', 'https://www.harvardhealth.org/staying-healthy/the-importance-of-stretching', 'en'],
+    ['NHS｜How to stretch after exercising', 'https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/', 'en'],
+    ['AAOS OrthoInfo｜Knee Conditioning Program', 'https://www.orthoinfo.org/en/recovery/knee-conditioning-program/', 'en'],
+    ['AAOS OrthoInfo｜Rotator Cuff and Shoulder Conditioning Program', 'https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/', 'en'],
+    ['Hospital for Special Surgery｜10 Stretches to Do Before Bed', 'https://www.hss.edu/health-library/move-better/stretches-before-bed', 'en']
+  ];
+
+  /* ---------- The paintings ----------
+     The paper figure in the middle of that kind of day. Picking one, it
+     walks out of the frame and down to the card. A day without a painting
+     yet shows a brush circle. */
+  var SCENES = {
+    desk: {
+      pose:pose({hip:[90,148], t:177, bend:-2, h:180, aL:[36,92], aR:[40,95], lL:[88,2,90], lR:[90,0,90]}),
+      props:[['floor'], ['path','M70 98Q72 130 72 158L112 158M74 158L73 192M110 158L111 192',2.6], ['path','M126 124L186 124M176 124L177 192',2.6]]
+    },
+    phone: {
+      pose:pose({t:176, bend:-9, h:116, aL:[10,84], aR:[14,88]}),
+      props:[['floor'], ['path','M133 71L141 74L137 88L129 85Z',2.2,'#3f453d']]
+    },
+    stand: {
+      pose:pose({hip:[92,110], t:182, bend:4, h:176, aL:[38,92], aR:[-34,34], lL:[-3,-2,90], lR:[4,3,90]}),
+      props:[['floor'], ['path','M122 108L188 108M130 108L130 192M182 108L182 192',2.6], ['path','M156 108L156 96L168 96L168 108',1.8]]
+    },
+    run: {
+      pose:pose({hip:[104,110], t:166, h:166, aL:[54,142], aR:[-50,30], lL:[-36,-100,-60], lR:[58,-22,62]}),
+      props:[['floor'], ['path','M26 92L50 92M16 114L44 114M30 136L52 136',1.8]]
+    },
+    racket: {
+      vb:[-6,-16,212,212],
+      pose:pose({hip:[90,104], t:186, bend:3, h:190, aL:[40,100], aR:[134,158], lL:[-14,-62,40], lR:[12,22,112]}),
+      props:[['floor'], ['circle',133,2,10,2.3], ['path','M124.500 -2.500Q133 4.500 142 -2',1.3]]
+    },
+    gym: {
+      front:true, vb:[4,2,194,194],
+      at:{chest:{a:'sh', b:'hip', t:0.3, side:'r'}, shoulder:{a:'shR', b:'elR', t:0.04, side:'r'}, upperback:{a:'sh', b:'shL', t:0.55, dy:-3, side:'l'}, forearm:{a:'elL', b:'haL', t:0.55, side:'l'}, lat:{a:'shR', b:'hipR', t:0.34, dx:1, side:'r'}},
+      pose:pose({hip:[100,114], w:15, hw:8, aL:[-7,-3], aR:[7,3], lL:[-9,-5,-75], lR:[9,5,75]}),
+      props:[['floor'], ['path','M28 120L172 120',3], ['path','M40 103L40 137M160 103L160 137',5], ['path','M48 108L48 132M152 108L152 132',3.5]]
+    },
+    swim: {
+      vb:[-6,10,204,204],
+      at:{shoulder:{a:'shR', b:'elR', t:0.05, lab:[6,-24]}, chest:{a:'sh', b:'hip', t:0.3, n:6, lab:[4,24]}, waist:{a:'sh', b:'hip', t:0.7, n:-5, lab:[-8,-24]}},
+      pose:pose({hip:[84,118], t:97, bend:2, h:106, aL:[100,94], aR:[158,64], lL:[-76,-92,-90], lR:[-102,-90,-90]}),
+      props:[['path','M2 128Q14 121 26 128T50 128T74 128T98 128T122 128T146 128T170 128T194 128',2], ['path','M20 148Q32 141 44 148T68 148T92 148T116 148T140 148T164 148',1.6,'#a8a291'], ['path','M44 168Q56 161 68 168T92 168T116 168T140 168',1.4,'#b9b3a2'], ['path','M8 104L3 96M18 100L17 91M28 104L32 96',1.6,'#a8a291']]
+    },
+    hike: {
+      vb:[8,18,184,184],
+      pose:pose({hip:[92,112], t:170, h:172, aL:[-22,8], aR:[40,100], lL:[-18,-24,80], lR:[70,-5,80]}),
+      props:[['path','M20 205L192 148',2.2,'#a8a291'], ['path','M112 76L140 36L152 52L164 40L186 72',1.5,'#b9b3a2'], ['path','M137 70L151 161',2.6]]
+    },
+    bike: {
+      pose:pose({hip:[86,108], t:140, bend:-4, h:162, aL:[2,58], aR:[-5,62], lL:[75,-35,80], lR:[40,-8,80]}),
+      props:[['floor'], ['circle',52,162,29,2.4], ['circle',150,162,29,2.4], ['path','M52 162L100 160L88 120M100 160L138 120L90 126M138 120L150 162M134 108L140 126M126 106L140 104M78 114L94 114',2.4], ['path','M100 160L105 172M100 160L96 149',2]]
+    }
+  };
+  /* Each painting moves a little, in a loop: a = the other end of the
+     motion (only what differs from the scene's pose), T = one cycle in
+     seconds, carry = props that travel with it ([indexes], dx, dy). */
+  var MOTION = {
+    desk:   {T:0.9, a:{aL:[38,87], aR:[38,100], h:177}},
+    phone:  {T:2.2, a:{h:111, aR:[15,84], aL:[11,81]}, carry:[[1], -1, -2]},
+    stand:  {T:3.4, a:{hip:[96,110], t:179, bend:2, h:181, aR:[-30,38]}},
+    run:    {T:0.72, a:{hip:[104,107], aL:[-50,30], aR:[54,142], lL:[58,-22,62], lR:[-36,-100,-60]}},
+    racket: {T:1.25, a:{hip:[90,117], aR:[112,146], aL:[30,80], lL:[-22,-8,80], lR:[26,-6,95]}, carry:[[1,2], 6, -8]},
+    gym:    {T:2.6, a:{aL:[-10,-160], aR:[10,160]}, carry:[[1,2,3], 0, -47]},
+    swim:   {T:2, a:{aL:[158,64], aR:[100,94], lL:[-102,-90,-90], lR:[-76,-92,-90], h:102}},
+    hike:   {T:1.7, a:{hip:[93,108.5], t:172, lR:[62,2,80], lL:[-14,-20,80], aL:[-12,16]}},
+    bike:   {T:1.05, a:{lL:[40,-8,80], lR:[75,-35,80], h:158}}
+  };
+  var sceneNow = {};
+  var WALK_A = pose({t:176, aL:[26,40], aR:[-24,-8], lL:[-22,-32,80], lR:[24,10,95]});
+  var WALK_B = pose({t:176, aL:[-24,-8], aR:[26,40], lL:[24,10,95], lR:[-22,-32,80]});
+  var VB = [8,14,184,184], VB_CARD = [5,4,190,190];
+  var WHO = {desk:'久坐之後', phone:'低頭之後', stand:'久站之後', run:'跑步之後', ball:'打球之後', racket:'打球之後',
+             swim:'游泳之後', gym:'重訓之後', dance:'跳舞之後', hike:'爬山、健走之後', bike:'騎車之後'};
+
+  var $ = function(id){ return document.getElementById(id); };
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still=1/.test(location.search);
+  if(still) document.documentElement.classList.add('is-still');
+  var sel = [], day = null, done = {}, active = 0, timerStop = null;
+  var live = [];   // one per move on the deck: its figure, and when it starts moving
+  var i;
+
+  // the paper figure under the title
+
+  /* ---------- Two ways to answer ---------- */
+  var tabs = [$('tabDay'), $('tabPart')], panels = [$('panelDay'), $('panelPart')];
+  function showTab(n, focus){
+    for(var k = 0; k < 2; k++){
+      tabs[k].setAttribute('aria-selected', k === n ? 'true' : 'false');
+      tabs[k].tabIndex = k === n ? 0 : -1;
+      panels[k].hidden = k !== n;
+    }
+    if(n === 1) $('bodyDoll').classList.add('is-seen');
+    if(focus) tabs[n].focus();
+  }
+  tabs.forEach(function(t, n){
+    t.addEventListener('click', function(){ showTab(n); });
+    t.addEventListener('keydown', function(ev){
+      if(ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ ev.preventDefault(); showTab(1 - n, true); }
+    });
+  });
+
+  /* The paintings. Each shows the day, moving, with orange points where
+     that day gets sore. Picking one opens it large (the stage); a point
+     there, or its name below, goes to that part's stretch, with the rest
+     of the day's parts after it. */
+  var sceneBtns = document.querySelectorAll('.scene'), sceneFigs = {}, scene = null, stageFig = null, stageNow = null;
+  function spotsFor(d){
+    var over = SCENES[d].at || {};
+    return DAYS[d].parts.map(function(id){ return {id:id, at:over[id] || PART_AT[id]}; });
+  }
+  for(i = 0; i < sceneBtns.length; i++) (function(btn){
+    var d = btn.getAttribute('data-day'), svg = btn.querySelector('svg'), sc = SCENES[d], key;
+    svg.setAttribute('viewBox', (sc.vb || VB).join(' '));
+    sceneFigs[d] = figure(svg, {props:sc.props, front:sc.front, spots:spotsFor(d)});
+    sceneFigs[d].set(sc.pose);
+    sc.alt = {};
+    for(key in sc.pose) sc.alt[key] = sc.pose[key];
+    if(MOTION[d]) for(key in MOTION[d].a) sc.alt[key] = MOTION[d].a[key];
+    btn.addEventListener('click', function(){ openStage(d); });
+  })(sceneBtns[i]);
+
+  function openStage(d){
+    var sc = SCENES[d], svg = $('stageSvg'), chips = $('stageChips');
+    function chip(text, id, cls){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = cls; b.textContent = text;
+      b.addEventListener('click', function(){ pickPart(id); });
+      chips.appendChild(b);
+    }
+    scene = d; stageNow = null;
+    svg.textContent = '';
+    svg.setAttribute('viewBox', (sc.vb || VB).join(' '));
+    stageFig = figure(svg, {props:sc.props, front:sc.front, spots:spotsFor(d), big:true, onSpot:pickPart});
+    stageFig.set(sc.pose);
+    $('stageTitle').textContent = document.querySelector('.scene[data-day="' + d + '"] .scene-name').textContent;
+    chips.textContent = '';
+    chip('全部一起', 'all', 'chip chip-all');
+    DAYS[d].parts.forEach(function(id){ chip(PART_LABEL[id], id, 'chip'); });
+    $('sceneGrid').hidden = true; $('stage').hidden = false;
+    // the whole stage, points and names, should be on screen without hunting for it
+    var box = $('panelDay').getBoundingClientRect();
+    if(box.top < 0 || box.bottom > window.innerHeight) window.scrollBy({top:box.top - 64, behavior:still ? 'instant' : 'smooth'});
+    yuEvent('stretch_pick', {stretch_set:d});
+    try{ $('stageBack').focus({preventScroll:true}); }catch(e){}
+  }
+  $('stageBack').addEventListener('click', function(){
+    $('stage').hidden = true; $('sceneGrid').hidden = false;
+    scene = null; stageFig = null;
+  });
+  // that part first, then the others of the same day: nothing is left out
+  function pickPart(id){
+    var d = scene, all = DAYS[d].parts;
+    day = d;
+    sel = id === 'all' ? all.slice() : [id].concat(all.filter(function(x){ return x !== id; }));
+    yuEvent('stretch_pick', {stretch_set:d + ':' + id});
+    render(true);
+    if(still) toCard(); else walkOut(d, $('stageSvg'));
+  }
+
+  // the paintings move while they are on screen; the stage moves less, so its points can be read
+  (function(){
+    if(still) return;
+    var ids = Object.keys(sceneFigs), panel = $('panelDay'), n = 0;
+    function wave(now, T, ph){ return (1 - Math.cos((now / 1000 / T + ph) * Math.PI * 2)) / 2; }
+    function move(fg, d, k){
+      var sc = SCENES[d], mo = MOTION[d], q = blend(sc.pose, sc.alt, k);
+      fg.set(q);
+      if(mo.carry){
+        var kids = fg.props.childNodes, tr = 'translate(' + (mo.carry[1] * k).toFixed(1) + ' ' + (mo.carry[2] * k).toFixed(1) + ')';
+        mo.carry[0].forEach(function(x){ if(kids[x]) kids[x].setAttribute('transform', tr); });
+      }
+      return q;
+    }
+    function frame(now){
+      requestAnimationFrame(frame);
+      if((n++ & 1) || document.hidden || panel.hidden) return;   // every other frame is plenty
+      var box = panel.getBoundingClientRect();
+      if(box.bottom < 0 || box.top > window.innerHeight) return;
+      if(scene){
+        if(stageFig && MOTION[scene]) stageNow = move(stageFig, scene, 0.4 * wave(now, MOTION[scene].T * 1.7, 0));
+        return;
+      }
+      ids.forEach(function(d, i){ if(MOTION[d]) move(sceneFigs[d], d, wave(now, MOTION[d].T, i * 0.37)); });
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* The paper figure is also the body to point at: front, and (請它轉身)
+     back. A dot is a place that can feel tight. */
+  var SPOTS = {front:[], back:[]};
+  var BODY_POSE = pose({w:15, hw:8, aL:[-24,-17], aR:[24,17], lL:[-5,-5,-75], lR:[5,5,75]});
+  function between(a, b, t, dx, dy){ return [Math.round(mix(a[0], b[0], t) + (dx || 0)), Math.round(mix(a[1], b[1], t) + (dy || 0))]; }
+  var dots = {}, chipOf = {}, sideOf = {}, face = 'front', faces = {};
+  (function(){
+    var svg = $('bodyDoll'), turn = el('g', {'class':'turn'}, svg);
+    var J = figure(turn, {front:true}).set(BODY_POSE);
+    [['front','neck',J.sh,J.head,0.3], ['front','chest',J.sh,J.hip,0.3], ['front','waist',J.sh,J.hip,0.66,8], ['front','forearm',J.elL,J.haL,0.6],
+     ['front','hip',J.hipL,J.knL,0.06,1,4], ['front','quad',J.hipR,J.knR,0.52], ['front','adductor',J.hipL,J.knL,0.5,5],
+     ['back','shoulder',J.shR,J.elR,0.05,-2,2], ['back','upperback',J.sh,J.hip,0.2], ['back','lat',J.shL,J.hipL,0.36,-1], ['back','trot',J.sh,J.hip,0.48], ['back','lowback',J.sh,J.hip,0.78,-7], ['back','backext',J.sh,J.hip,0.78,7],
+     ['back','glute',J.hipR,J.knR,0.04,1,6], ['back','piri',J.hipL,J.knL,0.04,-1,6],
+     ['back','ham',J.hipL,J.knL,0.5], ['back','calf',J.knR,J.anR,0.45], ['back','foot',J.anL,J.toL,0.3]
+    ].forEach(function(x){ var q = between(x[2], x[3], x[4], x[5], x[6]); SPOTS[x[0]].push([x[1], q[0], q[1]]); });
+    ['front', 'back'].forEach(function(side){
+      var grp = faces[side] = el('g', {'class':'dots'}, turn);
+      if(side === 'back') grp.setAttribute('display', 'none');
+      SPOTS[side].forEach(function(sp){
+        var id = sp[0], x = sp[1], y = sp[2];
+        var g = el('g', {'class':'dot', role:'button', tabindex:'0', 'aria-pressed':'false', 'aria-label':PART_LABEL[id]}, grp);
+        el('circle', {'class':'dot-halo', cx:x, cy:y, r:8}, g);
+        el('circle', {'class':'dot-ring', cx:x, cy:y, r:4}, g);
+        el('circle', {cx:x, cy:y, r:12, fill:'transparent'}, g);
+        var left = x < 96, t = el('text', {'class':'dot-name', x:left ? x - 8 : x + 8, y:y + 3, 'text-anchor':left ? 'end' : 'start'}, g);
+        t.textContent = PART_LABEL[id];
+        g.addEventListener('click', function(){ toggle(id); });
+        g.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(id); } });
+        dots[id] = g;
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'chip'; c.textContent = PART_LABEL[id]; c.setAttribute('aria-pressed', 'false');
+        c.hidden = side === 'back';
+        c.addEventListener('click', function(){ toggle(id); });
+        $('partChips').appendChild(c);
+        chipOf[id] = c; sideOf[id] = side;
+      });
+    });
+    $('flip').addEventListener('click', function(){
+      face = face === 'front' ? 'back' : 'front';
+      function swap(){
+        faces.front.setAttribute('display', face === 'front' ? 'inline' : 'none');
+        faces.back.setAttribute('display', face === 'back' ? 'inline' : 'none');
+        $('bodyFace').textContent = face === 'front' ? '正面' : '背面';
+        $('bodyDoll').classList.toggle('is-back', face === 'back');
+        for(var id in chipOf) chipOf[id].hidden = sideOf[id] !== face;
+      }
+      if(still){ swap(); return; }
+      turn.classList.remove('is-turning'); void turn.getBoundingClientRect(); turn.classList.add('is-turning');
+      setTimeout(swap, 250);
+    });
+  })();
+  $('go').addEventListener('click', toCard);
+
+  function toggle(id){
+    var at = sel.indexOf(id);
+    if(day){ sel = []; at = -1; }       // a painting's set is not edited: start over
+    if(at >= 0) sel.splice(at, 1);
+    else { sel.push(id); if(sel.length > MAX) sel.shift(); yuEvent('stretch_pick', {stretch_set:id}); }
+    day = null;
+    render(false);
+  }
+  function toCard(){
+    var c = $('card');
+    if(c.hidden) return;
+    c.scrollIntoView({block:'start'});
+    try{ c.focus({preventScroll:true}); }catch(e){}
+  }
+
+  /* ---------- The deck ---------- */
+  var deck = $('deck'), pips = $('pips'), sealSlide = null;
+  var LINE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.3-9 7.4 0 3.6 3.2 6.7 7.5 7.3.3.1.7.2.8.5.1.2.1.6 0 .8l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.3c1.3-1.4 1.9-2.9 1.9-4.600C21 6.800 17 3.500 12 3.500Z"/></svg>';
+
+  function render(picked){
+    var id, k;
+    var names = [];
+    for(id in dots){
+      var on = !day && sel.indexOf(id) >= 0;
+      dots[id].setAttribute('aria-pressed', on ? 'true' : 'false');
+      dots[id].classList.toggle('is-on', on);
+      chipOf[id].classList.toggle('is-on', on); chipOf[id].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if(!day) sel.forEach(function(x){ names.push(PART_LABEL[x]); });
+    $('pickHint').textContent = names.length ? '已選：' + names.join('、') : '最多選四個地方';
+    $('go').disabled = !names.length;
+
+    $('card').hidden = !sel.length;
+    if(timerStop) timerStop();
+    deck.textContent = ''; pips.textContent = ''; live = []; done = {}; active = 0;
+    if(!sel.length) return;
+
+    var secs = 0, total = sel.length;
+    sel.forEach(function(id, n){
+      var m = MOVES[id];
+      secs += m.hold * (m.count || 1) * (m.sides ? 2 : 1) * (m.dirs || 1) + 10;
+      var s = document.createElement('div');
+      s.className = 'slide';
+      s.setAttribute('role', 'group');
+      s.setAttribute('aria-label', '第 ' + (n + 1) + ' 個動作，共 ' + total + ' 個：' + m.name);
+      var fig = document.createElement('div'); fig.className = 'slide-fig';
+      var svg = el('svg', {viewBox:VB_CARD.join(' '), role:'img', 'aria-label':m.name + '示意圖'}, fig);
+      var fg = figure(svg, {front:m.front, hl:m.hl, props:m.props, under:m.under, hand:m.hand});
+      // with no painting to walk out of, the brush draws the paper figure first
+      var born = false;
+      if(born){ doll(svg); fig.classList.add('is-born'); }
+      if(n === 0 && !still){ fg.set(m.rest); fg.glow(0); } else { fg.set(m.to); fg.glow(1); }
+      var cap = null;
+      if(m.vars){ cap = document.createElement('div'); cap.className = 'fig-cap'; cap.textContent = m.vars[0]; fig.appendChild(cap); }
+      live.push({fg:fg, m:m, el:fig, cap:cap, v:0, t0:performance.now() + (born ? 2000 : 500)});
+
+      var head = document.createElement('div');
+      head.innerHTML = '<div class="move-no en" lang="en">No. ' + (n + 1) + '</div><h3 class="move-name"></h3>' +
+        '<dl class="move-facts"><div><dt>放鬆部位</dt><dd><span class="move-part"></span></dd></div><div><dt>適合時機</dt><dd class="move-when"></dd></div></dl>';
+      head.querySelector('.move-name').textContent = m.name;
+      head.querySelector('.move-part').textContent = m.part;
+      head.querySelector('.move-when').textContent = m.when;
+      var body = document.createElement('div'); body.className = 'slide-body';
+      var ol = document.createElement('ol'); ol.className = 'move-steps';
+      m.steps.forEach(function(x){ var li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+      var hold = document.createElement('p'); hold.className = 'move-hold';
+      hold.textContent = '停留 ' + m.hold + ' 秒　·　' + (m.reps || (m.sides ? '左右各一次' : '做一次')) + (m.dirs ? '（兩個方向都做）' : '');
+      var note = document.createElement('p'); note.className = 'move-note'; note.textContent = m.note;
+      body.appendChild(ol); body.appendChild(hold); body.appendChild(note);
+      // follow along: counts the hold, says when to change sides, and ends on 我會了
+      var tb = document.createElement('button'), tl = document.createElement('span'), run = null;
+      var names = m.count ? [] : m.sides ? ['第一邊', '另一邊'] : [''];
+      if(m.count) for(var c = 0; c < m.count; c++) names.push('第 ' + (c + 1) + ' 下');
+      var label0 = '跟著做　' + m.hold + ' 秒' + (m.count ? ' × ' + m.count + ' 下' : m.sides ? ' × 兩邊' : '');
+      tb.type = 'button'; tb.className = 'timer'; tl.textContent = label0; tb.appendChild(tl);
+      function tstop(){
+        if(run){ clearInterval(run.iv); run = null; }
+        if(timerStop === tstop) timerStop = null;
+        tb.classList.remove('is-gap', 'is-fin'); tb.style.removeProperty('--p'); tl.textContent = label0;
+      }
+      function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){} }
+      function tstep(){
+        if(!run) return;
+        var e = (performance.now() - run.t0) / 1000, len = run.gap ? (m.count ? 2 : 4) : m.hold, left = Math.max(0, Math.ceil(len - e));
+        tb.style.setProperty('--p', Math.min(1, e / len).toFixed(3));
+        if(run.gap) tl.textContent = (m.count ? '回正' : '換另一邊') + '，準備　' + left;
+        else tl.textContent = (names[run.i] ? names[run.i] + '　' : '') + '停住　' + left + ' 秒';
+        if(e < len) return;
+        buzz(); run.t0 = performance.now();
+        if(run.gap){ run.gap = false; tb.classList.remove('is-gap'); tstep(); return; }
+        run.i++;
+        if(run.i < names.length){ run.gap = true; tb.classList.add('is-gap'); tstep(); return; }
+        clearInterval(run.iv); run = null; if(timerStop === tstop) timerStop = null;
+        tb.classList.remove('is-gap'); tb.classList.add('is-fin'); tb.style.removeProperty('--p'); tl.textContent = '做完了　·　我會了';
+      }
+      tb.addEventListener('click', function(){
+        if(tb.classList.contains('is-fin')){ tstop(); if(!done[id]) btn.click(); return; }
+        if(run){ tstop(); return; }
+        if(timerStop) timerStop();
+        timerStop = tstop;
+        run = {i:0, gap:false, t0:performance.now(), iv:setInterval(tstep, 200)};
+        tstep();
+      });
+      body.appendChild(tb);
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'done'; btn.textContent = '我會了'; btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', function(){
+        done[id] = !done[id];
+        btn.setAttribute('aria-pressed', done[id] ? 'true' : 'false');
+        btn.textContent = done[id] ? '已學會' : '我會了';
+        pips.children[n].classList.toggle('is-done', !!done[id]);
+        s.classList.toggle('is-done-card', !!done[id]);
+        s.classList.remove('is-done-fx');
+        seal();
+        if(!done[id]) return;
+        if(still){ goTo(n + 1); return; }
+        // feedback first, then on to the next card
+        void s.offsetWidth; s.classList.add('is-done-fx');
+        try{ if(navigator.vibrate) navigator.vibrate(14); }catch(e){}
+        setTimeout(function(){ s.classList.remove('is-done-fx'); }, 1200);
+        setTimeout(function(){ if(done[id]) flourish(n); }, 520);
+      });
+      // the button sits right beside the move's name, where the thumb already is
+      var nameEl = head.querySelector('.move-name'), row = document.createElement('div');
+      row.className = 'move-head'; head.insertBefore(row, nameEl); row.appendChild(nameEl); row.appendChild(btn);
+      s.appendChild(fig); s.appendChild(head); s.appendChild(body);
+      deck.appendChild(s);
+    });
+
+    // the last card: sign it
+    sealSlide = document.createElement('div');
+    sealSlide.className = 'slide slide-seal';
+    sealSlide.setAttribute('role', 'group');
+    sealSlide.setAttribute('aria-label', '結尾');
+    sealSlide.innerHTML =
+      '<svg class="seal" viewBox="0 0 80 80" aria-hidden="true">' +
+        '<g class="seal-off"><rect x="7" y="7" width="66" height="66" rx="7" fill="none" stroke="#b9b3a2" stroke-width="1.4" stroke-dasharray="4 4"/>' +
+        '<text x="40" y="36" text-anchor="middle" font-size="22" fill="#a8a291" font-family="\'Noto Serif TC\', serif">落</text><text x="40" y="62" text-anchor="middle" font-size="22" fill="#a8a291" font-family="\'Noto Serif TC\', serif">款</text></g>' +
+        '<g class="seal-on"><g filter="url(#ink)"><rect x="6" y="6" width="68" height="68" rx="7" fill="#b23a2a"/></g>' +
+        '<text x="40" y="37" text-anchor="middle" font-size="25" font-weight="700" fill="#f6f4ee" font-family="\'Noto Serif TC\', serif">留</text><text x="40" y="65" text-anchor="middle" font-size="25" font-weight="700" fill="#f6f4ee" font-family="\'Noto Serif TC\', serif">白</text></g>' +
+      '</svg>' +
+      '<p class="seal-count"></p><p class="seal-line"></p>' +
+      '<p class="end-words">今天的伸展，做完了。<span>剩下的白，留給自己。</span></p>' +
+      '<a class="share" target="_blank" rel="noopener">' + LINE_ICON + '用 LINE 分享這一帖</a>' +
+      '<div class="end-links"><button type="button" class="end-again">再做一次</button><a class="back-studio" href="/">回工作室</a></div>';
+    sealSlide.querySelector('.end-again').addEventListener('click', function(){ endReset(); render(true); toCard(); });
+    var wrap = document.createElement('div'); wrap.className = 'seal-wrap';
+    sealSlide.insertBefore(wrap, sealSlide.firstChild); wrap.appendChild(sealSlide.querySelector('.seal'));
+    ['end-mist end-mist-1', 'end-mist end-mist-2'].forEach(function(c){ var m = document.createElement('span'); m.className = c; m.setAttribute('aria-hidden', 'true'); sealSlide.appendChild(m); });
+    ended = false;
+    deck.appendChild(sealSlide);
+
+    for(k = 0; k <= total; k++) (function(n){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = n === total ? 'pip pip-seal' : 'pip';
+      b.setAttribute('aria-label', n === total ? '結尾' : '第 ' + (n + 1) + ' 個動作');
+      b.addEventListener('click', function(){ goTo(n); });
+      pips.appendChild(b);
+    })(k);
+
+    $('cardLine').textContent = day ? DAYS[day].line : '哪裡緊，就從哪裡留白。';
+    $('cardMeta').textContent = (day ? WHO[day] + '　·　' : '') + total + ' 個動作　·　約 ' + Math.max(1, Math.round(secs / 60)) + ' 分鐘';
+
+    // the link a friend opens: the same card
+    var q = day && sel[0] === DAYS[day].parts[0] ? 'for=' + day : 'p=' + sel.join(',');
+    var url = 'https://yubody.tw/stretch/?' + q + '&utm_source=line&utm_medium=social&utm_campaign=stretch_share';
+    var text = '留白帖｜' + (day ? WHO[day] + '的伸展' : '今天的伸展小卡');
+    var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var share = sealSlide.querySelector('.share');
+    share.href = phone
+      ? 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url)
+      : 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url);
+    share.addEventListener('click', function(){
+      yuEvent('share', {method:'LINE', content_type:'stretch', item_id:day || sel.join(',')});
+    });
+
+    deck.scrollLeft = 0;
+    seal(); mark();
+    if(!still && !ticking){ ticking = true; requestAnimationFrame(tick); }
+  }
+
+  /* The ending, once everything is done and the last card is in view. */
+  var ended = false;
+  function endReset(){ ended = false; sealSlide.classList.remove('end-go', 'end-static'); document.documentElement.classList.remove('is-ended'); }
+  function ending(){
+    if(ended || !sealSlide || !sealSlide.classList.contains('is-stamped') || active !== sel.length) return;
+    ended = true;
+    sealSlide.classList.add(still ? 'end-static' : 'end-go');
+    document.documentElement.classList.add('is-ended');
+    // the cards above have folded away: bring the ending back to the middle of the screen
+    setTimeout(function(){ var w = sealSlide.querySelector('.end-words'); if(ended && w && w.scrollIntoView) w.scrollIntoView({block:'center', behavior:still ? 'auto' : 'smooth'}); }, 160);
+  }
+  function seal(){
+    var n = 0, total = sel.length;
+    sel.forEach(function(x){ if(done[x]) n++; });
+    var all = n === total;
+    sealSlide.classList.toggle('is-stamped', all);
+    if(!all && ended) endReset();
+    pips.children[total].classList.toggle('is-done', all);
+    sealSlide.querySelector('.seal-count').textContent = all ? '' : n + ' / ' + total;
+    sealSlide.querySelector('.seal-line').textContent = all ? '剩下的白，留給自己' : '全部做完，在這裡落款';
+    if(all){ yuEvent('stretch_done', {stretch_set:day || sel.join(',')}); ending(); }
+  }
+  function mark(){
+    for(var k = 0; k < pips.children.length; k++){
+      if(k === active) pips.children[k].setAttribute('aria-current', 'true');
+      else pips.children[k].removeAttribute('aria-current');
+    }
+    $('prev').disabled = active === 0;
+    $('next').disabled = active >= deck.children.length - 1;
+  }
+  // done → the card evaporates, then the next one condenses in its place
+  function flourish(n){
+    var a = deck.children[n], b = deck.children[n + 1];
+    if(!b) return;
+    var map = document.getElementById('vaporMap'), box = a.getBoundingClientRect(), t0 = performance.now(), D = 1150, k, bit;
+    var mist = document.createElement('div');
+    mist.className = 'vapor'; mist.setAttribute('aria-hidden', 'true');
+    mist.style.left = box.left + 'px'; mist.style.top = box.top + 'px'; mist.style.width = box.width + 'px'; mist.style.height = box.height + 'px';
+    for(k = 0; k < 14; k++){
+      bit = document.createElement('i');
+      var size = 70 + Math.random() * 110;
+      bit.style.width = bit.style.height = size.toFixed(0) + 'px';
+      bit.style.left = (Math.random() * (box.width - size * 0.4) - size * 0.3).toFixed(0) + 'px';
+      bit.style.top = (Math.random() * (box.height - size * 0.5)).toFixed(0) + 'px';
+      bit.style.setProperty('--x', (Math.random() * 90 - 45).toFixed(0) + 'px');
+      bit.style.setProperty('--y', (-110 - Math.random() * 150).toFixed(0) + 'px');
+      bit.style.setProperty('--t', (0.15 + Math.random() * 0.75).toFixed(2) + 's');
+      mist.appendChild(bit);
+    }
+    document.body.appendChild(mist);
+    a.classList.add('is-leaving');
+    function step(now){
+      var k = Math.min(1, (now - t0) / D), e = k * k;
+      map.setAttribute('scale', (e * 190).toFixed(1));
+      a.style.filter = 'url(#vapor) blur(' + (e * 10).toFixed(1) + 'px)';
+      a.style.opacity = (1 - Math.pow(k, 1.7)).toFixed(3);
+      a.style.transform = 'translateY(' + (-54 * e).toFixed(1) + 'px) scale(' + (1 + 0.06 * e).toFixed(3) + ')';
+      if(k < 1){ requestAnimationFrame(step); return; }
+      a.style.filter = ''; a.style.transform = ''; a.style.opacity = '0';
+      map.setAttribute('scale', '0');
+      deck.scrollTo({left:b.offsetLeft - (deck.clientWidth - b.offsetWidth) / 2, behavior:'instant'});
+      b.classList.add('is-arriving');
+            setTimeout(function(){ a.classList.remove('is-leaving'); a.classList.add('is-settling'); a.style.opacity = ''; }, 500);
+      setTimeout(function(){ a.classList.remove('is-settling'); b.classList.remove('is-arriving'); if(mist.parentNode) mist.parentNode.removeChild(mist); }, 2400);
+    }
+    requestAnimationFrame(step);
+  }
+  function goTo(n){
+    var ch = deck.children[n];
+    if(!ch) return;
+    deck.scrollTo({left:ch.offsetLeft - (deck.clientWidth - ch.offsetWidth) / 2, behavior:still ? 'auto' : 'smooth'});
+  }
+  function setActive(n){
+    if(n === active) return;
+    var old = live[active];
+    if(old && !still){ old.fg.set(old.m.to); old.fg.glow(1); if(old.cap){ old.v = 0; old.cap.textContent = old.m.vars[0]; } }
+    if(timerStop) timerStop();
+    active = n;
+    if(live[n]) live[n].t0 = performance.now();
+    mark();
+    ending();
+    stick();
+  }
+  var scrollRaf = 0;
+  deck.addEventListener('scroll', function(){
+    if(scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function(){
+      scrollRaf = 0;
+      var c = deck.scrollLeft + deck.clientWidth / 2, best = 0, bd = 1e9;
+      for(var k = 0; k < deck.children.length; k++){
+        var ch = deck.children[k], dd = Math.abs(ch.offsetLeft + ch.offsetWidth / 2 - c);
+        if(dd < bd){ bd = dd; best = k; }
+      }
+      setActive(best);
+    });
+  }, {passive:true});
+  /* On a phone a card is taller than the screen. The figure of the card in
+     front rides down with the page, so the drawing stays in sight while
+     the steps are read. */
+  var stickRaf = 0;
+  function stick(){
+    for(var k = 0; k < live.length; k++){
+      var fig = live[k].el, card = deck.children[k], y = 0;
+      if(k === active && window.innerWidth < 900 && card && !card.classList.contains('is-leaving')){
+        y = Math.max(0, Math.min(card.offsetHeight - fig.offsetHeight - 150, -card.getBoundingClientRect().top - 1));
+      }
+      fig.style.transform = y ? 'translateY(' + y.toFixed(0) + 'px)' : '';
+      fig.classList.toggle('is-stuck', y > 0);
+    }
+  }
+  function stickSoon(){ if(!stickRaf) stickRaf = requestAnimationFrame(function(){ stickRaf = 0; stick(); }); }
+  window.addEventListener('scroll', stickSoon, {passive:true});
+  window.addEventListener('resize', stickSoon);
+  $('prev').addEventListener('click', function(){ goTo(active - 1); });
+  $('next').addEventListener('click', function(){ goTo(active + 1); });
+
+  /* Only the card in front moves: it eases from standing (or kneeling,
+     lying) into the stretch, stays while the ochre wash breathes, and
+     eases back. The others hold the stretch. */
+  var ticking = false;
+  function ease(k){ return k * k * (3 - 2 * k); }
+  function tick(now){
+    if(!live.length || document.hidden){ ticking = false; return; }
+    var o = live[active];
+    if(o && now >= o.t0){
+      var t = ((now - o.t0) % 7600) / 1000, k;
+      if(t < 0.6) k = 0;
+      else if(t < 2.2) k = ease((t - 0.6) / 1.6);
+      else if(t < 6) k = 1;
+      else if(t < 7.2) k = 1 - ease((t - 6) / 1.2);
+      else k = 0;
+      var v = o.m.to2 ? Math.floor((now - o.t0) / 7600) % 2 : 0;
+      if(o.cap && v !== o.v){ o.v = v; o.cap.textContent = o.m.vars[v]; }
+      o.fg.set(blend(o.m.rest, v ? o.m.to2 : o.m.to, k));
+      o.fg.glow(k * (0.78 + 0.22 * Math.sin(now / 520)));
+    }
+    requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && live.length && !still && !ticking){ ticking = true; requestAnimationFrame(tick); }
+  });
+
+  /* Out of the painting: the frame cracks and breaks apart. With nothing
+     left to stand on, the figure drops down the page, lands on the first
+     card and gets up into that move's starting pose. The frame comes back
+     afterwards, empty. */
+  var FALL_A = pose({t:174, aL:[128,158], aR:[-118,-150], lL:[22,-28,100], lR:[-14,-52,100]});
+  var FALL_B = pose({t:186, aL:[150,176], aR:[-140,-166], lL:[-10,-48,100], lR:[26,-20,100]});
+  var LAND = pose({hip:[100,138], t:166, aL:[44,70], aR:[-34,-8], lL:[62,-42,90], lR:[58,-38,90]});
+  function walkOut(d, fromSvg){
+    var sc = SCENES[d], first = live[0];
+    if(!first) return;
+    var from = stageNow || sc.pose, fig0 = stageFig;   // as it was the moment it was picked
+    var frame = fromSvg.parentNode, btn = frame.parentNode;
+    var A = frame.getBoundingClientRect(), card = $('card'), y0 = window.pageYOffset;
+    var y1 = Math.min(y0 + card.getBoundingClientRect().top, document.documentElement.scrollHeight - window.innerHeight);
+    // where the first card's figure will be on screen once the page has scrolled
+    var b0 = first.el.getBoundingClientRect();
+    var F = {left:b0.left, top:b0.top - (y1 - y0), width:b0.width};
+    function clamp(x){ return Math.max(0, Math.min(1, x)); }
+
+    // the frame, as pieces: a fan of shards around the point where it cracks
+    var sh = el('svg', {'class':'shards', 'aria-hidden':'true', viewBox:'0 0 100 100'});
+    sh.style.left = (A.left + window.pageXOffset) + 'px';
+    sh.style.top = (A.top + y0) + 'px';
+    sh.style.width = sh.style.height = A.width + 'px';
+    document.body.appendChild(sh);
+    var cx = 42 + Math.random() * 16, cy = 52 + Math.random() * 14;
+    var rim = [[0,0],[38,0],[72,0],[100,0],[100,34],[100,70],[100,100],[60,100],[26,100],[0,100],[0,62],[0,28]];
+    var pieces = rim.map(function(p1, n){
+      var p2 = rim[(n + 1) % rim.length], mx = (p1[0] + p2[0] + cx) / 3, my = (p1[1] + p2[1] + cy) / 3;
+      var g = el('g', {}, sh);
+      el('path', {d:'M' + cx.toFixed(1) + ' ' + cy.toFixed(1) + 'L' + p1[0] + ' ' + p1[1] + 'L' + p2[0] + ' ' + p2[1] + 'Z',
+                  fill:'#fbf9f4', stroke:'#a8a291', 'stroke-width':'0.9', 'stroke-linejoin':'round'}, g);
+      var ang = Math.atan2(my - cy, mx - cx), sp = 60 + Math.random() * 80;
+      return {g:g, mx:mx, my:my, vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp - 45, vr:(Math.random() - 0.5) * 300};
+    });
+    btn.classList.add('is-shattered');
+    if(fig0) fig0.hide(true);
+    setTimeout(function(){ btn.classList.remove('is-shattered'); if(fig0) fig0.hide(false); if(sh.parentNode) sh.parentNode.removeChild(sh); }, 2400);
+
+    var svg = el('svg', {'class':'walker', 'aria-hidden':'true'});
+    document.body.appendChild(svg);
+    var fg = figure(svg, {}), t0 = performance.now(), vb0 = sc.vb || VB;
+    var CRACK = 240, DROP = 460, HIT = 1360, UP = 1480, END = 2050, landed = false;
+    first.el.style.opacity = '0';
+    first.t0 = t0 + END + 200;
+    (function step(now){
+      var t = now - t0, tau = (t - CRACK) / 1000;
+      pieces.forEach(function(pc){
+        if(tau < 0){
+          var j = 1.4 * t / CRACK;
+          pc.g.setAttribute('transform', 'translate(' + ((Math.random() - 0.5) * j).toFixed(2) + ' ' + ((Math.random() - 0.5) * j).toFixed(2) + ')');
+          return;
+        }
+        pc.g.setAttribute('transform', 'translate(' + (pc.vx * tau).toFixed(1) + ' ' + (pc.vy * tau + 280 * tau * tau).toFixed(1) + ') rotate(' + (pc.vr * tau).toFixed(1) + ' ' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ')');
+        pc.g.style.opacity = Math.max(0, 1 - tau / 0.9);
+      });
+      // free fall: slow at first, then faster, and a dead stop
+      var f = clamp((t - DROP) / (HIT - DROP)), e = f * f;
+      window.scrollTo({top:mix(y0, y1, e), behavior:'instant'});
+      var to = F;
+      if(t > HIT) to = first.el.getBoundingClientRect();
+      svg.style.left = mix(A.left, to.left, e) + 'px';
+      svg.style.top = mix(A.top, to.top, e) + 'px';
+      svg.style.width = svg.style.height = mix(A.width, to.width, e) + 'px';
+      svg.setAttribute('viewBox', [mix(vb0[0], VB_CARD[0], e), mix(vb0[1], VB_CARD[1], e), mix(vb0[2], VB_CARD[2], e), mix(vb0[3], VB_CARD[3], e)].join(' '));
+      var q, flail = blend(FALL_A, FALL_B, (Math.sin(t / 85) + 1) / 2);
+      if(t < CRACK) q = from;
+      else if(t < HIT) q = blend(from, flail, ease(clamp((t - CRACK) / 260)));
+      else if(t < UP) q = blend(flail, LAND, ease(clamp((t - HIT) / 80)));
+      else q = blend(LAND, first.m.rest, ease(clamp((t - UP) / (END - UP))));
+      fg.set(q);
+      if(t >= HIT && !landed){
+        landed = true;
+        var slide = first.el.parentNode;
+        if(slide.animate) slide.animate([{transform:'translateY(0)'}, {transform:'translateY(8px)'}, {transform:'translateY(0)'}], {duration:300, easing:'ease-out'});
+      }
+      if(t < END && live[0] === first) requestAnimationFrame(step);
+      else {
+        svg.parentNode.removeChild(svg); first.el.style.opacity = '';
+        if(live[0] === first){ try{ card.focus({preventScroll:true}); }catch(e){} }
+      }
+    })(t0);
+  }
+
+  // LINE friend-add link: same events as the home page
+  document.addEventListener('click', function(ev){
+    var a = ev.target.closest ? ev.target.closest('a[href*="lin.ee/"]') : null;
+    if(a) yuEvent('line_click', {cta:'stretch'});
+  });
+  // a visit that began from a Google Ads click keeps the "Google廣告" route
+  // (see the home page's script; sessionStorage is shared across the site)
+  try{
+    if(/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search)) sessionStorage.setItem('yuFromAds', '1');
+    if(sessionStorage.getItem('yuFromAds') === '1'){
+      var ls = document.querySelectorAll('a[data-line-route="link"]');
+      for(i = 0; i < ls.length; i++) ls[i].setAttribute('href', 'https://lin.ee/pKxopJl');
+    }
+  }catch(e){}
+
+  var refList = $('refList');
+  REFS.forEach(function(x){
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = x[1]; a.textContent = x[0]; a.target = '_blank'; a.rel = 'noopener nofollow';
+    if(x[2]) a.lang = x[2];
+    li.appendChild(a); refList.appendChild(li);
+  });
+
+  /* ?for=run opens that day's card; ?p=neck,calf opens those parts;
+     ?all=1 (with still=1) lays out every pose, for checking */
+  var m1 = location.search.match(/[?&]for=([a-z]+)/), m2 = location.search.match(/[?&]p=([a-z,]+)/);
+  if(/[?&]all=1/.test(location.search)){ MAX = 99; sel = Object.keys(MOVES); }
+  else if(m1 && DAYS[m1[1]]){ day = m1[1]; sel = DAYS[day].parts.slice(); }
+  else if(m2){
+    sel = m2[1].split(',').filter(function(x, n, all){ return MOVES[x] && all.indexOf(x) === n; }).slice(0, MAX);
+    if(sel.length) showTab(1);
+  }
+  render(false);
+  if(sel.length && (m1 || m2)) setTimeout(toCard, 60);
+})();
+</script>
+<canvas class="seed-air" id="seedAir" aria-hidden="true"></canvas>
+<script>
+  // a few dandelion seeds adrift over the page (the ones blown off the home
+  // page's dandelion). They never take a tap and there are only a handful.
+  (function(){
+    var cv = document.getElementById('seedAir'), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    var calm = /[?&]still=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(!ctx || calm){ if(cv) cv.style.display = 'none'; return; }
+    var fromHome = false; try{ fromHome = !!sessionStorage.getItem('yuFog'); }catch(e){}
+    var W = 0, H = 0, seeds = [], t = 0, last = 0, running = false, leaving = 0, root = document.documentElement, n = 0;
+    function norm(a){ var l = Math.sqrt(a[0]*a[0] + a[1]*a[1] + a[2]*a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+    function cross(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+    function size(){
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function make(i, n, entering){
+      var k, hairs = [], sc = 0.46 + Math.pow(Math.random(), 1.5) * 0.9;
+      for(k = 0; k < 15; k++) hairs.push([k / 15 * 6.2832 + Math.random() * 0.3, 0.92 + Math.random() * 0.3, 9.5 + Math.random() * 4]);
+      return {x:entering ? -40 - Math.random() * W * 0.9 : Math.random() * W, y:H * (0.08 + 0.84 * (i + Math.random()) / n),
+        sc:sc, ph:Math.random() * 6.2832, len:26 + Math.random() * 6, hairs:hairs,
+        vx:(10 + Math.random() * 22) * (0.6 + sc * 0.4), vy:-7 + Math.random() * 9, e:[0.3, -0.95, 0], a:0.5 + (sc - 0.46) * 0.5};
+    }
+    function draw(s, flut){
+      var e = s.e, sc = s.sc, u = norm(Math.abs(e[2]) < 0.94 ? cross(e, [0, 0, 1]) : cross(e, [1, 0, 0])), v = cross(e, u);
+      var L = s.len * sc, tx = s.x + e[0] * L, ty = s.y + e[1] * L, i, h, c, sn, cp, sp, hx, hy;
+      ctx.globalAlpha = s.a; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#5f5139'; ctx.lineWidth = 1.5 * sc;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + e[0] * 5.4 * sc, s.y + e[1] * 5.4 * sc); ctx.stroke();
+      ctx.strokeStyle = 'rgba(108,104,88,0.75)'; ctx.lineWidth = 0.55 * sc;
+      ctx.beginPath(); ctx.moveTo(s.x + e[0] * 5.4 * sc, s.y + e[1] * 5.4 * sc); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.beginPath();
+      for(i = 0; i < s.hairs.length; i++){
+        h = s.hairs[i]; c = Math.cos(h[0]); sn = Math.sin(h[0]); cp = Math.cos(h[1] + flut); sp = Math.sin(h[1] + flut);
+        hx = e[0] * cp + (u[0] * c + v[0] * sn) * sp; hy = e[1] * cp + (u[1] * c + v[1] * sn) * sp;
+        ctx.moveTo(tx, ty);
+        ctx.quadraticCurveTo(tx + (hx * h[2] * 0.55 + e[0] * 1.6) * sc, ty + (hy * h[2] * 0.55 + e[1] * 1.6) * sc, tx + hx * h[2] * sc, ty + hy * h[2] * sc);
+      }
+      ctx.strokeStyle = 'rgba(74,80,72,0.42)'; ctx.lineWidth = 0.75 * Math.sqrt(sc); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,253,0.95)'; ctx.lineWidth = 0.42 * Math.sqrt(sc); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,253,0.95)'; ctx.beginPath(); ctx.arc(tx, ty, 0.75 * sc, 0, 6.2832); ctx.fill();
+    }
+    function frame(now){
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0, i, s, a, over = root.classList.contains('is-ended');
+      last = now; t += dt;
+      // every move learned: a wind rises and carries the seeds off into the distance
+      if(over && !leaving){ leaving = now; }
+      if(!over && leaving){ leaving = 0; seeds = []; for(i = 0; i < n; i++) seeds.push(make(i, n, true)); }
+      ctx.clearRect(0, 0, W, H);
+      for(i = 0; i < seeds.length; i++){
+        s = seeds[i];
+        if(leaving){
+          if(s.gone) continue;
+          a = Math.min(1, (now - leaving) / 1000 / 2.2); a = a * a;      // the wind builds
+          s.x += (s.vx + a * (190 + 60 * Math.sin(s.ph))) * dt;
+          s.y += (s.vy + 10 * Math.sin(t * 0.9 + s.ph) - a * (70 + 40 * Math.cos(s.ph * 2))) * dt;
+          s.sc = Math.max(0.12, s.sc - dt * 0.2 * a);                     // smaller as they go far
+          s.a = Math.max(0, s.a - dt * 0.13 * a);
+          a = Math.min(1, dt * 1.6);
+          s.e = norm([s.e[0] + (0.62 + 0.2 * Math.sin(t * 1.6 + s.ph) - s.e[0]) * a, s.e[1] + (-0.78 - s.e[1]) * a, s.e[2] * (1 - a)]);
+          if(s.x > W + 80 || s.y < -90 || s.a <= 0.02){ s.gone = 1; continue; }
+          draw(s, 0.12 * Math.sin(t * 5 + s.ph));
+          continue;
+        }
+        // a slow, wandering air: each seed rises and sinks and sometimes hangs
+        s.x += (s.vx * (0.7 + 0.5 * Math.sin(t * 0.31 + s.ph)) + 9 * Math.sin(t * 0.9 + s.ph * 2)) * dt;
+        s.y += (s.vy + 13 * Math.sin(t * 0.52 + s.ph) + 5 * Math.sin(t * 1.4 + s.ph * 3)) * dt;
+        a = Math.min(1, dt * 1.2);
+        s.e = norm([s.e[0] + (0.26 + 0.34 * Math.sin(t * 1.1 + s.ph) - s.e[0]) * a, s.e[1] + (-0.93 - s.e[1]) * a, s.e[2] + (0.3 * Math.sin(t * 0.8 + s.ph * 2) - s.e[2]) * a]);
+        if(s.x > W + 70){ s.x = -60 - Math.random() * 120; s.y = H * (0.08 + 0.84 * Math.random()); }
+        if(s.y < -80) s.y = H + 60; else if(s.y > H + 80) s.y = -60;
+        draw(s, 0.09 * Math.sin(t * 3.4 + s.ph));
+      }
+      ctx.globalAlpha = 1;
+      if(!document.hidden){ requestAnimationFrame(frame); } else { running = false; last = 0; }
+    }
+    function start(){ if(!running){ running = true; requestAnimationFrame(frame); } }
+    size();
+    var i; n = W < 600 ? 7 : 11;
+    for(i = 0; i < n; i++) seeds.push(make(i, n, fromHome));
+    start();
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) start(); });
+    var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(size, 150); });
+  })();
+</script>
+<script>
+  // the way in and the way back both go through fog
+  (function(){
+    var calm = /[?&]still=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function fogOver(x, y, href){
+      var v = document.createElement('div'), w = innerWidth, h = innerHeight, far = Math.sqrt(w * w + h * h), k, b, size, an, d;
+      v.className = 'fog-veil';
+      for(k = 0; k < 9; k++){
+        b = document.createElement('i');
+        size = far * (k ? 0.9 + Math.random() * 0.5 : 2.4);
+        an = Math.random() * 6.283; d = k ? far * (0.12 + 0.11 * k) * Math.random() : 0;
+        b.style.width = b.style.height = size + 'px';
+        b.style.left = (x + Math.cos(an) * d - size / 2) + 'px'; b.style.top = (y + Math.sin(an) * d - size / 2) + 'px';
+        b.style.setProperty('--t', (k ? 0.05 + k * 0.05 : 0.3) + 's');
+        v.appendChild(b);
+      }
+      document.body.appendChild(v);
+      try{ sessionStorage.setItem('yuFog', '1'); }catch(e){}
+      setTimeout(function(){ location.href = href; }, 1050);
+    }
+    function fogClears(){
+      try{
+        if(!sessionStorage.getItem('yuFog')) return;
+        sessionStorage.removeItem('yuFog');
+        if(calm) return;
+        var c = document.createElement('div');
+        c.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#faf9f5;transition:opacity 1.4s ease .1s;';
+        document.body.appendChild(c);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.style.opacity = '0'; }); });
+        setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 1900);
+      }catch(e){}
+    }
+    function fogLinks(sel){
+      document.addEventListener('click', function(e){
+        var a = e.target.closest ? e.target.closest(sel) : null;
+        if(!a || calm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        fogOver(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, a.getAttribute('href'));
+      });
+      // back button: no fog left lying over the page
+      window.addEventListener('pageshow', function(){ var v = document.querySelectorAll('.fog-veil'), i; for(i = 0; i < v.length; i++) v[i].parentNode.removeChild(v[i]); });
+    }
+
+    fogLinks('a.home-link, a.back-studio');
+    fogClears();
+  })();
+</script>
+</body>
+</html>
