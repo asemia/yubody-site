@@ -1777,6 +1777,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still=1/.test(location.search);
   if(still) document.documentElement.classList.add('is-still');
   var sel = [], day = null, done = {}, active = 0, timerStop = null;
+  /* The timer's sound: a soft bell made in the browser, no file. kind 0 =
+     start holding, 1 = this hold is over, 2 = all done (two rising notes).
+     The context is made on the tap that starts the timer, which is what
+     phones require before a page may play anything. */
+  var actx = null;
+  function chime(kind){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      actx = actx || new AC();
+      if(actx.state === 'suspended') actx.resume();
+      if(kind < 0) return;                                   // only waking it up
+      var notes = kind === 2 ? [[659.25, 0], [987.77, 0.24]] : kind === 1 ? [[783.99, 0]] : [[523.25, 0]];
+      notes.forEach(function(n){
+        var t = actx.currentTime + n[1], g = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+        o.type = 'sine'; o.frequency.value = n[0];
+        o2.type = 'sine'; o2.frequency.value = n[0] * 2.01; g2.gain.value = 0.18;   // a little shimmer on top
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(kind ? 0.22 : 0.12, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 2 ? 1.5 : 1));
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+        o.start(t); o2.start(t); o.stop(t + 1.6); o2.stop(t + 1.6);
+      });
+    }catch(e){}
+  }
   var live = [];   // one per move on the deck: its figure, and when it starts moving
   var i;
 
@@ -2028,9 +2053,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         else tl.textContent = (names[run.i] ? names[run.i] + '　' : '') + '停住　' + left + ' 秒';
         if(e < len) return;
         buzz(); run.t0 = performance.now();
-        if(run.gap){ run.gap = false; tb.classList.remove('is-gap'); tstep(); return; }
+        if(run.gap){ run.gap = false; tb.classList.remove('is-gap'); chime(0); tstep(); return; }
         run.i++;
-        if(run.i < names.length){ run.gap = true; tb.classList.add('is-gap'); tstep(); return; }
+        if(run.i < names.length){ run.gap = true; tb.classList.add('is-gap'); chime(1); tstep(); return; }
+        chime(2);
         clearInterval(run.iv); run = null; if(timerStop === tstop) timerStop = null;
         tb.classList.remove('is-gap'); tb.classList.add('is-fin'); tb.style.removeProperty('--p'); tl.textContent = '做完了　·　我會了';
       }
@@ -2039,6 +2065,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(run){ tstop(); return; }
         if(timerStop) timerStop();
         timerStop = tstop;
+        chime(-1);
         run = {i:0, gap:false, t0:performance.now(), iv:setInterval(tstep, 200)};
         tstep();
       });
