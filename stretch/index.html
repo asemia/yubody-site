@@ -809,35 +809,23 @@
     70%{opacity:1;}
     100%{opacity:0; transform:translate(var(--x), var(--y)) rotate(var(--r)) scale(1);}
   }
-  /* last card: the seal (落款) */
+  /* last card: the ending */
   /* The last page is blank for real: after the final card has evaporated
-     there is no card at all, only the landscape behind the page. A seal
-     lands in the emptiness, a ring of ink spreads from it, mist passes. No
-     words. */
+     there is no card at all, only the landscape behind the page, mist
+     passing, and a few words. */
   .slide.slide-seal{
     position:relative; min-height:440px; padding:0; overflow:visible;
     background:none; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
     align-items:center; justify-content:center; gap:26px; text-align:center;
   }
   .slide.slide-seal.is-arriving{animation:none;}
-  .seal-wrap{position:relative; width:92px; height:92px;}
-  .seal-wrap .seal{width:92px; height:92px; filter:drop-shadow(0 6px 14px rgba(120,40,28,0.22));}
-  .seal-wrap::before, .seal-wrap::after{
-    content:""; position:absolute; left:50%; top:50%; width:92px; height:92px; margin:-46px 0 0 -46px;
-    border-radius:50%; border:1.5px solid rgba(178,58,42,0.55); opacity:0; pointer-events:none;
-  }
-  .is-stamped.end-go .seal-wrap::before{animation:sealRing 2.6s cubic-bezier(.2,.6,.3,1) 1.35s both;}
-  .is-stamped.end-go .seal-wrap::after{animation:sealRing 3.2s cubic-bezier(.2,.6,.3,1) 1.75s both; border-color:rgba(63,69,61,0.35);}
-  @keyframes sealRing{0%{opacity:0.75; transform:scale(0.7);} 100%{opacity:0; transform:scale(3.4);}}
   .end-mist{position:absolute; left:-30%; right:-30%; height:120px; border-radius:50%; pointer-events:none; opacity:0;
     background:radial-gradient(ellipse at center, rgba(250,249,245,0.85) 0, rgba(250,249,245,0) 68%); filter:blur(6px);}
   .end-mist-1{top:14%;} .end-mist-2{bottom:10%;}
   .is-stamped.end-go .end-mist-1{animation:endMist 16s ease-in-out .4s infinite alternate;}
   .is-stamped.end-go .end-mist-2{animation:endMist 21s ease-in-out 1.2s infinite alternate-reverse;}
   @keyframes endMist{0%{opacity:0; transform:translateX(-14%);} 30%{opacity:0.85;} 100%{opacity:0.5; transform:translateX(14%);}}
-  .seal-line{display:none;}
   .is-stamped .seal-count{display:none;}
-  .is-stamped .seal-wrap{display:none;}
   .slide-seal .share{position:relative; z-index:1;}
   .is-stamped .share{opacity:0; pointer-events:none;}
   .is-stamped.end-go .share{opacity:1; pointer-events:auto; transition:opacity 1.6s ease 3s;}
@@ -880,16 +868,6 @@
   @keyframes smokeC{from{transform:translate(-6%, 0) scale(1);} to{transform:translate(12%, -16%) scale(1.2);}}
   .is-still .end-smoke{animation:none !important;}
   @media (prefers-reduced-motion:reduce){ .end-smoke{animation:none !important;} .scene-photo{transition:none;} }
-  .seal{overflow:visible;}
-  .seal-on{opacity:0; transform-box:fill-box; transform-origin:center; transform:rotate(-5deg);}
-  .is-stamped.end-go .seal-on{animation:stamp .6s cubic-bezier(.2,.9,.3,1.2) .95s forwards;}
-  .is-stamped.end-static .seal-on{opacity:1;}
-  .is-stamped .seal-off{opacity:0;}
-  @keyframes stamp{
-    0%{ opacity:0; transform:scale(1.7) rotate(-14deg); }
-    55%{ opacity:1; transform:scale(0.93) rotate(-5deg); }
-    100%{ opacity:1; transform:scale(1) rotate(-5deg); }
-  }
   .seal-count{font-size:14px; letter-spacing:0.12em; color:var(--ink-soft);}
   .deck-nav{display:flex; align-items:center; justify-content:center; gap:12px; margin-top:2px;}
   .arrow{
@@ -2109,25 +2087,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       deck.appendChild(s);
     });
 
-    // the last card: sign it
+    // the last card: the ending
     sealSlide = document.createElement('div');
     sealSlide.className = 'slide slide-seal';
     sealSlide.setAttribute('role', 'group');
     sealSlide.setAttribute('aria-label', '結尾');
     sealSlide.innerHTML =
-      '<svg class="seal" viewBox="0 0 80 80" aria-hidden="true">' +
-        '<g class="seal-off"><rect x="7" y="7" width="66" height="66" rx="7" fill="none" stroke="#b9b3a2" stroke-width="1.4" stroke-dasharray="4 4"/>' +
-        '<text x="40" y="36" text-anchor="middle" font-size="22" fill="#a8a291" font-family="\'Noto Serif TC\', serif">落</text><text x="40" y="62" text-anchor="middle" font-size="22" fill="#a8a291" font-family="\'Noto Serif TC\', serif">款</text></g>' +
-        '<g class="seal-on"><g filter="url(#ink)"><rect x="6" y="6" width="68" height="68" rx="7" fill="#b23a2a"/></g>' +
-        '<text x="40" y="37" text-anchor="middle" font-size="25" font-weight="700" fill="#f6f4ee" font-family="\'Noto Serif TC\', serif">留</text><text x="40" y="65" text-anchor="middle" font-size="25" font-weight="700" fill="#f6f4ee" font-family="\'Noto Serif TC\', serif">白</text></g>' +
-      '</svg>' +
-      '<p class="seal-count"></p><p class="seal-line"></p>' +
+      '<p class="seal-count"></p>' +
       '<p class="end-words">今天的伸展，做完了。<span>剩下的白，留給自己。</span></p>' +
       '<a class="share" target="_blank" rel="noopener">' + LINE_ICON + '用 LINE 分享這一帖</a>' +
       '<div class="end-links"><button type="button" class="end-again">再做一次</button><a class="back-studio" href="/">回工作室</a></div>';
     sealSlide.querySelector('.end-again').addEventListener('click', function(){ endReset(); render(true); toCard(); });
-    var wrap = document.createElement('div'); wrap.className = 'seal-wrap';
-    sealSlide.insertBefore(wrap, sealSlide.firstChild); wrap.appendChild(sealSlide.querySelector('.seal'));
     ['end-mist end-mist-1', 'end-mist end-mist-2'].forEach(function(c){ var m = document.createElement('span'); m.className = c; m.setAttribute('aria-hidden', 'true'); sealSlide.appendChild(m); });
     ended = false;
     deck.appendChild(sealSlide);
@@ -2181,7 +2151,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if(!all && ended) endReset();
     pips.children[total].classList.toggle('is-done', all);
     sealSlide.querySelector('.seal-count').textContent = all ? '' : n + ' / ' + total;
-    sealSlide.querySelector('.seal-line').textContent = all ? '剩下的白，留給自己' : '全部做完，在這裡落款';
     if(all){ yuEvent('stretch_done', {stretch_set:day || sel.join(',')}); ending(); }
   }
   function mark(){
