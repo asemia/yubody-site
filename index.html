@@ -5261,8 +5261,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           // let go: a push outward, then the wind has it
           s.out = 1; s.e = s.cur.slice(); s.life = 0;
           s.x = headX + s.e[0] * R0; s.y = headY + s.e[1] * R0;
-          s.vx = s.e[0] * 120 + 40; s.vy = s.e[1] * 120 - 10; s.grow = 0.25 + Math.random() * 0.8;
-          s.tx = 35 + Math.random() * 235; s.ty = -175 + Math.random() * 300;
+          s.vx = s.e[0] * 190 + 30; s.vy = s.e[1] * 190 - 10; s.grow = 0.25 + Math.random() * 0.8;
+          // they scatter wide: most ride the wind to the right, some swing back to the left, high and low
+          s.tx = -210 + Math.random() * 560; s.ty = -270 + Math.random() * 470;
         }
         if(s.out === 1){
           s.life += dt;
@@ -5274,7 +5275,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           a = Math.min(1, dt * 1.6);
           s.e = norm([s.e[0] + (0.34 + 0.3 * Math.sin(t * 2.6 + s.ph) - s.e[0]) * a, s.e[1] + (-0.92 - s.e[1]) * a, s.e[2] + (0.18 * Math.sin(t * 1.9 + s.ph) - s.e[2]) * a]);
           a = Math.max(0, Math.min(1, 1.25 - s.life / 4.4));
-          if(s.x > W + 90 || s.y < -90 || s.y > H + 90 || a <= 0){ s.out = 2; continue; }
+          if(s.x > W + 90 || s.x < -90 || s.y < -90 || s.y > H + 90 || a <= 0){ s.out = 2; continue; }
           any = true;
           seed(s.x, s.y, s.e, s, a, 0.1 * Math.sin(t * 5 + s.ph), 1 + s.grow * Math.min(1, s.life / 1.4));
         } else if(!s.out){
