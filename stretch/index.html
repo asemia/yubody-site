@@ -1777,29 +1777,42 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still=1/.test(location.search);
   if(still) document.documentElement.classList.add('is-still');
   var sel = [], day = null, done = {}, active = 0, timerStop = null;
-  /* The timer's sound: a soft bell made in the browser, no file. kind 0 =
-     start holding, 1 = this hold is over, 2 = all done (two rising notes).
-     The context is made on the tap that starts the timer, which is what
-     phones require before a page may play anything. */
-  var actx = null;
+  /* The timer's sound: a real wind chime, a short piece of a recording of a
+     Koshi chime (Wikimedia Commons, "Windglockenspiel.Koshi.ogg" by Membeth,
+     CC0): two soft strikes, a clear one, and the ring dying away.
+     kind 0 = start holding (only the two soft strikes), 1 = this hold is over
+     (cut short), 2 = all done (the whole piece, under two seconds), -1 = only
+     wake the sound up. The file is fetched when the page loads; it can only
+     be decoded and played after a tap, which is what phones require. */
+  var actx = null, bell = null, bellRaw = null, bellBusy = false, bellWait = null;
+  try{
+    if(window.fetch) fetch('/stretch/chime.mp3').then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ bellRaw = b; bellDecode(); })['catch'](function(){});
+  }catch(e){}
+  function bellDecode(){
+    if(!actx || !bellRaw || bell || bellBusy) return;
+    bellBusy = true;
+    try{
+      actx.decodeAudioData(bellRaw, function(b){ bell = b; if(bellWait !== null){ var k = bellWait; bellWait = null; bellRing(k); } }, function(){});
+    }catch(e){}
+  }
+  function bellRing(kind){
+    var len = kind === 2 ? bell.duration : kind === 1 ? Math.min(1.25, bell.duration) : Math.min(0.5, bell.duration), vol = kind ? 0.3 : 0.2;
+    var t = actx.currentTime + 0.01, src = actx.createBufferSource(), g = actx.createGain();
+    src.buffer = bell;
+    g.gain.setValueAtTime(vol, t);
+    if(len < bell.duration){ g.gain.setValueAtTime(vol, t + len - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + len); }
+    src.connect(g); g.connect(actx.destination);
+    src.start(t); src.stop(t + len + 0.02);
+  }
   function chime(kind){
     try{
       var AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return;
       actx = actx || new AC();
       if(actx.state === 'suspended') actx.resume();
+      bellDecode();
       if(kind < 0) return;                                   // only waking it up
-      var notes = kind === 2 ? [[659.25, 0], [987.77, 0.24]] : kind === 1 ? [[783.99, 0]] : [[523.25, 0]];
-      notes.forEach(function(n){
-        var t = actx.currentTime + n[1], g = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
-        o.type = 'sine'; o.frequency.value = n[0];
-        o2.type = 'sine'; o2.frequency.value = n[0] * 2.01; g2.gain.value = 0.18;   // a little shimmer on top
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(kind ? 0.22 : 0.12, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 2 ? 1.5 : 1));
-        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
-        o.start(t); o2.start(t); o.stop(t + 1.6); o2.stop(t + 1.6);
-      });
+      if(bell) bellRing(kind); else bellWait = kind;         // not decoded yet: it rings the moment it is
     }catch(e){}
   }
   var live = [];   // one per move on the deck: its figure, and when it starts moving
@@ -2074,6 +2087,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       btn.type = 'button'; btn.className = 'done'; btn.textContent = '我會了'; btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', function(){
         done[id] = !done[id];
+        chime(-1);                                   // so the ending may sound even if the timer was never used
         btn.setAttribute('aria-pressed', done[id] ? 'true' : 'false');
         btn.textContent = done[id] ? '已學會' : '我會了';
         pips.children[n].classList.toggle('is-done', !!done[id]);
@@ -2156,7 +2170,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     sealSlide.classList.add(still ? 'end-static' : 'end-go');
     document.documentElement.classList.add('is-ended');
     // the cards above have folded away: bring the ending back to the middle of the screen
-    setTimeout(function(){ var w = sealSlide.querySelector('.end-words'); if(ended && w && w.scrollIntoView) w.scrollIntoView({block:'center', behavior:still ? 'auto' : 'smooth'}); }, 160);
+    if(!still) setTimeout(function(){ if(ended) chime(2); }, 900);          // the chime, once more, for the whole card
+    setTimeout(function(){ var w = sealSlide; if(ended && w && w.scrollIntoView) w.scrollIntoView({block:'center', behavior:still ? 'auto' : 'smooth'}); }, 160);
   }
   function seal(){
     var n = 0, total = sel.length;

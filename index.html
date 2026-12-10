@@ -5307,8 +5307,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     // let the seeds go, then fade the page and open the stretch page.
     // slow = the mouse drifting over it: seeds leave a few at a time.
+    /* a quiet wind chime as the seeds go: the same short recording of a
+       Koshi chime the stretch page uses (Wikimedia Commons, CC0). A page may
+       only make sound after a tap or click, so from a hover alone the
+       browser may keep it silent. */
+    var actx = null, bell = null, bellRaw = null, bellBusy = false, bellWait = false;
+    try{
+      if(window.fetch) fetch('/stretch/chime.mp3').then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ bellRaw = b; bellDecode(); })['catch'](function(){});
+    }catch(e){}
+    function bellDecode(){
+      if(!actx || !bellRaw || bell || bellBusy) return;
+      bellBusy = true;
+      try{
+        actx.decodeAudioData(bellRaw, function(b){ bell = b; if(bellWait){ bellWait = false; bellRing(); } }, function(){});
+      }catch(e){}
+    }
+    function bellRing(){
+      if(actx.state !== 'running') return;                  // blown by a hover before any tap: stay silent instead of ringing late
+      var src = actx.createBufferSource(), g = actx.createGain();
+      src.buffer = bell; g.gain.value = 0.3;
+      src.connect(g); g.connect(actx.destination);
+      src.start(actx.currentTime + 0.01);
+    }
+    function chime(){
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        actx = actx || new AC();
+        if(actx.state === 'suspended') actx.resume();
+        bellDecode();
+        if(bell) bellRing(); else bellWait = true;
+      }catch(e){}
+    }
     function blow(slow){
       if(going || calm || !ctx) return;
+      chime();
       pace = slow ? 0.85 : 1.35; drift = slow ? 0.75 : 1;
       going = performance.now(); start();
       sec.classList.add('is-going');
