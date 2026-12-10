@@ -39,6 +39,41 @@
 <title>留白帖｜久坐肩頸、跑步後、爬山後的伸展小卡｜YU Body Studio 木柵按摩</title>
 <meta name="description" content="坐了一整天、剛跑完步、打完球、爬完山？選一個今天的情境，或點一下覺得緊的地方，留白帖會給你三到四個伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。">
 <link rel="canonical" href="https://yubody.tw/stretch/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://yubody.tw/stretch/#webpage",
+      "url": "https://yubody.tw/stretch/",
+      "name": "留白帖｜久坐肩頸、跑步後、爬山後的伸展小卡",
+      "description": "選一個今天的情境，或點一下覺得緊的地方，留白帖會給你三到四個伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。",
+      "inLanguage": "zh-Hant",
+      "isPartOf": { "@type": "WebSite", "@id": "https://yubody.tw/#website", "url": "https://yubody.tw/", "name": "YU Body Studio 木柵按摩" },
+      "publisher": { "@id": "https://yubody.tw/#business" },
+      "about": { "@id": "https://yubody.tw/#business" },
+      "breadcrumb": { "@id": "https://yubody.tw/stretch/#breadcrumb" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yubody.tw/stretch/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "木柵按摩 YU Body Studio", "item": "https://yubody.tw/" },
+        { "@type": "ListItem", "position": 2, "name": "留白帖 伸展小卡", "item": "https://yubody.tw/stretch/" }
+      ]
+    },
+    {
+      "@type": "HealthAndBeautyBusiness",
+      "@id": "https://yubody.tw/#business",
+      "name": "YU Body Studio 木柵按摩",
+      "url": "https://yubody.tw/",
+      "telephone": "+886-937-453-603",
+      "address": { "@type": "PostalAddress", "streetAddress": "秀明路二段110號", "addressLocality": "文山區", "addressRegion": "台北市", "postalCode": "116", "addressCountry": "TW" }
+    }
+  ]
+}
+</script>
 <link rel="preload" as="image" href="/hero-mountains.avif" type="image/avif" fetchpriority="high">
 
 <meta property="og:type" content="website">
@@ -544,7 +579,7 @@
   .cta-btn-en{display:block; font-size:12px; letter-spacing:0.3em;}
   .cta-btn-zh{display:block; margin-top:4px; font-size:15px; letter-spacing:0.08em;}
   .cta-links{margin-top:22px; font-size:14px; letter-spacing:0.08em;}
-  .cta-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .cta-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px; display:inline-block; padding:10px 6px;}
   .cta-links a:hover{color:var(--paper);}
   footer{
     position:relative; z-index:1;
@@ -555,7 +590,7 @@
     color:#c9d0c4;
   }
   .foot-links{margin-top:10px; font-family:'Noto Serif TC', serif; letter-spacing:0.1em;}
-  .foot-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .foot-links a{color:#c9d0c4; text-underline-offset:3px; text-decoration-thickness:1px; display:inline-block; padding:10px 6px;}
   .foot-links a:hover{color:var(--paper);}
 
   /* ================= v2 (2026-12-10) =================
@@ -754,19 +789,6 @@
   .done::after{content:""; position:absolute; left:-6px; right:-6px; top:-6px; bottom:-6px;}
   /* done: a small seal lands on the card, the figure hops, paper scraps fly from the button */
   .slide{position:relative;}
-  .done-seal{
-    position:absolute; top:16px; right:16px; width:46px; height:46px; border-radius:7px;
-    display:grid; place-items:center; background:var(--seal); color:#fdf3e7;
-    font-size:14px; font-weight:600; line-height:1.2; letter-spacing:0.04em; writing-mode:vertical-rl;
-    box-shadow:0 2px 6px rgba(178,58,42,0.28); opacity:0; transform:rotate(7deg); pointer-events:none;
-  }
-  .is-done-card .done-seal{opacity:0.93;}
-  .is-done-fx .done-seal{animation:doneStamp .5s cubic-bezier(.2,.9,.3,1.25) both;}
-  @keyframes doneStamp{
-    0%{opacity:0; transform:rotate(-8deg) scale(2.4);}
-    60%{opacity:1; transform:rotate(7deg) scale(0.92);}
-    100%{opacity:0.93; transform:rotate(7deg) scale(1);}
-  }
   .is-done-fx .slide-fig svg{animation:doneHop .75s cubic-bezier(.3,.6,.4,1) .12s both;}
   @keyframes doneHop{
     0%,100%{transform:translateY(0);}

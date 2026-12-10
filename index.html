@@ -5302,7 +5302,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       build(); size();
       if(calm){ frame(performance.now()); running = false; }
       else if('IntersectionObserver' in window){
-        new IntersectionObserver(function(es){ shown = es[0].isIntersecting; if(shown) start(); }).observe(sec);
+        new IntersectionObserver(function(es){ shown = es[0].isIntersecting; if(shown){ start(); bellLoad(); } }).observe(sec);
       } else { shown = true; start(); }
       var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ size(); if(calm || !running){ last = 0; frame(performance.now()); running = shown && !calm; } }, 150); });
     }
@@ -5312,10 +5312,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
        Koshi chime the stretch page uses (Wikimedia Commons, CC0). A page may
        only make sound after a tap or click, so from a hover alone the
        browser may keep it silent. */
-    var actx = null, bell = null, bellRaw = null, bellBusy = false, bellWait = false;
-    try{
-      if(window.fetch) fetch('/stretch/chime.mp3').then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ bellRaw = b; bellDecode(); })['catch'](function(){});
-    }catch(e){}
+    var actx = null, bell = null, bellRaw = null, bellBusy = false, bellWait = false, bellAsked = false;
+    // the recording is fetched only once the dandelion is on screen (or
+    // when it is blown), not on every visit to the home page
+    function bellLoad(){
+      if(bellAsked) return;
+      bellAsked = true;
+      try{
+        if(window.fetch) fetch('/stretch/chime.mp3').then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ bellRaw = b; bellDecode(); })['catch'](function(){});
+      }catch(e){}
+    }
     function bellDecode(){
       if(!actx || !bellRaw || bell || bellBusy) return;
       bellBusy = true;
@@ -5336,6 +5342,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(!AC) return;
         actx = actx || new AC();
         if(actx.state === 'suspended') actx.resume();
+        bellLoad();
         bellDecode();
         if(bell) bellRing(); else bellWait = true;
       }catch(e){}
