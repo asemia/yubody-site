@@ -2268,7 +2268,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(k < 1){ requestAnimationFrame(step); return; }
       a.style.filter = ''; a.style.transform = ''; a.style.opacity = '0';
       map.setAttribute('scale', '0');
-      deck.scrollTo({left:b.offsetLeft - (deck.clientWidth - b.offsetWidth) / 2, behavior:'instant'});
+      (function(x){ var was = deck.style.scrollBehavior; deck.style.scrollBehavior = 'auto'; deck.scrollLeft = x; deck.style.scrollBehavior = was; })(b.offsetLeft - (deck.clientWidth - b.offsetWidth) / 2);
       b.classList.add('is-arriving');
             setTimeout(function(){ a.classList.remove('is-leaving'); a.classList.add('is-settling'); a.style.opacity = ''; }, 500);
       setTimeout(function(){ a.classList.remove('is-settling'); b.classList.remove('is-arriving'); if(mist.parentNode) mist.parentNode.removeChild(mist); }, 2400);
@@ -2357,6 +2357,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var FALL_A = pose({t:174, aL:[128,158], aR:[-118,-150], lL:[22,-28,100], lR:[-14,-52,100]});
   var FALL_B = pose({t:186, aL:[150,176], aR:[-140,-166], lL:[-10,-48,100], lR:[26,-20,100]});
   var LAND = pose({hip:[100,138], t:166, aL:[44,70], aR:[-34,-8], lL:[62,-42,90], lR:[58,-38,90]});
+  /* Put the page at y at once. Not every phone browser knows
+     behavior:'instant' (some ignore it and glide, some refuse the call), so
+     smooth scrolling is switched off for the moment and the plain two-number
+     form is used, which they all have. */
+  function jumpTo(y){
+    var h = document.documentElement, was = h.style.scrollBehavior;
+    try{ h.style.scrollBehavior = 'auto'; window.scrollTo(0, y); }catch(e){}
+    h.style.scrollBehavior = was;
+  }
   function walkOut(d, fromSvg){
     var sc = SCENES[d], first = live[0];
     if(!first) return;
@@ -2452,7 +2461,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       });
       // free fall: slow at first, then faster, and a dead stop
       var f = clamp((t - DROP) / (HIT - DROP)), e = f * f;
-      window.scrollTo({top:mix(y0, y1, e), behavior:'instant'});
+      jumpTo(mix(y0, y1, e));
       var to = F;
       if(t > HIT) to = first.el.getBoundingClientRect();
       svg.style.left = mix(A.left, to.left, e) + 'px';
@@ -2473,7 +2482,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(t < END && live[0] === first) requestAnimationFrame(step);
       else {
         svg.parentNode.removeChild(svg); first.el.style.opacity = '';
-        if(live[0] === first){ try{ card.focus({preventScroll:true}); }catch(e){} }
+        if(live[0] === first){
+          // wherever the page ended up, the card is what must be on screen now
+          var off = card.getBoundingClientRect().top;
+          if(Math.abs(off) > 24 && window.pageYOffset + off <= document.documentElement.scrollHeight - window.innerHeight + 2) jumpTo(window.pageYOffset + off);
+          try{ card.focus({preventScroll:true}); }catch(e){}
+        }
       }
     })(t0);
   }
