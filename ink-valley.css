@@ -1,0 +1,107 @@
+  /* Drifting fog — several overlapping soft blobs at irregular positions/
+     sizes, not one perfect ellipse, so the silhouette reads as an uneven
+     wisp of mist rather than a geometric oval. Softness still comes from
+     the gradient stops (not filter:blur) so it scales on small screens. */
+  .fog-layer{
+    position:absolute;
+    /* each blob's radius is given explicitly (% of the element's own box)
+       so every gradient fully fades to transparent well inside the box —
+       no leftover rectangular fill, no hard oval clip needed */
+    background:
+      radial-gradient(ellipse 24% 26% at 30% 42%, rgba(255,255,252,0.98) 0%, rgba(250,248,242,0.5) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 22% 24% at 62% 30%, rgba(255,255,252,0.94) 0%, rgba(250,248,242,0.44) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 17% 22% at 78% 58%, rgba(255,255,252,0.85) 0%, rgba(250,248,242,0.36) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 22% 24% at 46% 66%, rgba(255,255,252,0.88) 0%, rgba(250,248,242,0.4) 50%, rgba(250,248,242,0) 100%),
+      radial-gradient(ellipse 16% 22% at 20% 58%, rgba(255,255,252,0.75) 0%, rgba(250,248,242,0.3) 50%, rgba(250,248,242,0) 100%);
+    opacity:calc(var(--fog-op) * var(--fog-boost, 1));
+    will-change:transform;
+    z-index:1;
+    pointer-events:none;
+  }
+  /* 雲帶留在鏡頭前，近景移開後仍有遠近兩層。 */
+  .fog-1{width:79%;height:32%;top:6%;left:-6%;--fog-op:.83;animation:driftRight 24s ease-in-out -9s infinite}
+  .fog-2{width:68%;height:26%;top:24%;right:-16%;--fog-op:.86;animation:driftLeft 20s ease-in-out -4s infinite}
+  .fog-3{width:86%;height:24%;top:46%;left:-17%;--fog-op:.8;animation:driftRight 19s ease-in-out -7s infinite}
+  .fog-4{width:78%;height:27%;top:60%;right:-14%;--fog-op:.72;animation:driftLeft 26s ease-in-out -17s infinite}
+  .fog-5,.fog-6{
+    background:
+      radial-gradient(ellipse 27% 30% at 33% 43%,#fffffbeb,transparent),
+      radial-gradient(ellipse 32% 22% at 59% 58%,#fffef6ed,transparent),
+      radial-gradient(ellipse 17% 27% at 81% 38%,#fffffaaf,transparent),
+      radial-gradient(ellipse 41% 26% at 46% 68%,rgba(92,100,88,.13),transparent);
+  }
+  .fog-5{width:96%;height:21%;top:33%;left:0;--fog-op:.83;animation:driftLeft 18s ease-in-out -11s infinite}
+  .fog-6{width:91%;height:20%;top:70%;left:-9%;--fog-op:.78;animation:driftRight 23s ease-in-out -6s infinite}
+  @media(max-width:600px){
+    :root{--fog-boost:1.35}
+    .fog-5,.fog-6{width:118%;left:-7%}
+  }
+  @media(prefers-reduced-motion: reduce){.fog-layer{animation-play-state:paused}}
+
+  /* The scene photo — real hands, real mountains — colour-graded to sit in
+     the site's warm sage-paper palette instead of its native cool grey */
+  .scene-photo{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:50% 72%;
+    filter:sepia(0.1) saturate(1) hue-rotate(18deg) brightness(1.18) contrast(0.96);
+  }
+  /* Match the cover crop of the 988 × 1960 original at 50% 72%. */
+  .hand-frame{
+    position:absolute;left:50%;top:72%;width:max(100%,calc(124vh * 988 / 1960));
+    aspect-ratio:988/1960;transform:translate(-50%,-72%);pointer-events:none;
+  }
+  .scene-photo.open-valley{
+    top:34%;height:46%;width:150%;left:-25%;object-fit:fill;
+    mask-image:radial-gradient(ellipse 24% 36% at 50% 64%,black 54%,transparent),
+               radial-gradient(ellipse 23% 39% at 61% 37%,black 54%,transparent);
+  }
+  .valley-trail{
+    position:absolute;inset:12vh 0;pointer-events:none;opacity:0;
+    transform-origin:50% 60%;
+    background:linear-gradient(0deg,rgba(238,235,226,.8),rgba(238,235,226,.25) 45%,transparent);
+  }
+  .valley-trail img{
+    position:absolute;left:50%;bottom:2%;width:112%;height:100%;
+    transform:translateX(-50%);
+    filter:sepia(.1) hue-rotate(18deg) brightness(1.18) contrast(.96);
+    mask-image:linear-gradient(transparent 14%,#0003 42%,#0008 76%,transparent 84%);
+  }
+  @media(max-aspect-ratio:1/1){
+    .valley-trail img{height:74%;width:158%;bottom:9%}
+  }
+  .scene-tint{
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(180deg, rgba(238,235,226,0.55) 0%, rgba(238,235,226,0.04) 26%, rgba(238,235,226,0.04) 30%, rgba(238,235,226,0.57) 55%, rgba(238,235,226,0.65) 68%, rgba(238,235,226,0.91) 100%),
+      linear-gradient(180deg, rgba(238,235,226,0.14), rgba(217,213,199,0.16));
+    mix-blend-mode:normal;
+    pointer-events:none;
+  }
+
+  /* Looping paths (even decoupled-phase ones) always have to return to
+     their start each cycle, and on a narrow phone screen that return
+     swing reads as circling/looping rather than drifting. Real mist
+     doesn't loop in place — it forms, drifts one way, and dissolves.
+     So each patch now fades in, travels slowly in ONE direction only
+     (right or left, never both), and fades out before the animation
+     resets — the reset itself is invisible because opacity is already
+     0 at both ends of the cycle, so there's no visible snap-back. */
+  @keyframes driftRight{
+    0%{ transform:translateX(-3vw) translateY(4px) scale(0.92) rotate(-0.4deg); opacity:0; }
+    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    50%{ transform:translateX(6vw) translateY(-10px) scale(1.05) rotate(0.6deg); }
+    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    100%{ transform:translateX(15vw) translateY(-22px) scale(1.16) rotate(1.6deg); opacity:0; }
+  }
+  @keyframes driftLeft{
+    0%{ transform:translateX(3vw) translateY(-4px) scale(0.92) rotate(0.4deg); opacity:0; }
+    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    50%{ transform:translateX(-6vw) translateY(10px) scale(1.05) rotate(-0.6deg); }
+    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
+    100%{ transform:translateX(-15vw) translateY(20px) scale(1.16) rotate(-1.6deg); opacity:0; }
+  }

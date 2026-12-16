@@ -165,7 +165,6 @@ function gtag_report_conversion(url) {
     --accent:#6b7263;
     --accent-deep:#3f453d;
     --fog-boost:1;
-    --sway-mult:1;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   /* gliding to a section is motion too: only where less motion isn't asked for */
@@ -225,137 +224,37 @@ function gtag_report_conversion(url) {
     will-change:transform;
   }
 
-  /* Drifting fog — several overlapping soft blobs at irregular positions/
-     sizes, not one perfect ellipse, so the silhouette reads as an uneven
-     wisp of mist rather than a geometric oval. Softness still comes from
-     the gradient stops (not filter:blur) so it scales on small screens. */
-  .fog-layer{
-    position:absolute;
-    /* each blob's radius is given explicitly (% of the element's own box)
-       so every gradient fully fades to transparent well inside the box —
-       no leftover rectangular fill, no hard oval clip needed */
-    background:
-      radial-gradient(ellipse 24% 26% at 30% 42%, rgba(255,255,252,0.98) 0%, rgba(250,248,242,0.5) 50%, rgba(250,248,242,0) 100%),
-      radial-gradient(ellipse 22% 24% at 62% 30%, rgba(255,255,252,0.94) 0%, rgba(250,248,242,0.44) 50%, rgba(250,248,242,0) 100%),
-      radial-gradient(ellipse 17% 22% at 78% 58%, rgba(255,255,252,0.85) 0%, rgba(250,248,242,0.36) 50%, rgba(250,248,242,0) 100%),
-      radial-gradient(ellipse 22% 24% at 46% 66%, rgba(255,255,252,0.88) 0%, rgba(250,248,242,0.4) 50%, rgba(250,248,242,0) 100%),
-      radial-gradient(ellipse 16% 22% at 20% 58%, rgba(255,255,252,0.75) 0%, rgba(250,248,242,0.3) 50%, rgba(250,248,242,0) 100%);
-    opacity:calc(var(--fog-op) * var(--fog-boost, 1));
-    will-change:transform;
-    z-index:1;
-    pointer-events:none;
+  .valley,.valley-camera{position:absolute;inset:0;pointer-events:none}
+  .valley-layer{position:absolute;inset:0;transform-origin:50% 69%}
+  .hand-frame .scene-photo{opacity:0}
+  .hand-above{clip-path:url(#hand-above);mask-image:radial-gradient(ellipse 37% 18% at 49% 60%,#000 46%,transparent)}
+  .hand-below{
+    clip-path:url(#hand-below);
+    mask-image:radial-gradient(ellipse 27% 11% at 56% 63%,#000 39%,transparent),
+               radial-gradient(ellipse 14% 4% at 44% 60%,transparent 14%,#000);
+    mask-composite:intersect;
   }
-  .fog-1{ width:75vw; min-width:280px; height:34vw; min-height:130px; top:8%; left:3%; --fog-op:0.9; animation:driftRight 13s ease-in-out infinite; animation-delay:-1.1s; }
-  .fog-2{ width:65vw; min-width:240px; height:30vw; min-height:110px; top:36%; left:48%; --fog-op:0.78; animation:driftLeft 15.5s ease-in-out infinite; animation-delay:-3.3s; }
-  .fog-3{ width:85vw; min-width:300px; height:36vw; min-height:140px; top:60%; left:2%; --fog-op:0.78; animation:driftRight 17.5s ease-in-out infinite; animation-delay:-6.05s; }
-  .fog-4{ width:55vw; min-width:220px; height:26vw; min-height:100px; top:74%; left:52%; --fog-op:0.65; animation:driftLeft 11.5s ease-in-out infinite; animation-delay:-2.2s; }
-  .fog-5{ width:40vw; min-width:180px; height:20vw; min-height:80px; top:24%; left:20%; --fog-op:0.6; animation:driftRight 10.5s ease-in-out infinite; animation-delay:-4.4s; }
-  .fog-6{ width:48vw; min-width:200px; height:22vw; min-height:90px; top:52%; left:8%; --fog-op:0.55; animation:driftLeft 14s ease-in-out infinite; animation-delay:-1.65s; }
-  /* extra low wisps drifting across the hands near the bottom of the screen */
-  .fog-7{ width:60vw; min-width:240px; height:26vw; min-height:100px; top:80%; left:18%; --fog-op:0.65; animation:driftRight 12.5s ease-in-out infinite; animation-delay:-4.95s; }
-  .fog-8{ width:50vw; min-width:210px; height:24vw; min-height:95px; top:90%; left:38%; --fog-op:0.55; animation:driftLeft 16.5s ease-in-out infinite; animation-delay:-0.55s; }
-  .fog-9{ width:68vw; min-width:260px; height:30vw; min-height:115px; top:18%; left:3%; --fog-op:0.55; animation:driftRight 21s ease-in-out infinite; animation-delay:-3.85s; }
-  .fog-10{ width:60vw; min-width:230px; height:27vw; min-height:105px; top:66%; left:44%; --fog-op:0.5; animation:driftLeft 24s ease-in-out infinite; animation-delay:-7.7s; }
-  .fog-11{ width:58vw; min-width:220px; height:26vw; min-height:100px; top:14%; left:46%; --fog-op:0.5; animation:driftRight 19s ease-in-out infinite; animation-delay:-1.65s; }
-  .fog-12{ width:52vw; min-width:200px; height:24vw; min-height:92px; top:84%; left:4%; --fog-op:0.5; animation:driftLeft 16.5s ease-in-out infinite; animation-delay:-5.5s; }
-
-  /* On phones the fixed backdrop is cropped narrower (cover crops the
-     sides harder at phone aspect), so each patch of fog covers less of
-     the frame — boost density so the effect still reads clearly. */
-  @media (max-width:600px){
-    :root{ --fog-boost:1.55; }
+  .valley-near{
+    opacity:.28;
+    /* The near plane contains only the trees on either bank. */
+    mask-image:linear-gradient(90deg,#000 0%,#0009 21%,transparent 40% 60%,#0009 79%,#000 100%);
   }
-
-  /* The scene photo — real hands, real mountains — colour-graded to sit in
-     the site's warm sage-paper palette instead of its native cool grey */
-  .scene-photo{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    object-position:50% 72%;
-    filter:sepia(0.1) saturate(1) hue-rotate(18deg) brightness(1.18) contrast(0.96);
+  .valley-near img{
+    position:absolute;left:-4%;bottom:4%;width:108%;height:66%;
+    filter:sepia(.1) hue-rotate(18deg) brightness(1.18) contrast(.96);
   }
-  /* Faux wind-sway on the treeline. The photo is flat (no separate tree
-     layer to animate), so this is a second, identical copy of the same
-     image, masked down to just the bottom band where the pine trees sit,
-     pivoted from its base and given a very small skew/rotate wobble. At
-     rest it sits pixel-perfect over the static photo beneath (same image,
-     same position), so there's no visible seam — only the tiny skew
-     reads, as if a breeze were passing through the treetops. */
-  .scene-photo-trees{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    object-position:50% 72%;
-    filter:sepia(0.1) saturate(1) hue-rotate(18deg) brightness(1.18) contrast(0.96);
-    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, transparent 56%, black 70%, black 100%);
-            mask-image:linear-gradient(to bottom, transparent 0%, transparent 56%, black 70%, black 100%);
-    transform-origin:50% 100%;
-    animation:treeSway 4.5s ease-in-out infinite;
+  @media(max-aspect-ratio:1/1){
+    .valley-near img{height:49%;width:122%;left:-11%}
   }
-  @keyframes treeSway{
-    0%{ transform:skewX(0deg) rotate(0deg) scaleY(1); }
-    25%{ transform:skewX(calc(2.6deg * var(--sway-mult, 1))) rotate(calc(1.1deg * var(--sway-mult, 1))) scaleY(1.006); }
-    50%{ transform:skewX(calc(0.4deg * var(--sway-mult, 1))) rotate(calc(0.15deg * var(--sway-mult, 1))) scaleY(1); }
-    75%{ transform:skewX(calc(-2.4deg * var(--sway-mult, 1))) rotate(calc(-1deg * var(--sway-mult, 1))) scaleY(1.006); }
-    100%{ transform:skewX(0deg) rotate(0deg) scaleY(1); }
+  /* The original trail is anchored to the viewport, independent of the text. */
+  .forest-view{position:absolute;inset:12vh 0;pointer-events:none}
+  .forest-path{
+    position:absolute;bottom:-.7%;width:min(69vw,34svh);height:auto;left:50%;
+    transform:translateX(-64.8%);
+    filter:sepia(.1) hue-rotate(18deg) brightness(1.18) contrast(.96);
+    opacity:.16;
+    mask-image:radial-gradient(ellipse 34% 15% at 64.8% 93%,black 9%,#0009 44%,transparent);
   }
-  /* The skew angle is fixed in degrees, but a narrower phone screen makes
-     the same angle read as a much bigger swing relative to the viewport —
-     scale the amplitude down on small screens so it stays proportional. */
-  @media (max-width:600px){
-    :root{ --sway-mult:0.2; }
-  }
-  @media (prefers-reduced-motion: reduce){
-    .scene-photo-trees{ animation:none; }
-    /* the mist holds still: each patch stays where its drift starts on a
-       fresh page (the negative delays), so it's the moving scene's first
-       frame, not twelve patches all at full strength */
-    .fog-layer{ animation-play-state:paused; }
-  }
-
-  /* Tint + fade: a light warm-paper wash (not a green multiply) so the hero
-     text and section seams stay legible without darkening the photo. The
-     lower half is thicker: the hand and the dark treeline sit there, and
-     text scrolling over them dropped to ~1.2:1. Sits under the fog, birds
-     and rain, so those stay crisp. */
-  .scene-tint{
-    position:absolute;
-    inset:0;
-    background:
-      linear-gradient(180deg, rgba(238,235,226,0.55) 0%, rgba(238,235,226,0.04) 26%, rgba(238,235,226,0.04) 30%, rgba(238,235,226,0.57) 55%, rgba(238,235,226,0.65) 68%, rgba(238,235,226,0.91) 100%),
-      linear-gradient(180deg, rgba(238,235,226,0.14), rgba(217,213,199,0.16));
-    mix-blend-mode:normal;
-    pointer-events:none;
-  }
-
-  /* Looping paths (even decoupled-phase ones) always have to return to
-     their start each cycle, and on a narrow phone screen that return
-     swing reads as circling/looping rather than drifting. Real mist
-     doesn't loop in place — it forms, drifts one way, and dissolves.
-     So each patch now fades in, travels slowly in ONE direction only
-     (right or left, never both), and fades out before the animation
-     resets — the reset itself is invisible because opacity is already
-     0 at both ends of the cycle, so there's no visible snap-back. */
-  @keyframes driftRight{
-    0%{ transform:translateX(-3vw) translateY(4px) scale(0.92) rotate(-0.4deg); opacity:0; }
-    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
-    50%{ transform:translateX(6vw) translateY(-10px) scale(1.05) rotate(0.6deg); }
-    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
-    100%{ transform:translateX(15vw) translateY(-22px) scale(1.16) rotate(1.6deg); opacity:0; }
-  }
-  @keyframes driftLeft{
-    0%{ transform:translateX(3vw) translateY(-4px) scale(0.92) rotate(0.4deg); opacity:0; }
-    14%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
-    50%{ transform:translateX(-6vw) translateY(10px) scale(1.05) rotate(-0.6deg); }
-    86%{ opacity:calc(var(--fog-op) * var(--fog-boost, 1)); }
-    100%{ transform:translateX(-15vw) translateY(20px) scale(1.16) rotate(-1.6deg); opacity:0; }
-  }
-
   .hero-content{
     position:relative;
     z-index:2;
@@ -402,6 +301,33 @@ function gtag_report_conversion(url) {
     color:var(--ink-soft);
     letter-spacing:0.01em;
   }
+
+  /* Keep the original paper wash and ink. Separate the two signatures. */
+  .hero{min-height:100svh;padding:76px 18px 110px}
+  .hero-content{padding:18px 0;width:100%;min-width:0}
+  .hero-logo{width:clamp(76px,10svh,104px);margin-bottom:14px}
+  .hero .divider{margin:18px auto 22px}
+  .brand-zh{font-size:clamp(34px,5vw,54px);letter-spacing:.2em;padding-left:.2em}
+  .studio-name{display:block;margin:6px 0 0 -.2em;font-size:clamp(21px,2.7vw,30px);font-weight:500;letter-spacing:.1em}
+  .brand-break{position:absolute;clip-path:inset(50%)}
+  .brand-en{font-size:13px;letter-spacing:.23em;margin-top:5px}
+  .hero-facts{margin-top:24px}
+  .tagline-zh{margin-top:24px;line-height:1.85;text-wrap:balance}
+  .tagline-en{line-height:1.55;text-wrap:balance}
+  @media(max-width:480px){
+    .hero-facts span{display:block}
+    .hero-facts i{display:none}
+    .tagline-zh{font-size:clamp(14px,4vw,16px)}
+    .tagline-en{max-width:310px;margin:14px auto 0}
+  }
+  @media(max-height:740px){
+    .hero{padding-top:60px}
+    .hero-content{padding:0}
+    .hero-logo{width:64px;margin-bottom:10px}
+    .hero .divider{margin:12px auto}
+    .hero-facts,.tagline-zh{margin-top:16px}
+  }
+
   .tagline-zh p, .tagline-en p{margin:2px 0;}
 
   /* Sections — translucent frosted panels so the fixed misty backdrop
@@ -2164,7 +2090,21 @@ function gtag_report_conversion(url) {
   @media (hover:none){ .liubai-tap{display:block; animation:liubaiTap 3.2s ease-in-out infinite;} }
   @keyframes liubaiTap{ 0%,100%{opacity:0.4;} 50%{opacity:0.9;} }
   @media (prefers-reduced-motion: reduce){ .liubai-tap{animation:none;} }
+  .ink-pines{position:absolute;inset:0;pointer-events:none}
+  .ink-pines canvas{position:absolute;width:36%;height:auto;left:-4%;bottom:0;opacity:.31}
+  .ink-pines canvas+canvas{left:auto;right:-5%;bottom:52%;width:29%;transform:scaleX(-1);opacity:.24}
+  @media(max-width:760px){
+    .ink-pines canvas{width:56%;left:-10%;bottom:-2%}
+    .ink-pines canvas+canvas{width:48%;right:-10%;bottom:auto;top:8%}
+  }
+  @media(max-height:760px) and (max-width:760px){
+    .ink-pines canvas{bottom:-5%;left:-17%}
+    .ink-pines canvas+canvas{top:0;right:-16%}
+  }
+  @media(prefers-reduced-motion:reduce){.ink-pines{transform:none!important;transition:none}}
+
 </style>
+<link rel="stylesheet" href="ink-valley.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2208,65 +2148,42 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- /YU intro -->
 
 <div class="site-bg" aria-hidden="true">
-  <!-- Same photo twice (the second is the swaying treeline), so both
-       <picture>s list the same files and it's still one download. -->
-  <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo" src="hero-mountains.jpg" alt="" width="988" height="1960" fetchpriority="high"></picture>
-  <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo-trees" src="hero-mountains.jpg" alt="" width="988" height="1960" aria-hidden="true"></picture>
+  <div class="valley">
+    <div class="valley-camera">
+      <div class="valley-layer valley-far">
+        <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo" src="hero-mountains.jpg" alt="" width="988" height="1960" fetchpriority="high"></picture>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+          <clipPath id="hand-above" clipPathUnits="objectBoundingBox">
+            <path transform="scale(.00101214575 .00051020408)" d="M398 1149Q417 1109 445 1036L515 968Q526 936 554 932L673 909 863 772 908 830 791 976Q782 1068 688 1117L611 1193Q578 1208 576 1170Q573 1136 613 1106L658 1066 639 1037 594 1041 496 1170Q458 1207 433 1195L431 1187Q395 1193 394 1178L404 1159Q396 1158 398 1149Z"/>
+          </clipPath>
+          <clipPath id="hand-below" clipPathUnits="objectBoundingBox">
+            <path transform="scale(.00101214575 .00051020408)" d="M209 1101L394 1158 404 1160 394 1178Q395 1193 431 1187L433 1195Q458 1207 496 1171L628 1231 725 1320Q726 1339 697 1339Q703 1369 656 1350L532 1301 522 1319Q621 1343 607 1423L360 1345 207 1244Z"/>
+          </clipPath>
+        </defs></svg>
+        <div class="hand-frame">
+          <img class="scene-photo open-valley" src="ink-valley.webp" alt="">
+          <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo hand-below" src="hero-mountains.jpg" alt="" width="988" height="1960"></picture>
+          <picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="scene-photo hand-above" src="hero-mountains.jpg" alt="" width="988" height="1960"></picture>
+        </div>
+      </div>
+      <div class="valley-layer valley-near"><img src="ink-woods.webp" alt=""></div>
+    </div>
+  </div>
   <div class="scene-tint"></div>
+  <div class="valley-trail"><img src="ink-woods.webp" alt=""></div>
+  <div class="forest-view" aria-hidden="true"><picture><source srcset="hero-mountains.avif" type="image/avif"><source srcset="hero-mountains.webp" type="image/webp"><img class="forest-path" src="hero-mountains.jpg" alt="" width="988" height="1960"></picture></div>
   <div class="fog-layer fog-1"></div>
   <div class="fog-layer fog-2"></div>
   <div class="fog-layer fog-3"></div>
   <div class="fog-layer fog-4"></div>
   <div class="fog-layer fog-5"></div>
   <div class="fog-layer fog-6"></div>
-  <div class="fog-layer fog-7"></div>
-  <div class="fog-layer fog-8"></div>
-  <div class="fog-layer fog-9"></div>
-  <div class="fog-layer fog-10"></div>
-  <div class="fog-layer fog-11"></div>
-  <div class="fog-layer fog-12"></div>
   <div class="sun-glow"></div>
   <div class="rainbow-layer"><div class="rainbow-glow"></div></div>
   <div class="birds-layer"></div>
   <div class="rain-layer"><div class="rain-drops"></div></div>
 </div>
 <div class="lens-rain" aria-hidden="true"></div>
-<script>
-  (function(){
-    var bg = document.querySelector('.site-bg');
-    if(!bg) return;
-    // On narrow (mobile) screens, skip the JS scroll-transform entirely.
-    // A JS-driven transform on a position:fixed element is a known source
-    // of repaint glitches on mobile WebKit / in-app browsers (LINE, IG,
-    // etc.) where the fixed layer can stop repainting correctly and
-    // appear to fade or vanish on scroll. Mobile keeps a plain, stable
-    // fixed backdrop instead; desktop keeps the subtle parallax.
-    if (window.innerWidth < 700) return;
-    // Less motion asked for: the backdrop stays put on desktops too.
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var ticking = false;
-    // The backdrop only overhangs the screen by 12vh above and below
-    // (top:-12vh; height:124vh). On a window shorter than 750px that is
-    // less than 90px, so it never slides further than its overhang:
-    // otherwise a blank strip shows above the photo once the page scrolls.
-    var room = 90;
-    function measure(){
-      room = Math.max(0, Math.min(90, Math.floor(window.innerHeight * 0.12)));
-    }
-    function apply(){
-      var y = window.scrollY || window.pageYOffset || 0;
-      var shift = Math.max(-room, Math.min(room, y * 0.18));
-      bg.style.transform = 'translateY(' + shift + 'px)';
-      ticking = false;
-    }
-    window.addEventListener('scroll', function(){
-      if(!ticking){ requestAnimationFrame(apply); ticking = true; }
-    }, {passive:true});
-    window.addEventListener('resize', function(){ measure(); apply(); }, {passive:true});
-    measure();
-    apply();
-  })();
-</script>
 <script>
   document.addEventListener('DOMContentLoaded', function(){
     var layer = document.querySelector('.birds-layer');
@@ -3190,11 +3107,131 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <main>
 <section class="hero">
+  <div class="ink-pines" aria-hidden="true"><canvas width="1000" height="800"></canvas><canvas width="1000" height="800"></canvas></div>
+  <script>
+  (function(){
+    var grove=document.querySelector('.ink-pines');
+    var hero=grove.parentElement;
+    var path=document.querySelector('.forest-path');
+    var clearing=document.querySelector('.open-valley');
+    var upper=document.querySelector('.hand-above');
+    var lower=document.querySelector('.hand-below');
+    var far=document.querySelector('.valley-far');
+    var near=document.querySelector('.valley-near');
+    var trail=document.querySelector('.valley-trail');
+    var reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    var frame=0,x=0,y=0,dx=0,dy=0;
+    function requestDraw(){if(!frame) frame=requestAnimationFrame(draw)}
+    function ease(t){
+      t=Math.max(0,Math.min(1,t));
+      return t*t*(3-2*t);
+    }
+    var previousPage=-1, previousReduced;
+    function opacity(node,value){
+      node.style.opacity=value.toFixed(3);
+      node.style.visibility=value<.0005?'hidden':'';
+    }
+    // Project each plane separately so the side trees never grow to a 3x surface.
+    function project(node,distance,z,tx,ty){
+      var scale=distance/(distance-z);
+      node.style.transform='translate3d('+(tx*1000/(distance-z)).toFixed(2)+'px,'+
+        (ty*1000/(distance-z)).toFixed(2)+'px,0) scale('+scale.toFixed(5)+')';
+    }
+    function draw(){
+      frame=0;
+      var page=Math.min(1.39,Math.max(0,scrollY/innerHeight)), calm=reduced.matches;
+      var moved=previousPage!==page || previousReduced!==calm;
+      if(!moved && x===dx && y===dy) return;
+      previousPage=page; previousReduced=calm;
+      var t=1-Math.pow(1-Math.min(1,page/1.28),2);
+      if(moved){
+        var reveal=ease(page/.16), leave=ease((page-.07)/.59);
+        opacity(clearing,reveal);
+        var visible=calm?0:reveal*(1-leave);
+        opacity(upper,visible); opacity(lower,visible);
+        if(visible){
+          upper.style.transform='translate3d('+(leave*38)+'%,'+(-leave*3)+'%,0)';
+          lower.style.transform='translate3d('+(-leave*36)+'%,'+(leave*1.7)+'%,0)';
+        }
+        var pass=ease((page-.08)/.52), exit=ease((page-.69)/.7);
+        opacity(trail,calm?0:pass*(.85-.72*exit));
+        if(!calm && pass) trail.style.transform='scale('+(1+.34*pass+.2*exit)+')';
+        opacity(path,.16*(1-ease(page/.14)));
+        opacity(grove,1-ease(page/.55));
+        opacity(near,calm ? .28*(1-ease(page/.55)):(.28+.54*ease(t/.44))*(1-ease((t-.52)/.39)));
+      }
+      if(calm){
+        far.style.transform=near.style.transform=grove.style.transform='';
+        x=y=dx=dy=0;
+        return;
+      }
+      x+=(dx-x)*.12; y+=(dy-y)*.12;
+      if(Math.abs(dx-x)+Math.abs(dy-y)<.005){x=dx;y=dy;}
+      else requestDraw();
+      var tx=x*Math.min(innerWidth*.025,28), ty=-y*Math.min(innerHeight*.01,8);
+      var z=t*390+Math.abs(x)*21;
+      project(far,1500,z,tx*.26,ty);
+      if(t<.91) project(near,570,z*.72,tx*.26,ty);
+      if(page<.55) grove.style.transform='translate3d('+tx+'px,'+(ty*2)+'px,0) scale('+(1+.48*t)+')';
+    }
+    function resetView(){previousPage=-1;dx=dy=0;requestDraw()}
+    hero.addEventListener('pointermove',function(e){
+      if(e.pointerType!=='mouse'||reduced.matches)return;
+      dx=1-2*e.clientX/innerWidth;
+      dy=1-2*e.clientY/innerHeight;
+      requestDraw();
+    },{passive:true});
+    hero.addEventListener('pointerleave',resetView);
+    window.addEventListener('scroll',requestDraw,{passive:true});
+    window.addEventListener('resize',resetView);
+    window.addEventListener('pageshow',resetView);
+    if(reduced.addEventListener) reduced.addEventListener('change',resetView);
+    draw();
+    function paint(canvas,seed){
+      var ctx=canvas.getContext('2d');
+      ctx.translate(0,215);ctx.scale(1,.69);
+      function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+      ctx.strokeStyle='#3e443b';
+      ctx.lineCap='round';
+      function line(x,y,u,v,w,a){
+        ctx.globalAlpha=a;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+      }
+      function tuft(x,y){
+        for(var j=0;j<8;j++){
+          var a=rand()*3.8-.3,r=rand()*56,u=x+Math.cos(a)*r,v=y-Math.sin(a)*r*.7;
+          line(x,y,u,v,2,.48);
+          for(var i=0;i<55;i++){
+            var t=rand()*3.7-.3,l=9+rand()*36;
+            line(u,v,u+Math.cos(t)*l,v-Math.sin(t)*l*.8,1+rand()*2,.14+rand()*.46);
+          }
+        }
+      }
+      function limb(x,y,len,angle,w,level){
+        for(var k=0;k<5;k++){
+          angle+=(rand()-.5)*.54;
+          var u=x+Math.cos(angle)*len/5,v=y+Math.sin(angle)*len/5;
+          line(x,y,u,v,w,.74);
+          for(var i=0;i<8;i++)line(x,y+w*(rand()-.5),u,v+w*(rand()-.5),w*.15,.3);
+          if(level && (k===1||k===3)){
+            limb(u,v,len*(.39+rand()*.22),angle+(k===1?-.86:.58),w*.46,level-1);
+          }
+          x=u;y=v;w*=.86;
+        }
+        if(level)limb(x,y,len*.46,angle-.2,w,level-1);
+        else {tuft(x,y);tuft(x-38,y+12)}
+      }
+      limb(-30,690,544,-.53,46,2);
+      limb(-30,660,380,-1.02,31,2);
+    }
+    paint(grove.children[0],42);paint(grove.children[1],167);
+
+  })();
+  </script>
   <div class="hero-content">
     <svg class="hero-logo" viewBox="244 262 546 418" aria-hidden="true" focusable="false"><g fill="#3f453d"><path d="M 413 564 C 368 552 334 501 334 440 C 334 344 413 268 509 268 C 605 268 684 344 684 440 C 684 516 628 580 556 595 C 618 566 671 512 671 440 C 671 352 598 280 509 280 C 420 280 348 352 348 440 C 348 496 369 543 413 564 Z"/><path d="M 249 632 C 324 660 380 607 432 557 C 451 540 465 531 482 535 C 515 539 548 576 590 562 C 553 590 528 572 503 560 C 478 547 467 545 447 563 C 394 609 378 643 321 648 C 291 650 266 640 249 632 Z"/><path d="M 466 586 C 510 572 556 612 593 627 C 663 664 732 620 770 568 C 751 618 706 656 652 655 C 594 658 554 624 521 607 C 502 597 484 588 466 586 Z"/><path d="M 713 673 C 743 659 768 636 784 615 C 779 645 752 669 713 673 Z"/><path d="M 426 331 L 473 331 L 473 332.5 C 460 332.5 457 334 464 345 L 499 407 L 536 343 C 541 335 539 333 529 332.5 L 529 331 L 560 331 L 560 332.5 C 548 333 547 336 541 346 L 502 413 L 502 469 C 502 494 515 510 541 510 C 568 510 581 494 581 468 L 580 399 C 581 388 579 387 569 386.5 L 569 385 L 596 385 L 596 386.5 C 587 387 586 388 586 399 L 586 468 C 584 500 568 515 540 515 C 506 515 489 499 489 470 L 489 414 L 449 347 C 442 336 439 333 426 332.5 Z" transform="translate(505 342) scale(1.07 1.04) translate(-511 -331)"/></g></svg>
     <div class="kicker">Muzha · Taipei</div>
     <div class="divider"></div>
-    <h1 class="brand-zh">木柵按摩｜YU Body Studio</h1>
+    <h1 class="brand-zh">木柵按摩<span class="studio-name" lang="en"><span class="brand-break">｜</span>YU Body Studio</span></h1>
     <div class="brand-en" lang="en">Massage &amp; Relaxation</div>
     <p class="hero-facts"><span>預約制中式推拿</span><i aria-hidden="true">・</i><span>國家證照男師・一日三位</span></p>
     <div class="tagline-zh">
