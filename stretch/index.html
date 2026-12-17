@@ -873,7 +873,7 @@
   .spots{pointer-events:none;}
   .spots-big{pointer-events:auto;}
   .spots-big .spot{cursor:pointer;}
-  .spots-big .dot-name{opacity:1; font-size:10px; font-weight:600; fill:#2b302b; pointer-events:none;}
+  .spots-big .dot-name{stroke:none; opacity:1; font-size:10px; font-weight:600; fill:#2b302b; pointer-events:none;}
   .spots-big .dot-pill{fill:#fdfcf8; stroke:#d8601c; stroke-width:1.3;}
   .spots-big .dot-lead{stroke:#d8601c; stroke-width:1.3; stroke-linecap:round;}
   .dot-pulse{fill:none; stroke:#d8601c; stroke-width:1.6; transform-box:fill-box; transform-origin:center; animation:spotPulse 1.9s ease-out infinite; pointer-events:none;}
@@ -905,8 +905,11 @@
     font:inherit; font-size:15px; letter-spacing:0.06em; cursor:pointer;
   }
   .chip::before{content:""; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:#d8601c; vertical-align:1px;}
-  .spots-big .spot.is-on .dot-pill{fill:#b84a0b; stroke:#b84a0b;}
-  .spots-big .spot.is-on .dot-name{fill:white;}
+  .spots-big .spot.is-on .dot-pill{fill:#ffecd6; stroke:#b84a0b; stroke-width:1.6;}
+  .spots-big .spot.is-on .dot-ring{fill:#b84a0b; stroke-width:1.2;}
+  .spots-big .spot.is-on .dot-pulse{display:none; animation:none;}
+  .spot-check{display:none; fill:none; stroke:white; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;}
+  .spot.is-on .spot-check{display:inline;}
   .stage-chips .chip::before{width:13px; height:13px; line-height:13px;}
   .stage-chips .chip.is-on::before{content:"✓"; box-shadow:none; background:none; color:white;}
   .walker{position:fixed; left:0; top:0; z-index:6; pointer-events:none; overflow:visible;}
@@ -1514,6 +1517,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       o.h = el('circle', {'class':'dot-halo', r:opt.big ? 9 : 10.5}, g);
       o.r = el('circle', {'class':'dot-ring', r:opt.big ? 4.8 : 5.6}, g);
       if(opt.big){
+        o.check = el('path', {'class':'spot-check', d:'M-2.5 0 L-0.6 1.9 L2.6 -1.9'}, g);
         o.x = el('circle', {r:10, fill:'transparent'}, g);
         o.w = PART_LABEL[sp.id].length * 10.4 + 11;
         o.b = el('rect', {'class':'dot-pill', width:o.w, height:16, rx:8}, g);
@@ -1577,6 +1581,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         // t along a→b, then n sideways (positive = the front of a standing body)
         var at = o.at, a = j[at.a], b = j[at.b], vx = b[0] - a[0], vy = b[1] - a[1], m = Math.sqrt(vx * vx + vy * vy) || 1, nn = at.n || 0;
         var x = mix(a[0], b[0], at.t) + vy / m * nn + (at.dx || 0), y = mix(a[1], b[1], at.t) - vx / m * nn + (at.dy || 0);
+        if(o.check) put(o.check,'transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');
         [o.h, o.r, o.x, o.p].forEach(function(c){ if(c){ put(c,'cx', x.toFixed(1)); put(c,'cy', y.toFixed(1)); } });
         o.xy = [x, y];
         if(o.t) o.sd = at.lab ? 'f' : at.side || (nn < 0 ? 'l' : 'r');
