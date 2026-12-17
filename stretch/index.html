@@ -37,7 +37,7 @@
   }
 </script>
 <title>留白帖｜久坐肩頸、跑步後、爬山後的伸展小卡｜YU Body Studio 木柵按摩</title>
-<meta name="description" content="坐了一整天、剛跑完步、打完球、爬完山？選一個今天的情境，或點一下覺得緊的地方，留白帖會給你三到四個伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。">
+<meta name="description" content="坐了一整天、剛跑完步、打完球、爬完山？選一個今天的情境，或點一下覺得緊的地方，留白帖會依你選的部位列出伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。">
 <link rel="canonical" href="https://yubody.tw/stretch/">
 <script type="application/ld+json">
 {
@@ -48,7 +48,7 @@
       "@id": "https://yubody.tw/stretch/#webpage",
       "url": "https://yubody.tw/stretch/",
       "name": "留白帖｜久坐肩頸、跑步後、爬山後的伸展小卡",
-      "description": "選一個今天的情境，或點一下覺得緊的地方，留白帖會給你三到四個伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。",
+      "description": "選一個今天的情境，或點一下覺得緊的地方，留白帖會依你選的部位列出伸展動作。YU Body Studio 木柵按摩整理的日常放鬆與運動後伸展。",
       "inLanguage": "zh-Hant",
       "isPartOf": { "@type": "WebSite", "@id": "https://yubody.tw/#website", "url": "https://yubody.tw/", "name": "YU Body Studio 木柵按摩" },
       "publisher": { "@id": "https://yubody.tw/#business" },
@@ -79,7 +79,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="YU Body Studio">
 <meta property="og:title" content="留白帖｜今天的伸展小卡 — YU Body Studio 木柵按摩">
-<meta property="og:description" content="選一個今天的情境，或點一下覺得緊的地方，拿到三到四個伸展動作。">
+<meta property="og:description" content="選一個今天的情境，或點一下覺得緊的地方，查看對應的伸展動作。">
 <meta property="og:image" content="https://yubody.tw/stretch/og-stretch.jpg">
 <meta property="og:image:alt" content="留白帖：水墨山景前，一個線條小人在做側彎伸展">
 <meta property="og:image:width" content="1200">
@@ -859,7 +859,7 @@
   }
   .arrow svg{display:block; width:16px; height:16px; margin:0 auto;}
   .arrow:disabled{opacity:0.35; cursor:default;}
-  .pips{display:flex; align-items:center; gap:4px;}
+  .pips{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; min-width:0; gap:4px;}
   .pip{width:24px; height:24px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
   .pip::before{content:""; width:8px; height:8px; border-radius:50%; border:1px solid var(--accent-deep); transition:background-color .2s, transform .2s;}
   .pip.is-done::before{background:var(--accent);}
@@ -1134,7 +1134,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="body-face" id="bodyFace">正面</div>
       <button type="button" class="flip" id="flip">請它轉身</button>
       <div class="part-chips" id="partChips" role="group" aria-label="部位名稱"></div>
-      <p class="pick-hint" id="pickHint" aria-live="polite">最多選四個地方</p>
+      <p class="pick-hint" id="pickHint" aria-live="polite">可複選，再點一次取消</p>
       <button type="button" class="go" id="go" disabled>看我的留白帖</button>
     </div>
   </div>
@@ -1824,7 +1824,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var PART_LABEL = {neck:'頸部', chest:'胸口', waist:'側腰', forearm:'前臂手腕', hip:'髖部前側', quad:'大腿前側',
                     shoulder:'肩膀後側', upperback:'上背', lowback:'下背', glute:'臀部', ham:'大腿後側', calf:'小腿', foot:'腳底',
                     adductor:'大腿內側', piri:'臀部深層', trot:'背部旋轉', backext:'下背後伸', lat:'腋下背側'};
-  var MAX = 4;
   /* Where each part is on the figure (side view): t along a→b, n sideways */
   var PART_AT = {
     neck:{a:'sh', b:'head', t:0.4, n:3, side:'l'},
@@ -2254,7 +2253,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var at = sel.indexOf(id);
     if(day){ sel = []; at = -1; }       // a painting's set is not edited: start over
     if(at >= 0) sel.splice(at, 1);
-    else { sel.push(id); if(sel.length > MAX) sel.shift(); yuEvent('stretch_pick', {stretch_set:id}); }
+    else { sel.push(id); yuEvent('stretch_pick', {stretch_set:id}); }
     day = null;
     render(false);
   }
@@ -2279,7 +2278,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       chipOf[id].classList.toggle('is-on', on); chipOf[id].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     if(!day) sel.forEach(function(x){ names.push(PART_LABEL[x]); });
-    $('pickHint').textContent = names.length ? '已選：' + names.join('、') : '最多選四個地方';
+    $('pickHint').textContent = names.length ? '已選：' + names.join('、') : '可複選，再點一次取消';
     $('go').disabled = !names.length;
 
     // 從活動、部位或「再做一次」重建卡片時，一併退出上一輪的分享畫面。
@@ -2412,7 +2411,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     $('cardMeta').textContent = (day ? WHO[day] + '　·　' : '') + total + ' 個動作　·　約 ' + Math.max(1, Math.round(secs / 60)) + ' 分鐘';
 
     // the link a friend opens: the same card
-    var q = day && sel[0] === DAYS[day].parts[0] ? 'for=' + day : 'p=' + sel.join(',');
+    var q = day && sel.join(',') === DAYS[day].parts.join(',') ? 'for=' + day : 'p=' + sel.join(',');
     var url = 'https://yubody.tw/stretch/?' + q + '&utm_source=line&utm_medium=social&utm_campaign=stretch_share';
     var text = '留白帖｜' + (day ? WHO[day] + '的伸展' : '今天的伸展小卡');
     var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -3045,10 +3044,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   /* ?for=run opens that day's card; ?p=neck,calf opens those parts;
      ?all=1 (with still=1) lays out every pose, for checking */
   var m1 = location.search.match(/[?&]for=([a-z]+)/), m2 = location.search.match(/[?&]p=([a-z,]+)/);
-  if(/[?&]all=1/.test(location.search)){ MAX = 99; sel = Object.keys(MOVES); }
+  if(/[?&]all=1/.test(location.search)){ sel = Object.keys(MOVES); }
   else if(m1 && DAYS[m1[1]]){ day = m1[1]; sel = DAYS[day].parts.slice(); }
   else if(m2){
-    sel = m2[1].split(',').filter(function(x, n, all){ return MOVES[x] && all.indexOf(x) === n; }).slice(0, MAX);
+    sel = m2[1].split(',').filter(function(x, n, all){ return MOVES[x] && all.indexOf(x) === n; });
     if(sel.length) showTab(1);
   }
   render(false);
