@@ -633,16 +633,23 @@
     -webkit-tap-highlight-color:transparent;
   }
   .scene-frame{
-    display:block; aspect-ratio:1;
-    border:1px solid #b9b3a2; border-radius:8px;
-    background:#fbf9f4 var(--grain);
-    box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 3px 10px rgba(43,48,43,0.08);
-    transition:transform .2s ease, box-shadow .2s ease, border-color .2s, opacity .7s ease;
+    position:relative;display:block;aspect-ratio:220/250;
+    transition:transform .3s ease;
   }
-  .scene-frame svg{display:block; width:100%; height:100%;}
+  .scene-frame canvas{
+    position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    filter:drop-shadow(0 3px 2px #43483e21);
+  }
+  .scene-frame .ink-scroll{transition:opacity .5s ease}
+  .scene-frame svg{position:absolute;left:8.182%;top:12.8%;width:83.636%;height:73.6%;display:block}
+  .scene-frame.is-washing .ink-scroll{opacity:0;transition:none}
+  .scene-frame.is-washing svg{z-index:1;pointer-events:none}
+  .scene-frame.is-washing .paper-wash{filter:none}
+  .stage-scene{background:radial-gradient(ellipse,#fffefab8,transparent 68%)}
   .scene-name{display:block; margin-top:5px; font-size:14px; letter-spacing:0.08em; white-space:nowrap;}
-  @media (hover:hover){ .scene:hover .scene-frame{transform:translateY(-2px); box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 8px 18px rgba(43,48,43,0.14);} }
-  .scene[aria-pressed="true"] .scene-frame{border-color:var(--accent-deep); box-shadow:inset 0 0 0 4px #f4f1e9, inset 0 0 0 5px rgba(185,179,162,0.55), 0 0 0 2px var(--accent-deep);}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    .scene:hover .scene-frame{transform:translateY(-3px)}
+  }
   .scene[aria-pressed="true"] .scene-name{font-weight:600; color:var(--accent-deep);}
   .scene:focus-visible .scene-frame{outline:2px solid var(--accent-deep); outline-offset:3px;}
   .scene-parts{display:block; margin-top:1px; font-size:12px; line-height:1.5; letter-spacing:0.02em; color:var(--accent); text-wrap:balance; word-break:keep-all;}
@@ -860,9 +867,6 @@
   .pip-seal::before{border-radius:2px; border-color:var(--seal);}
   .pip-seal.is-done::before, .pip-seal[aria-current="true"]::before{background:var(--seal);}
   .card-again{margin-top:16px;}
-  /* the figure on its way out of the painting */
-  .shards{position:absolute; z-index:5; pointer-events:none; overflow:visible;}
-  .is-shattered > .scene-frame{opacity:0; transition:none;}
   /* where it gets sore: clear orange points on the figure */
   .spot .dot-ring{fill:#d8601c; stroke:#fdfcf8; stroke-width:1.8;}
   .spot .dot-halo{fill:#e57a2c; opacity:0.42;}
@@ -998,7 +1002,6 @@
   #pick{padding-top:20px}
   .pick-label.silent,.section-title.silent{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   .scene-key{margin:0 0 10px;font-size:14px}
-  .scene-frame{position:relative;background:var(--grain),linear-gradient(130deg,#fffef9,#f3f0e6);box-shadow:inset 0 0 0 4px #f8f6ef,inset 0 0 0 5px #dcd7c8,0 4px 8px #48453615}
   .scene-name{letter-spacing:.1em;font-size:15px}
   .slide:not(.slide-seal){box-shadow:inset 2px 1px 0 #fff9,inset -3px -2px 0 #cbc5b433}
   @keyframes arrCard{from{opacity:0;transform:perspective(950px) rotateY(-12deg) translateX(12px)}}
@@ -1973,51 +1976,50 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(bell) bellRing(kind); else bellWait = kind;         // not decoded yet: it rings the moment it is
     }catch(e){}
   }
-  /* The frame breaking, as glass: a dry tick as it cracks, then (at `wait`
-     seconds, when the pieces let go) a short hiss of splinters and a scatter
-     of tiny high rings that die away in well under a second. Made here, not
-     recorded; kept quiet like the chime. */
-  var hiss = null;
-  function glass(wait){
-    try{
-      chime(-1);
-      if(!actx) return;
-      var t = actx.currentTime + 0.02, n, i2;
-      if(!hiss){
-        hiss = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.6), actx.sampleRate);
-        var ch = hiss.getChannelData(0);
-        for(i2 = 0; i2 < ch.length; i2++) ch[i2] = Math.random() * 2 - 1;
+  // 素宣和裝裱只畫一次，紙人的動作仍由上層 SVG 負責。
+  function mountScroll(frame, seed){
+    var cv=document.createElement('canvas');
+    cv.className='ink-scroll';
+    cv.setAttribute('aria-hidden','true');
+    cv.width=seed.big?660:440; cv.height=seed.big?750:500;
+    var c=cv.getContext('2d');
+    if(!c) return;
+    c.scale(cv.width/220,cv.width/220);
+    var state=(seed.index+3)*2473;
+    function rand(){ state=state*16807%2147483647; return state/2147483647; }
+    function grad(x,y,u,v,colors){
+      var g=c.createLinearGradient(x,y,u,v);
+      colors.forEach(function(color,i){g.addColorStop(i/(colors.length-1),color)});
+      return g;
+    }
+    function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+    function line(x,y,a,b,color,width){
+      c.beginPath();c.moveTo(x,y);c.lineTo(a,b);
+      c.strokeStyle=color;c.lineWidth=width;c.stroke();
+    }
+    // 薄灰綠裝裱與素宣。紙面只有細纖維，保留大片留白。
+    box(11,7,198,236,grad(11,0,209,0,['#b1b3a9','#dadbd2','#e2e2d9','#d6d8cd','#abaea4']));
+    box(15,17,190,215,'#b7b8ae');
+    box(16,18,188,213,grad(16,0,204,0,['#f0efe9','#f8f7f2','#faf9f5','#f8f7f2','#efeee9']));
+    for(var i=0;i<1500;i++){
+      var x=19+rand()*182,y=21+rand()*207;
+      line(x,y,x+rand()*4-2,y+rand()*4-2,rand()<.5?'#676d5f18':'#ffffffaa',rand()*.6+.2);
+    }
+    box(11,7,198,16,grad(0,7,0,23,['#41473f39','#41473f00']));
+    box(11,226,198,17,grad(0,226,0,243,['#41473f00','#41473f30']));
+    function roller(y,h){
+      box(2,y+1,216,h-2,grad(0,y,0,y+h,['#5d6059','#b3b4aa','#666a61','#464c44']));
+      box(9,y,202,h,grad(0,y,0,y+h,['#76796f','#babbb0','#d9d8ce','#afafa4','#818277','#66695f']));
+      for(var k=0;k<2;k++){
+        var x=k?209:8;
+        box(x,y,2.5,h,grad(0,y,0,y+h,['#8c8d7e','#e2e1d4','#86887a']));
+        box(k?216:1,y+.5,3,h-1,grad(0,y,0,y+h,['#50534c','#a1a299','#50534c']));
       }
-      function burst(at, vol, dur, cut){
-        var src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-        src.buffer = hiss; f.type = 'highpass'; f.frequency.value = cut;
-        g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-        src.connect(f); f.connect(g); g.connect(actx.destination);
-        src.start(at, Math.random() * 0.3, dur + 0.02);
-      }
-      function ping(at, hz, vol, dur){
-        var o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sine'; o.frequency.value = hz;
-        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.003);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-        o.connect(g); g.connect(actx.destination);
-        o.start(at); o.stop(at + dur + 0.03);
-      }
-      // the crack running out from the middle
-      burst(t, 0.1, 0.035, 3000);
-      burst(t + wait * 0.45, 0.05, 0.02, 4500);
-      burst(t + wait * 0.8, 0.06, 0.02, 4000);
-      // it lets go
-      var b = t + wait;
-      burst(b, 0.16, 0.22, 2600);
-      burst(b + 0.05, 0.07, 0.4, 5200);
-      for(n = 0; n < 16; n++){
-        var at = b + Math.pow(Math.random(), 1.6) * 0.5, hz = 2300 + Math.random() * 4600, vol = (0.018 + Math.random() * 0.03) * (1 - (at - b) * 0.9);
-        ping(at, hz, vol, 0.07 + Math.random() * 0.26);
-        ping(at, hz * (1.48 + Math.random() * 0.12), vol * 0.45, 0.05 + Math.random() * 0.12);
-      }
-    }catch(e){}
+    }
+    roller(1,8);roller(239,10);
+    frame.insertBefore(cv,frame.firstChild);
   }
+
   var live = [];   // one per move on the deck: its figure, and when it starts moving
   var i;
 
@@ -2052,6 +2054,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
   for(i = 0; i < sceneBtns.length; i++) (function(btn){
     var d = btn.getAttribute('data-day'), svg = btn.querySelector('svg'), sc = SCENES[d], key;
+    mountScroll(svg.parentNode,{index:i});
     svg.setAttribute('viewBox', (sc.vb || VB).join(' '));
     sceneFigs[d] = figure(svg, {scene:d, props:sc.props, front:sc.front, spots:spotsFor(d)});
     sceneFigs[d].set(sc.pose);
@@ -2069,6 +2072,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       b.addEventListener('click', function(){ pickPart(id); });
       chips.appendChild(b);
     }
+    resetPainting();
+    prepareFire();
+    var frame=svg.parentNode, old=frame.querySelector('.ink-scroll');
+    if(old) old.remove();
+    mountScroll(frame,{index:Array.prototype.indexOf.call(sceneBtns,document.querySelector('.scene[data-day="'+d+'"]')),big:true});
     scene = d; stageNow = null;
     svg.textContent = '';
     svg.setAttribute('viewBox', (sc.vb || VB).join(' '));
@@ -2086,6 +2094,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     try{ $('stageBack').focus({preventScroll:true}); }catch(e){}
   }
   $('stageBack').addEventListener('click', function(){
+    resetPainting();
     $('stage').hidden = true; $('sceneGrid').hidden = false;
     scene = null; stageFig = null;
   });
@@ -2135,7 +2144,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       wake();
       if(panel.hidden) return;
       if(scene){
-        if(visible.has('stage') && stageFig && MOTION[scene])
+        if(!currentPainting && visible.has('stage') && stageFig && MOTION[scene])
           stageNow=move(stageFig, scene, .4*wave(now,MOTION[scene].T*1.7,0),scene==='run'?now*.006:now*.0024);
         return;
       }
@@ -2251,6 +2260,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     $('go').disabled = !names.length;
 
     // 從活動、部位或「再做一次」重建卡片時，一併退出上一輪的分享畫面。
+    resetPainting();
     if(sealSlide) endReset();
     sealSlide = null;
     $('card').hidden = !sel.length;
@@ -2560,10 +2570,348 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     startCard();
   });
 
-  /* Out of the painting: the frame cracks and breaks apart. With nothing
-     left to stand on, the figure drops down the page, lands on the first
-     card and gets up into that move's starting pose. The frame comes back
-     afterwards, empty. */
+  // 只保留紙纖維零星的細響，簇與簇之間留出安靜的間隙。
+  function fireSamples(){
+    var rate=24000, a=new Float32Array(1.65*rate);
+    for(var j=0;j<22;j++){
+      var start=.12+(j+Math.random())*.053, count=2+Math.floor(Math.random()*4);
+      var volume=.027+.033*Math.random();
+      for(var k=0;k<count;k++){
+        var at=Math.floor(start*rate), len=Math.floor(rate*(.009+.014*Math.random()));
+        var slow=0, fast=0, level=volume*(.48+.52*Math.random());
+        for(var i=0;i<len && at+i<a.length;i++){
+          var n=Math.random()*2-1;
+          fast+=.67*(n-fast);
+          slow+=.21*(fast-slow);
+          var u=i/len;
+          a[at+i]+=level*(fast-slow)*ease(Math.min(1,u*11))*Math.exp(-4.3*u);
+        }
+        start+=.006+Math.random()*.018;
+        volume*=.86;
+      }
+    }
+    for(var p=0;p<a.length;p++){
+      var t=p/rate;
+      var env=ease(Math.min(1,t/.4))*ease(Math.min(1,(1.65-t)/.68));
+      a[p]=.031*Math.tanh(a[p]*env/.031);
+    }
+    return a;
+  }
+  function playPaperFire(){
+    chime(-1);
+    if(!actx) return;
+    try{
+      var samples=fireReady?fireReady.samples:fireSamples(), buffer=actx.createBuffer(1,samples.length,24000);
+      buffer.getChannelData(0).set(samples);
+      var src=actx.createBufferSource(), gain=actx.createGain();
+      src.buffer=buffer;
+      src.connect(gain); gain.connect(actx.destination);
+      src.onended=function(){src.disconnect();gain.disconnect();gain=null};
+      src.start();
+      return function(){
+        if(!src.buffer || !gain)return;
+        var now=actx.currentTime;
+        gain.gain.setTargetAtTime(0,now,.012);
+        src.stop(now+.06);
+      };
+    }catch(e){}
+  }
+  // 先在選部位的空檔準備下一張紙，點下去不必等候。
+  var fireReady=null, fireIdle=0;
+  function prepareFire(){
+    if(still || fireReady || fireIdle || !window.requestIdleCallback)return;
+    fireIdle=requestIdleCallback(function(){
+      fireIdle=0;
+      if(!document.hidden && scene && !currentPainting){
+        fireReady={map:heatMap(352,400),samples:fireSamples()};
+      }
+    });
+  }
+  // 每個位置只燒過一次。讓熱往上走，紙紋決定火線的細小分岔。
+  function heatMap(w,h){
+    var front=new Float32Array(w*h);
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var dx=x/w-.47,dy=y/h-.61;
+      var u=dx+.054*Math.sin(dy*13)*Math.abs(dy)+.029*Math.sin(x*.034+y*.016);
+      var v=dy*(dy<0?1.39:2.36);
+      var d=Math.sqrt(u*u*3.61+v*v);
+      front[y*w+x]=d+.05*Math.sin(x*.039+y*.022)+.006*Math.random();
+    }
+    // 各尺度的纖維長度不同，避免邊緣成為等寬的圓環。
+    [[86,109,.26],[36,63,.142],[16,27,.081],[8,11,.043],[3,5,.024],[1,2,.012]].forEach(function(layer){
+      var sx=layer[0],sy=layer[1],cols=Math.ceil(w/sx)+1,rows=Math.ceil(h/sy)+1;
+      var pulp=new Float32Array(cols*rows);
+      for(var i=0;i<pulp.length;i++)pulp[i]=(Math.random()-.5)*layer[2];
+      for(var y=0;y<h;y++){
+        var row=Math.floor(y/sy),fy=ease(y/sy-row);
+        for(var x=0;x<w;x++){
+          var col=Math.floor(x/sx),fx=ease(x/sx-col),j=row*cols+col;
+          front[y*w+x]+=mix(mix(pulp[j],pulp[j+1],fx),mix(pulp[j+cols],pulp[j+cols+1],fx),fy);
+        }
+      }
+    });
+    return front;
+  }
+  // 在半解析度的熱場裡，餘熱沿氣流往上移動，離開焦邊後逐漸冷卻。
+  function risingHeat(w,h,field,paper){
+    var cols=w/2, rows=h/2, count=cols*rows;
+    var flow=document.createElement('canvas');
+    flow.width=cols;flow.height=rows;
+    var ctx=flow.getContext('2d');
+    if(!ctx)return function(){};
+    var image=ctx.createImageData(cols,rows), pixels=image.data;
+    var prev=new Float32Array(count), next=new Float32Array(count);
+    var energy=new Float32Array(count);
+    var delays=new Float32Array(count), noise=new Float32Array(1024);
+    for(var i=0;i<noise.length;i++) noise[i]=Math.sin(i*Math.PI/512);
+    for(var y=0,i=0;y<rows;y++) for(var x=0;x<cols;x++,i++){
+      var origin=2*y*w+2*x;
+      // 讓較容易燃盡的細纖維和慢燃的紙塊交錯。
+      var grain=Math.sin(x*.24+y*.06)+Math.sin(x*.112-y*.19)+.45*Math.sin(x*.48+y*.31);
+      energy[i]=paper[origin*4+3] ? .52+.26*grain+.14*Math.random() : 0;
+      delays[i]=field[origin];
+    }
+    var clock=0;
+    function advect(ms,front){
+      var phase=Math.floor(ms*2.4);
+      for(var y=0,i=0;y<rows-4;y++){
+        var gust=.43*noise[(y*21+phase)&1023]+.24*noise[(y*38+phase*2)&1023];
+        for(var x=0;x<cols;x++,i++){
+          if(x===0 || x===cols-1){next[i]=0;continue;}
+          var distance=delays[i]-front, v=prev[i+cols], temp=0;
+          if(v>.01 || prev[i+cols*2]>.01 || prev[i+cols+1]>.01 || prev[i+cols-1]>.01){
+            var drift=gust*.6+.21*noise[(x*35+y*7-phase)&1023];
+            var lift=Math.min(.84,Math.max(.04,v*.64+.12+.17*noise[(x*23+phase)&1023]));
+            var a=i+cols, b=a+cols, dir=drift<0?-1:1;
+            var adv=mix(prev[a],prev[b],lift);
+            temp=mix(adv,mix(prev[a+dir],prev[b+dir],lift),Math.abs(drift));
+            temp*=.906+.055*noise[(y*11+x*31+phase)&1023];
+          }
+          if(energy[i] && distance<.024 && distance>-.034){
+            var flicker=energy[i]+.29*noise[(x*21+y*14+phase)&1023]+.13*noise[(x*47+phase*2)&1023];
+            temp=Math.max(temp,Math.max(0,1-Math.pow((distance+.006)*38,2))*flicker);
+          }
+          next[i]=temp;
+        }
+      }
+      var old=prev;prev=next;next=old;
+    }
+    return function(c,t,tide){
+      // 分頁恢復時只計算還看得見的餘熱。
+      if(t-clock>96){prev.fill(0);clock=t-96;}
+      while(clock+8<=t){
+        clock+=8;advect(clock,tide(clock));
+      }
+      for(var i=0,p=0;i<count;i++,p+=4){
+        var heat=prev[i];
+        if(heat<.04){pixels[p+3]=0;continue;}
+        if(heat<.265){
+          pixels[p]=103;pixels[p+1]=92;pixels[p+2]=84;
+          pixels[p+3]=17*Math.min(1,(heat-.04)*12,(.265-heat)*9);
+        }else{
+          var fire=Math.min(1,(heat-.265)*1.3);
+          pixels[p]=255;pixels[p+1]=83+172*fire;
+          pixels[p+2]=18+151*fire*fire;
+          pixels[p+3]=Math.min(201,365*fire);
+        }
+      }
+      ctx.putImageData(image,0,0);
+      c.drawImage(flow,0,0,w,h);
+    };
+  }
+  // 紙灰在焦邊脫落。獨立的畫布讓它飄出卷軸，紙燒完後還能慢慢冷卻。
+  function paperAsh(frame,w,h,field,tide,duration){
+    var box=frame.getBoundingClientRect(), y0=window.pageYOffset;
+    var layer=document.createElement('canvas'), ctx=layer.getContext('2d');
+    if(!ctx || !box.width)return null;
+    var px=120,py=232,scale=1.5;
+    layer.className='burn-dust';
+    layer.setAttribute('aria-hidden','true');
+    layer.width=(w+px*2)*scale;layer.height=(h+py+108)*scale;
+    layer.style.cssText='position:fixed;z-index:5;pointer-events:none;left:'+
+      (box.left-px*box.width/w)+'px;top:'+(box.top-py*box.height/h)+'px;width:'+
+      (box.width*layer.width/(scale*w))+'px;height:'+(box.height*layer.height/(scale*h))+'px';
+    document.body.appendChild(layer);
+    function haze(color){
+      var stamp=document.createElement('canvas');
+      stamp.width=stamp.height=64;
+      var c=stamp.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);
+      g.addColorStop(0,'rgba('+color+',1)');
+      g.addColorStop(.38,'rgba('+color+',.36)');
+      g.addColorStop(1,'rgba('+color+',0)');
+      c.fillStyle=g;c.fillRect(0,0,64,64);
+      return stamp;
+    }
+    var glow=haze('255,105,21'), soot=haze('83,74,66');
+    var rand=Math.random, clouds=[];
+    for(var i=0;i<54;i++){
+      var x=Math.floor(w*(.07+.86*rand())), y=Math.floor(h*(.065+.87*rand()));
+      // 反查這一點實際燒穿的時刻，讓火星從纖維上剝落。
+      var lo=0,hi=duration,arrival=field[y*w+x];
+      for(var n=0;n<10;n++){
+        var mid=(lo+hi)*.5;
+        if(tide(mid)<arrival)lo=mid;else hi=mid;
+      }
+      // 每一處焦邊都向四面揚起細粉，整體略向卷軸外側飄。
+      var grains=[],grainCount=19+Math.floor(rand()*14);
+      var start=Math.atan2(y-h*.61,x-w*.47);
+      for(var j=0;j<grainCount;j++){
+        var angle=start+Math.PI*2*(j+rand())/grainCount, reach=(24+rand()*68)*1.2;
+        grains.push({x:Math.cos(angle)*reach,y:Math.sin(angle)*reach,
+          size:.38+rand()*.59,alpha:.35+rand()*.53});
+      }
+      clouds.push({x:x,y:y,born:hi,life:Math.min(2480-hi,1020+rand()*700),
+        outX:Math.cos(start)*21,outY:Math.sin(start)*21,
+        wind:(rand()-.5)*90,lift:42+rand()*85,phase:rand()*6.28,
+        coal:.85+rand()*2.45,flake:.45+rand()*2.65,cool:rand()<.4?0:.35+rand()*.63,grains:grains});
+    }
+    function draw(t){
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,layer.width,layer.height);
+      // 鏡頭隨紙人下移時，輕灰仍會在半空停留片刻。
+      var drift=Math.min(114,(window.pageYOffset-y0)*.18*h/box.height);
+      ctx.setTransform(scale,0,0,scale,px*scale,(py-drift)*scale);
+      clouds.forEach(function(p){
+        var a=(t-p.born)/p.life;
+        if(a<=0 || a>=1)return;
+        var phase=p.phase, curl=Math.sin(phase+8*a), rise=a*(1.9-a);
+        var x=p.x+p.wind*a+curl*14*a, y=p.y-p.lift*rise;
+        var fade=ease(Math.min(1,14*a))*ease(Math.min(1,(1-a)*1.8));
+        // 初起散得快，隨後減速，細粉不跟著大片紙灰一起上升。
+        var spread=a*(2-a), radius=9+spread*30;
+        var cx=p.x+p.outX*spread+curl*7*a, cy=p.y+p.outY*spread-6*a;
+        ctx.globalAlpha=.077*fade;
+        ctx.drawImage(soot,cx-radius,cy-radius,radius*2,radius*2);
+        ctx.fillStyle='#534d47';
+        var eddy=curl*a*.16;
+        p.grains.forEach(function(g){
+          ctx.globalAlpha=g.alpha*fade;
+          ctx.fillRect(cx+spread*g.x-eddy*g.y,cy+spread*g.y+eddy*g.x,g.size,g.size*.9);
+        });
+        // 薄灰片翻面，背面映出灰白的摺痕。
+        var spin=phase+a*9, flip=Math.cos(spin);
+        ctx.save();
+        ctx.translate(x-23*curl*a,y+55*a*a);
+        ctx.rotate(spin*.68);ctx.scale(p.flake*(.18+.82*Math.abs(flip)),p.flake);
+        ctx.globalAlpha=fade*.86;
+        ctx.fillStyle=flip<0?'#817970':'#463e39';
+        ctx.beginPath();ctx.moveTo(-.85,-1.1);ctx.lineTo(.32,-.74);ctx.lineTo(.82,.22);
+        ctx.lineTo(.21,1.27);ctx.lineTo(-.65,.41);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#b4aea2';
+        ctx.beginPath();ctx.moveTo(-.85,-1.1);ctx.lineTo(.12,.2);ctx.lineTo(.21,1.27);ctx.fill();
+        ctx.restore();
+        // 熱芯閃動，從金橙降到暗紅，最後剩一點炭黑。
+        if(!p.cool)return;
+        var heat=Math.max(0,1-a/p.cool), pulse=.82+.18*Math.sin(t*.034+phase);
+        var r=p.coal*(1-.55*a), halo=r*(3.3+heat*2.4);
+        ctx.save();
+        ctx.translate(x+Math.cos(spin)*26*a,y-rise*(p.lift*.49-26));
+        ctx.rotate(.65*curl);
+        ctx.scale(.72+.24*Math.abs(flip),1.1);
+        if(heat>0){
+          ctx.globalAlpha=fade*Math.sqrt(heat)*pulse*.82;
+          ctx.drawImage(glow,-halo,-halo,halo*2,halo*2);
+        }
+        ctx.globalAlpha=fade;
+        ctx.fillStyle=heat>.22?'#85391b':'#544a42';
+        ctx.beginPath();ctx.ellipse(0,0,r*.71,r*1.3,0,0,Math.PI*2);ctx.fill();
+        if(heat>0){
+          ctx.fillStyle=heat>.78?'#ff912a':heat>.31?'#ff5715':'#c43c12';
+          ctx.globalAlpha=fade*Math.min(1,heat*6);
+          ctx.beginPath();ctx.ellipse(0,-.18*r,r*.65,r*1.13,0,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=fade*heat*pulse;
+          ctx.fillStyle='#fff3a7';ctx.fillRect(-r*.35,-r*.91,r*.7,r*1.2);
+        }
+        ctx.restore();
+      });
+    }
+    return {draw:draw,remove:function(){layer.remove();}};
+  }
+  function paperWash(frame){
+    var source=frame.querySelector('.ink-scroll');
+    if(!source) return null;
+    var paint=document.createElement('canvas'),w=352,h=400;
+    paint.width=w;paint.height=h;paint.className='paper-wash';
+    var c=paint.getContext('2d');
+    if(!c) return null;
+    c.drawImage(source,0,0,w,h);
+    var img=c.getImageData(0,0,w,h), rgba=img.data;
+    var paper=new Uint8ClampedArray(rgba), field=fireReady?fireReady.map:heatMap(w,h);
+    var plume=risingHeat(w,h,field,paper);
+    var last=-1,finishTime=1710;
+    frame.appendChild(paint);
+    frame.classList.add('is-washing');
+    function tide(t){
+      var u=t/finishTime;
+      return -.15+1.99*(.78*u+.22*ease(u))+.012*Math.sin(t*.016);
+    }
+    var ash=paperAsh(frame,w,h,field,tide,finishTime);
+    function draw(t){
+      if(last>=0 && t-last<13)return;
+      last=t;
+      if(ash)ash.draw(t);
+      if(t>=finishTime){
+        if(paint.isConnected)paint.remove();
+        return;
+      }
+      var advance=tide(t);
+      // 用紙邊的局部法線決定捲起方向，掀起的薄邊有亮面、背光和一點投影。
+      for(var y=0,i=0;y<h;y++){
+        var flicker=Math.sin(y*.055+t*.015)*.24;
+        for(var x=0;x<w;x++,i++){
+          var p=i*4, gap=field[i]-advance;
+          if(gap>.158 || !paper[p+3]) continue;
+          if(gap<-.072){rgba[p+3]=0;continue;}
+          var dx=x>=3&&x<w-3?field[i+3]-field[i-3]:0;
+          var dy=y>=3&&y<h-3?field[i+3*w]-field[i-3*w]:0;
+          var norm=1/Math.sqrt(dx*dx+dy*dy+.0004);
+          var edge=gap*Math.min(1.95,Math.max(.78,norm*.04));
+          var side=(.46*dx+.79*dy)*norm;
+          var heat=.51+flicker+.32*Math.sin(x*.113+y*.092-t*.013)+.18*Math.sin(x*.277-y*.24+t*.029);
+          heat=Math.min(1,Math.max(.04,heat));
+          if(edge<-.016){
+            // 灰燼黏在未燒透的邊，投影留在紙面下方。
+            var veil=Math.max(0,1+(edge+.016)*20);
+            rgba[p]=78;rgba[p+1]=68;rgba[p+2]=61;
+            rgba[p+3]=veil*veil*(20+48*Math.max(0,side));
+            continue;
+          }
+          var curl=ease(Math.min(1,Math.max(0,1-edge/.118)));
+          var shift=Math.floor((3+2*heat)*curl);
+          var sx=Math.min(w-1,Math.max(0,x-Math.round(dx*norm*shift)));
+          var sy=Math.min(h-1,Math.max(0,y-Math.round(dy*norm*shift)));
+          var q=(sx+sy*w)*4;
+          if(!paper[q+3])q=p;
+          var tan=Math.max(0,1-edge/.102);
+          var coal=ease(Math.max(0,Math.min(1,1-edge/.053)));
+          var shade=Math.min(1,.54*tan*tan+.68*coal);
+          var rim=4*curl*(1-curl)*(side*29-8);
+          var line=Math.max(0,1-Math.abs(edge-.001)/(.007+heat*.012));
+          var ember=line*heat;
+          var reflection=heat*heat*curl*(1-coal);
+          rgba[p]=mix(paper[q]+rim,49,shade)+ember*292+reflection*88;
+          rgba[p+1]=mix(paper[q+1]+rim,37,shade)+ember*(56+ember*151)-tan*(1-coal)*26+reflection*40;
+          rgba[p+2]=mix(paper[q+2]+rim,33,shade)+ember*ember*61-tan*(1-coal)*47;
+          rgba[p+3]=paper[p+3]*Math.min(1,Math.max(.1,(edge+.016)/.014));
+        }
+      }
+      c.putImageData(img,0,0);
+      c.globalCompositeOperation='source-over';
+      plume(c,t,tide);
+    }
+    draw(0);
+    return {draw:draw,finish:function(){
+      if(ash)ash.remove();
+      paint.remove();
+      frame.classList.remove('is-washing');
+    }};
+  }
+
+  var currentPainting=null;
+  function resetPainting(){
+    if(currentPainting) currentPainting();
+    currentPainting=null;
+  }
   var FALL_A = pose({t:174, aL:[128,158], aR:[-118,-150], lL:[22,-28,100], lR:[-14,-52,100]});
   var FALL_B = pose({t:186, aL:[150,176], aR:[-140,-166], lL:[-10,-48,100], lR:[26,-20,100]});
   var LAND = pose({hip:[100,138], t:166, aL:[44,70], aR:[-34,-8], lL:[62,-42,90], lR:[58,-38,90]});
@@ -2580,98 +2928,44 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var sc = SCENES[d], first = live[0];
     if(!first) return;
     var from = stageNow || sc.pose, fig0 = stageFig;   // as it was the moment it was picked
-    var frame = fromSvg.parentNode, btn = frame.parentNode;
-    var A = frame.getBoundingClientRect(), card = $('card'), y0 = window.pageYOffset;
+    var frame = fromSvg.parentNode;
+    var A = fromSvg.getBoundingClientRect(), card = $('card'), y0 = window.pageYOffset;
     var y1 = Math.min(y0 + card.getBoundingClientRect().top, document.documentElement.scrollHeight - window.innerHeight);
     // where the first card's figure will be on screen once the page has scrolled
     var b0 = first.el.getBoundingClientRect();
     var F = {left:b0.left, top:b0.top - (y1 - y0), width:b0.width};
     function clamp(x){ return Math.max(0, Math.min(1, x)); }
 
-    // the frame, as pieces: a fan of shards around the point where it cracks
-    var sh = el('svg', {'class':'shards', 'aria-hidden':'true', viewBox:'0 0 100 100'});
-    sh.style.left = (A.left + window.pageXOffset) + 'px';
-    sh.style.top = (A.top + y0) + 'px';
-    sh.style.width = sh.style.height = A.width + 'px';
-    document.body.appendChild(sh);
-    var cx = 42 + Math.random() * 16, cy = 52 + Math.random() * 14;
-    /* Fine shards: rays from the crack to the edge, each wedge broken again
-       into three rings (small near the crack, larger toward the rim), so the
-       frame goes in sixty-odd slivers instead of a dozen slabs. Paper dust
-       flies with them. */
-    var RAYS = 22, rays = [], pieces = [], TONES = ['#fbf9f4', '#f7f4ec', '#f2eee4', '#fdfcf8'], n, k;
-    for(n = 0; n < RAYS; n++){
-      var a = (n + 0.15 + Math.random() * 0.7) / RAYS * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
-      // where this ray leaves the square
-      var tx = dx > 0 ? (100 - cx) / dx : dx < 0 ? -cx / dx : 1e9, ty = dy > 0 ? (100 - cy) / dy : dy < 0 ? -cy / dy : 1e9, tt = Math.min(tx, ty);
-      rays.push({r:[cx + dx * tt, cy + dy * tt], e:tx < ty ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3),      // edge: right, bottom, left, top
-                 f1:0.2 + Math.random() * 0.16, f2:0.5 + Math.random() * 0.2});
-    }
-    var CORNER = [[100,100], [0,100], [0,0], [100,0]];
-    function along(ry, f){ return [cx + (ry.r[0] - cx) * f, cy + (ry.r[1] - cy) * f]; }
-    function shard(pts){
-      var mx = 0, my = 0, d = '', i2;
-      for(i2 = 0; i2 < pts.length; i2++){ mx += pts[i2][0]; my += pts[i2][1]; d += (i2 ? 'L' : 'M') + pts[i2][0].toFixed(1) + ' ' + pts[i2][1].toFixed(1); }
-      mx /= pts.length; my /= pts.length;
-      var g = el('g', {}, sh);
-      var path = el('path', {d:d + 'Z', fill:TONES[(Math.random() * TONES.length) | 0], stroke:'#a8a291', 'stroke-width':'0.45', 'stroke-linejoin':'round', 'stroke-opacity':'0'}, g);
-      var dist = Math.sqrt((mx - cx) * (mx - cx) + (my - cy) * (my - cy)), ang = Math.atan2(my - cy, mx - cx) + (Math.random() - 0.5) * 0.5;
-      var sp = (55 + Math.random() * 85) * (0.55 + dist / 70);
-      pieces.push({g:g, p:path, mx:mx, my:my, dist:dist, late:dist / 100 * 0.13,                  // the break runs outward from the crack
-                   vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp - 30 - Math.random() * 40,
-                   vr:(Math.random() - 0.5) * (360 + 520 * (1 - dist / 75)), life:0.75 + Math.random() * 0.45, tilt:0.5 + Math.random() * 0.5});
-    }
-    for(n = 0; n < RAYS; n++){
-      var r1 = rays[n], r2 = rays[(n + 1) % RAYS];
-      shard([[cx, cy], along(r1, r1.f1), along(r2, r2.f1)]);
-      shard([along(r1, r1.f1), along(r1, r1.f2), along(r2, r2.f2), along(r2, r2.f1)]);
-      var outer = [along(r1, r1.f2), r1.r];
-      if(r1.e !== r2.e) outer.push(CORNER[r1.e]);
-      outer.push(r2.r, along(r2, r2.f2));
-      shard(outer);
-    }
-    var dust = [];
-    for(k = 0; k < 30; k++){
-      var ry = rays[(Math.random() * RAYS) | 0], at = along(ry, 0.1 + Math.random() * 0.85), da = Math.random() * Math.PI * 2, ds = 30 + Math.random() * 120;
-      dust.push({c:el('circle', {cx:at[0].toFixed(1), cy:at[1].toFixed(1), r:(0.35 + Math.random() * 0.8).toFixed(2), fill:'#cfc9b8', opacity:'0'}, sh),
-                 vx:Math.cos(da) * ds, vy:Math.sin(da) * ds - 50, life:0.5 + Math.random() * 0.5});
-    }
-    btn.classList.add('is-shattered');
+    var wash=paperWash(frame);
+    if(!wash) frame.style.opacity='0';
     if(fig0) fig0.hide(true);
-    setTimeout(function(){ btn.classList.remove('is-shattered'); if(fig0) fig0.hide(false); if(sh.parentNode) sh.parentNode.removeChild(sh); }, 2400);
-
+    var silence=playPaperFire();
+    fireReady=null;
     var svg = el('svg', {'class':'walker', 'aria-hidden':'true'});
     document.body.appendChild(svg);
-    var fg = figure(svg, {}), t0 = performance.now(), vb0 = sc.vb || VB;
-    var CRACK = 240, DROP = 460, HIT = 1360, UP = 1480, END = 2050, landed = false;
-    glass(CRACK / 1000);
-    first.el.style.opacity = '0';
-    first.t0 = t0 + END + 200;
+    var fg = figure(svg, {front:sc.front}), t0 = performance.now(), vb0 = sc.vb || VB;
+    var RELEASE=835, DROP=1110, HIT=1970, UP=2100, END=2640, landed=false;
+    first.el.style.opacity='0';
+    first.t0=t0+END+200;
+    function restore(){
+      if(silence) silence();
+      svg.remove();
+      first.el.style.opacity='';
+      fromSvg.style.opacity='';
+      if(wash)wash.finish(); else frame.style.opacity='';
+      if(fig0)fig0.hide(false);
+    }
+    currentPainting=restore;
     (function step(now){
-      var t = now - t0, tau = (t - CRACK) / 1000;
-      pieces.forEach(function(pc){
-        if(tau < 0){
-          // the crack lines spread out from the middle before anything moves
-          var j = 1.1 * t / CRACK;
-          pc.p.setAttribute('stroke-opacity', clamp(t / CRACK * 1.9 - pc.dist / 80).toFixed(2));
-          pc.g.setAttribute('transform', 'translate(' + ((Math.random() - 0.5) * j).toFixed(2) + ' ' + ((Math.random() - 0.5) * j).toFixed(2) + ')');
-          return;
-        }
-        var u = tau - pc.late;
-        if(u < 0) return;
-        pc.p.setAttribute('stroke-opacity', '1');
-        // each sliver tumbles: it turns, and thins as it tips edge-on
-        var sq = 1 - 0.5 * pc.tilt * (1 - Math.cos(u * 9 * pc.tilt)) / 2;
-        pc.g.setAttribute('transform', 'translate(' + (pc.vx * u).toFixed(1) + ' ' + (pc.vy * u + 300 * u * u).toFixed(1) + ') rotate(' + (pc.vr * u).toFixed(1) + ' ' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ') translate(' + pc.mx.toFixed(1) + ' ' + pc.my.toFixed(1) + ') scale(1 ' + sq.toFixed(3) + ') translate(' + (-pc.mx).toFixed(1) + ' ' + (-pc.my).toFixed(1) + ')');
-        pc.g.style.opacity = Math.max(0, 1 - Math.pow(u / pc.life, 1.6));
-      });
-      if(tau >= 0) dust.forEach(function(dd){
-        dd.c.setAttribute('transform', 'translate(' + (dd.vx * tau).toFixed(1) + ' ' + (dd.vy * tau + 220 * tau * tau).toFixed(1) + ')');
-        dd.c.setAttribute('opacity', Math.max(0, 0.9 * (1 - tau / dd.life)).toFixed(2));
-      });
+      if(currentPainting!==restore) return;
+      var t=Math.max(0,now-t0);
+      if(wash){
+        wash.draw(t);
+        fromSvg.style.opacity=1-ease(clamp((t-100)/500));
+      }
       // free fall: slow at first, then faster, and a dead stop
       var f = clamp((t - DROP) / (HIT - DROP)), e = f * f;
-      jumpTo(mix(y0, y1, e));
+      if(t>=DROP && !landed)jumpTo(mix(y0, y1, e));
       var to = F;
       if(t > HIT) to = first.el.getBoundingClientRect();
       svg.style.left = mix(A.left, to.left, e) + 'px';
@@ -2679,8 +2973,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       svg.style.width = svg.style.height = mix(A.width, to.width, e) + 'px';
       svg.setAttribute('viewBox', [mix(vb0[0], VB_CARD[0], e), mix(vb0[1], VB_CARD[1], e), mix(vb0[2], VB_CARD[2], e), mix(vb0[3], VB_CARD[3], e)].join(' '));
       var q, flail = blend(FALL_A, FALL_B, (Math.sin(t / 85) + 1) / 2);
-      if(t < CRACK) q = from;
-      else if(t < HIT) q = blend(from, flail, ease(clamp((t - CRACK) / 260)));
+      if(t < RELEASE) q = from;
+      else if(t < HIT) q = blend(from, flail, ease(clamp((t - RELEASE) / 380)));
       else if(t < UP) q = blend(flail, LAND, ease(clamp((t - HIT) / 80)));
       else q = blend(LAND, first.m.rest, ease(clamp((t - UP) / (END - UP))));
       fg.set(q);
@@ -2691,7 +2985,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
       if(t < END && live[0] === first) requestAnimationFrame(step);
       else {
-        svg.parentNode.removeChild(svg); first.el.style.opacity = '';
+        resetPainting();
         if(live[0] === first){
           // wherever the page ended up, the card is what must be on screen now
           var off = card.getBoundingClientRect().top;
