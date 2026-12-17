@@ -109,7 +109,7 @@
     --line:#c7c2b3;
     --accent:#6b7263;
     --accent-deep:#3f453d;
-    /* ochre wash: where a stretch is felt, and what is picked */
+    /* ochre for selection */
     --ochre:#a9692f;
     --fog-boost:1;
   }
@@ -378,6 +378,8 @@
     flex:0 0 auto; width:18px; height:18px; border-radius:50%;
     background:radial-gradient(circle, rgba(217,138,60,0.95) 0%, rgba(217,138,60,0.5) 55%, rgba(217,138,60,0) 100%);
   }
+
+  .card-key:not(.scene-key) i{background:radial-gradient(circle,#518e88 0%,#83aaa3 45%,#b0cec000 100%);}
 
   /* The little paper figure (小紙人): a brush draws it, then it melts into
      the figure doing the stretch. .dl = a stroke that gets drawn. */
@@ -1077,9 +1079,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <feComposite in="e" in2="m" operator="in"/>
   </filter>
   <filter id="wash" x="-20%" y="-20%" width="140%" height="140%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="w"/>
-    <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-    <feGaussianBlur stdDeviation="2.6"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.095" numOctaves="2" seed="5" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="0.55"/>
   </filter>
 </defs></svg>
 
@@ -1150,7 +1152,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="card-head">
       <p class="card-line" id="cardLine"></p>
       <p class="card-meta" id="cardMeta"></p>
-      <p class="card-key"><i aria-hidden="true"></i>圖上暈開的赭色，是這個動作放鬆的部位</p>
+      <p class="card-key"><i aria-hidden="true"></i>青綠色暈開的地方，就是要放鬆的部位</p>
       <p class="card-safe">到「有點緊、還能自在呼吸」就停；出現麻、電、刺痛就停下來。<a href="#notes">先看伸展須知</a></p>
     </div>
   </div>
@@ -1344,16 +1346,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   /* Builds the figure's strokes once inside <svg>; set(pose) redraws them.
      opt.front: both sides in full ink (nothing is "the far side").
-     opt.hl: where the stretch is felt, as washes of ochre.
+     opt.hl: where the stretch is felt, as washes of celadon.
      opt.props: floor / wall lines. */
   function figure(svg, opt){
     opt = opt || {};
     var id = 'hl' + (++uid);
     var defs = el('defs', {}, svg);
     var g0 = el('radialGradient', {id:id}, defs);
-    el('stop', {offset:'0', 'stop-color':'#dc8f44', 'stop-opacity':'0.85'}, g0);
-    el('stop', {offset:'0.5', 'stop-color':'#d98a3c', 'stop-opacity':'0.55'}, g0);
-    el('stop', {offset:'1', 'stop-color':'#d98a3c', 'stop-opacity':'0'}, g0);
+    el('stop', {offset:'0', 'stop-color':'#518e88', 'stop-opacity':'0.94'}, g0);
+    el('stop', {offset:'0.5', 'stop-color':'#83aaa3', 'stop-opacity':'0.74'}, g0);
+    el('stop', {offset:'0.78', 'stop-color':'#b0cec0', 'stop-opacity':'0.32'}, g0);
+    el('stop', {offset:'1', 'stop-color':'#b0cec0', 'stop-opacity':'0'}, g0);
     var root = el('g', {'class':'fig-g'}, svg);
     if((opt.props||[]).some(function(p){return p[0]==='floor';})){
       var ground=paper('ground',['#afa990','#ddd7c5','#f7f4eb'],true);
@@ -1502,7 +1505,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // The bar passes in front of the body and behind the fingers.
     var bar = opt.scene==='gym' ? el('line',{stroke:'#757c70','stroke-width':3},gi) : null;
     var washes = (opt.hl || []).map(function(h){
-      return {h:h, c:el('circle', {r:(h.r || 12) + 3, fill:'url(#' + id + ')'}, root)};
+      return {h:h, c:el('circle', {r:(h.r || 12) + 3, filter:'url(#wash)', fill:'url(#' + id + ')'}, root)};
     });
     // opt.spots: points where it gets sore, each tied to the joints so it moves with the figure
     var gd = el('g', {'class':'spots' + (opt.big ? ' spots-big' : '')}, root);
@@ -2558,7 +2561,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   $('next').addEventListener('click', function(){ goTo(active + 1); });
 
   /* Only the card in front moves: it eases from standing (or kneeling,
-     lying) into the stretch, stays while the ochre wash breathes, and
+     lying) into the stretch, stays while the celadon wash breathes, and
      eases back. The others hold the stretch. */
   var ticking=false, deckVisible=!('IntersectionObserver' in window);
   function startCard(){
@@ -2589,7 +2592,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         o.fg.set(blend(o.m.rest, v ? o.m.to2 : o.m.to, k));
         o.poseK=k; o.poseV=v;
       }
-      o.fg.glow(k * (0.78 + 0.22 * Math.sin(now / 520)));
+      o.fg.glow(k * (0.86 + 0.14 * Math.sin(now / 900)));
     }
     requestAnimationFrame(tick);
   }
