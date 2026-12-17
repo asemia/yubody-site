@@ -2014,6 +2014,47 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(bell) bellRing(kind); else bellWait = kind;         // not decoded yet: it rings the moment it is
     }catch(e){}
   }
+  /* 跟著做的配樂：〈留白帖 伸展配樂 爵士暖陽鋼琴〉（Suno Pro 方案生成，可商用）。
+     按「跟著做」約 3 秒漸強，做完約 5 秒漸弱、中途停下約 1.5 秒漸弱；下次從上次停的地方接著播。
+     第一次按才下載。音量走 Web Audio 的增益（iPhone 不能用 audio.volume 調音量）。 */
+  var music = null, musicGain = null, musicOff = null, musicFade = null, MUSIC_VOL = 0.42;
+  function musicRamp(to, sec){
+    if(musicGain){
+      var t = actx.currentTime, g = musicGain.gain;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+      return;
+    }
+    clearInterval(musicFade);                                // no Web Audio: step audio.volume instead
+    var from = music.volume, t0 = performance.now();
+    musicFade = setInterval(function(){
+      var k = Math.min(1, (performance.now() - t0) / (sec * 1000));
+      music.volume = from + (to - from) * k;
+      if(k >= 1) clearInterval(musicFade);
+    }, 50);
+  }
+  function musicStart(){
+    try{
+      if(!music){
+        music = new Audio('/stretch/follow-piano.mp3?v=20261218');
+        music.preload = 'auto'; music.loop = true;
+        if(actx && actx.createMediaElementSource){
+          musicGain = actx.createGain(); musicGain.gain.value = 0;
+          actx.createMediaElementSource(music).connect(musicGain); musicGain.connect(actx.destination);
+        }else music.volume = 0;
+      }
+      clearTimeout(musicOff);
+      var p = music.play(); if(p && p['catch']) p['catch'](function(){});
+      musicRamp(MUSIC_VOL, 3);
+    }catch(e){}
+  }
+  function musicStop(sec){
+    if(!music) return;
+    try{
+      musicRamp(0, sec);
+      clearTimeout(musicOff);
+      musicOff = setTimeout(function(){ music.pause(); }, sec * 1000 + 120);
+    }catch(e){}
+  }
   // 素宣和裝裱只畫一次，紙人的動作仍由上層 SVG 負責。
   function mountScroll(frame, seed){
     var cv=document.createElement('canvas');
@@ -2365,7 +2406,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var label0 = '跟著做　' + m.hold + ' 秒' + (m.count ? ' × ' + m.count + ' 下' : m.sides ? ' × 兩邊' : '');
       tb.type = 'button'; tb.className = 'timer'; tl.textContent = label0; tb.appendChild(tl);
       function tstop(){
-        if(run){ clearInterval(run.iv); run = null; }
+        if(run){ clearInterval(run.iv); run = null; musicStop(1.5); }
         if(timerStop === tstop) timerStop = null;
         tb.classList.remove('is-gap', 'is-fin'); tb.style.removeProperty('--p'); tl.textContent = label0;
       }
@@ -2381,7 +2422,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(run.gap){ run.gap = false; tb.classList.remove('is-gap'); chime(0); tstep(); return; }
         run.i++;
         if(run.i < names.length){ run.gap = true; tb.classList.add('is-gap'); chime(1); tstep(); return; }
-        chime(2);
+        chime(2); musicStop(5);
         clearInterval(run.iv); run = null; if(timerStop === tstop) timerStop = null;
         tb.classList.remove('is-gap'); tb.classList.add('is-fin'); tb.style.removeProperty('--p'); tl.textContent = '做完了　·　我會了';
       }
@@ -2390,7 +2431,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(run){ tstop(); return; }
         if(timerStop) timerStop();
         timerStop = tstop;
-        chime(-1);
+        chime(-1); musicStart();
         run = {i:0, gap:false, t0:performance.now(), iv:setInterval(tstep, 200)};
         tstep();
       });
