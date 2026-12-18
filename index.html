@@ -5396,19 +5396,61 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(bell) bellRing(); else bellWait = true;
       }catch(e){}
     }
+    // 蒲公英飄散時只淡出背景音樂，風鈴維持原音量。
+    var bgm = document.getElementById('bgm'), musicBtn = document.getElementById('musicBtn');
+    var musicGain = null, fadeFrame = 0, savedVolume = null;
+    function fadeMusic(ms){
+      if(!bgm || bgm.paused) return;
+      savedVolume = bgm.volume;
+      var checked = false;
+      function fade(now){
+        var t = Math.max(0, Math.min(1, 1 - (now - going) / ms));
+        if(!musicGain){
+          var target = savedVolume * t * t;
+          try{ bgm.volume = target; }catch(err){}
+          // 若手機不允許直接改音量，另開增益節點，不影響風鈴。
+          if(!checked && target < savedVolume && actx){
+            checked = true;
+            if(bgm.volume === savedVolume){
+              try{
+                var gain = actx.createGain();
+                gain.connect(actx.destination);
+                actx.createMediaElementSource(bgm).connect(gain);
+                musicGain = gain;
+              }catch(err){}
+            }
+          }
+        }
+        if(musicGain) musicGain.gain.value = t * t;
+        if(t > 0) fadeFrame = requestAnimationFrame(fade);
+      }
+      fadeFrame = requestAnimationFrame(fade);
+    }
+    function stopMusic(){
+      if(savedVolume === null) return;
+      cancelAnimationFrame(fadeFrame);
+      bgm.pause();
+      if(musicGain) musicGain.gain.value = 1;
+      else if(bgm.volume !== savedVolume) bgm.volume = savedVolume;
+      savedVolume = null;
+    }
     function blow(slow){
       if(going || calm || !ctx) return;
       chime();
       pace = slow ? 0.85 : 1.35; drift = slow ? 0.75 : 1;
       going = performance.now(); start();
       sec.classList.add('is-going');
+      var bloomAt = slow ? 2700 : 1800;
+      if(musicBtn) musicBtn.disabled = true;
+      fadeMusic(bloomAt);
       setTimeout(function(){
+        stopMusic();
         var b = document.createElement('div');
         b.className = 'bloom';
         document.body.appendChild(b);
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.className = 'bloom is-on'; }); });
         try{ sessionStorage.setItem('yuFog', '1'); }catch(err){}
-      }, slow ? 2700 : 1800);
+      }, bloomAt);
       setTimeout(function(){ location.href = link.getAttribute('href'); }, slow ? 3950 : 3050);
     }
     if(link) link.addEventListener('click', function(e){
@@ -5425,7 +5467,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
     window.addEventListener('pageshow', function(){
       var v = document.querySelectorAll('.bloom'), i; for(i = 0; i < v.length; i++) v[i].parentNode.removeChild(v[i]);
-      if(going){ going = 0; sec.classList.remove('is-going'); for(i = 0; i < seeds.length; i++) seeds[i].out = 0; start(); }
+      if(going){
+        stopMusic();
+        if(musicBtn) musicBtn.disabled = false;
+        going = 0; sec.classList.remove('is-going'); for(i = 0; i < seeds.length; i++) seeds[i].out = 0; start();
+      }
     });
     fogLinks('a[href="/stretch/"]');
     fogClears();

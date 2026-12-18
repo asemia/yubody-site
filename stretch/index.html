@@ -1641,7 +1641,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       });
     }
     function hide(h){ gs.style.display = gd.style.display = h ? 'none' : ''; }
-    return {set:set, glow:glow, hide:hide, props:gp};
+    return {set:set, glow:glow, hide:hide, props:gp, root:root};
   }
 
   /* The paper figure: a head ring and one outline, each drawn in a stroke */
@@ -2345,6 +2345,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var deck = $('deck'), pips = $('pips'), sealSlide = null;
   var LINE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.3-9 7.4 0 3.6 3.2 6.7 7.5 7.3.3.1.7.2.8.5.1.2.1.6 0 .8l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.3c1.3-1.4 1.9-2.9 1.9-4.600C21 6.800 17 3.500 12 3.500Z"/></svg>';
 
+  // 標籤指的是示範動作，與步驟的方向一致。文字不跟著圖形翻轉。
+  var sideCue = {
+    neck:'向右側傾', shoulder:'右臂橫胸', forearm:'右前臂', waist:'向右側彎',
+    glute:'抱右膝', hip:'右腳在前', quad:'右腳後彎', ham:'右腳在前',
+    calf:'右腳在後', adductor:'右膝彎曲', piri:'右腳踝在上', trot:'右手抬起'
+  };
+  function opposite(text){
+    return text.replace(/左右|右|左/g, function(x){ return x === '左右' ? x : x === '右' ? '左' : '右'; });
+  }
+  function showSide(o, side, variant){
+    if(!o.cap || (o.side === side && o.v === variant)) return;
+    var cue = sideCue[o.id];
+    if(o.side !== side){
+      // 以畫布中心為軸，牆面、支撐點和柔光與紙人同時換邊。
+      if(side) o.fg.root.setAttribute('transform','translate(200 0) scale(-1 1)');
+      else o.fg.root.removeAttribute('transform');
+      o.m.steps.forEach(function(text, i){
+        if(/[左右]/.test(text)) o.steps.children[i].textContent = side ? opposite(text) : text;
+      });
+      o.side = side;
+    }
+    o.v = variant;
+    o.cap.textContent = (side ? opposite(cue) : cue) + (o.m.vars ? ' · ' + o.m.vars[variant] : '');
+    o.el.querySelector('svg').setAttribute('aria-label', o.m.name + '，' + o.cap.textContent);
+  }
   function render(picked){
     var id, k;
     var names = [];
@@ -2383,8 +2408,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(born){ doll(svg); fig.classList.add('is-born'); }
       if(n === 0 && !still){ fg.set(m.rest); fg.glow(0); } else { fg.set(m.to); fg.glow(1); }
       var cap = null;
-      if(m.vars){ cap = document.createElement('div'); cap.className = 'fig-cap'; cap.textContent = m.vars[0]; fig.appendChild(cap); fig.classList.add('has-cap'); }
-      live.push({fg:fg, m:m, el:fig, cap:cap, v:0, t0:performance.now() + (born ? 2000 : 500)});
+      if(m.sides){ cap = document.createElement('div'); cap.className = 'fig-cap'; fig.appendChild(cap); fig.classList.add('has-cap'); }
+      var demo = {id:id, fg:fg, m:m, el:fig, cap:cap, t0:performance.now() + (born ? 2000 : 500)};
+      live.push(demo);
 
       var head = document.createElement('div');
       head.innerHTML = '<div class="move-no en" lang="en">No. ' + (n + 1) + '</div><h3 class="move-name"></h3>' +
@@ -2395,6 +2421,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var body = document.createElement('div'); body.className = 'slide-body';
       var ol = document.createElement('ol'); ol.className = 'move-steps';
       m.steps.forEach(function(x){ var li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+      demo.steps = ol;
+      showSide(demo, 0, 0);
       var hold = document.createElement('p'); hold.className = 'move-hold';
       hold.textContent = '停留 ' + m.hold + ' 秒　·　' + (m.reps || (m.sides ? '左右各一次' : '做一次')) + (m.dirs ? '（兩個方向都做）' : '');
       var note = document.createElement('p'); note.className = 'move-note'; note.textContent = m.note;
@@ -2405,8 +2433,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(m.count) for(var c = 0; c < m.count; c++) names.push('第 ' + (c + 1) + ' 下');
       var label0 = '跟著做　' + m.hold + ' 秒' + (m.count ? ' × ' + m.count + ' 下' : m.sides ? ' × 兩邊' : '');
       tb.type = 'button'; tb.className = 'timer'; tl.textContent = label0; tb.appendChild(tl);
+      function timedSide(side){
+        if(!m.sides) return;
+        demo.follow = side;
+        // 換邊的四秒內，先回正，再用原本的節奏進入下一側。
+        demo.t0 = performance.now() + (side === 1 ? 1800 : 0);
+        if(side === 1 && !still){ fg.set(m.rest); fg.glow(0); }
+        demo.poseK = null;
+        showSide(demo, side || 0, 0);
+      }
       function tstop(){
-        if(run){ clearInterval(run.iv); run = null; musicStop(1.5); }
+        if(run){ clearInterval(run.iv); run = null; timedSide(null); musicStop(1.5); }
         if(timerStop === tstop) timerStop = null;
         tb.classList.remove('is-gap', 'is-fin'); tb.style.removeProperty('--p'); tl.textContent = label0;
       }
@@ -2421,8 +2458,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         buzz(); run.t0 = performance.now();
         if(run.gap){ run.gap = false; tb.classList.remove('is-gap'); chime(0); tstep(); return; }
         run.i++;
-        if(run.i < names.length){ run.gap = true; tb.classList.add('is-gap'); chime(1); tstep(); return; }
-        chime(2); musicStop(5);
+        if(run.i < names.length){ run.gap = true; timedSide(run.i); tb.classList.add('is-gap'); chime(1); tstep(); return; }
+        chime(2); musicStop(5); timedSide(null);
         clearInterval(run.iv); run = null; if(timerStop === tstop) timerStop = null;
         tb.classList.remove('is-gap'); tb.classList.add('is-fin'); tb.style.removeProperty('--p'); tl.textContent = '做完了　·　我會了';
       }
@@ -2431,6 +2468,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(run){ tstop(); return; }
         if(timerStop) timerStop();
         timerStop = tstop;
+        timedSide(0);
         chime(-1); musicStart();
         run = {i:0, gap:false, t0:performance.now(), iv:setInterval(tstep, 200)};
         tstep();
@@ -2584,7 +2622,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function setActive(n){
     if(n === active) return;
     var old = live[active];
-    if(old && !still){ old.fg.set(old.m.to); old.fg.glow(1); if(old.cap){ old.v = 0; old.cap.textContent = old.m.vars[0]; } }
+    if(old && !still){ old.fg.set(old.m.to); old.fg.glow(1); showSide(old, 0, 0); }
     if(timerStop) timerStop();
     active = n;
     if(live[n]){
@@ -2655,8 +2693,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       else if(t < 6) k = 1;
       else if(t < 7.2) k = 1 - ease((t - 6) / 1.2);
       else k = 0;
-      var v = o.m.to2 ? Math.floor((now - o.t0) / 7600) % 2 : 0;
-      if(o.cap && v !== o.v){ o.v = v; o.cap.textContent = o.m.vars[v]; }
+      // 一般示範同一個動作先左右各一次；跟著做時只在計時器提示換邊時切換。
+      var cycle = Math.floor((now - o.t0) / 7600);
+      var free = o.follow == null;
+      var side = o.m.sides ? (free ? cycle % 2 : o.follow) : 0;
+      var v = o.m.to2 ? Math.floor(cycle / (free ? 2 : 1)) % 2 : 0;
+      showSide(o, side, v);
       if(k!==o.poseK || v!==o.poseV){
         o.fg.set(blend(o.m.rest, v ? o.m.to2 : o.m.to, k));
         o.poseK=k; o.poseV=v;
