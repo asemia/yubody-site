@@ -76,8 +76,8 @@ function gtag_report_conversion(url) {
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>木柵按摩推薦｜YU Body Studio 中式推拿・木柵動物園・文山・貓空・政大周邊</title>
-<meta name="description" content="木柵按摩、木柵動物園按摩推薦 YU Body Studio — 國家證照男師，預約制中式推拿，肩頸、腰背、腿部放鬆，一日僅接待三位貴賓。鄰近木柵動物園、政大、文山區、景美。Muzha Zoo area, Taipei by-appointment Chinese-style relaxation massage.">
+<title>木柵按摩推薦｜YU Body Studio 文山區中式推拿・木柵動物園・政大・貓空</title>
+<meta name="description" content="木柵按摩推薦 YU Body Studio：國家證照男師、預約制中式推拿，肩頸、腰背、腿部放鬆，1 小時 NT$800 起，免費室內車位、可淋浴，一日僅接待三位貴賓。文山區萬興國小對面，鄰近木柵動物園、政大、景美、萬芳，LINE 線上預約。Muzha Zoo area, Taipei by-appointment Chinese-style relaxation massage.">
 <link rel="canonical" href="https://yubody.tw/">
 
 <!-- 提前預載首屏最大的視覺元素（LCP 圖片），不等字型下載完成再開始抓取 -->
@@ -99,6 +99,9 @@ function gtag_report_conversion(url) {
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://yubody.tw/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="木柵按摩｜YU Body Studio — 中式推拿放鬆・鄰近木柵動物園">
+<meta name="twitter:description" content="國家證照男師，預約制中式放鬆推拿，一日僅接待三位貴賓。鄰近木柵動物園、政大、萬興國小，文山區按摩推薦。">
+<meta name="twitter:image" content="https://yubody.tw/og-image.jpg">
 
 <link rel="icon" href="/favicon.ico?v=20261109" sizes="32x32">
 <link rel="icon" href="/favicon.svg?v=20261109" type="image/svg+xml">
@@ -131,7 +134,16 @@ function gtag_report_conversion(url) {
   "description": "國家證照男師，預約制中式放鬆推拿，一日僅接待三位貴賓。鄰近木柵動物園。",
   "telephone": "+886-937-453-603",
   "priceRange": "NT$800–NT$2,100",
-  "areaServed": ["木柵", "木柵動物園", "貓空", "文山區", "景美", "萬芳", "政大", "台北市"],
+  "areaServed": ["木柵", "木柵動物園", "貓空", "文山區", "景美", "萬芳", "萬興", "木新", "政大", "台北市"],
+  "amenityFeature": [
+    {"@type": "LocationFeatureSpecification", "name": "免費室內車位", "value": true},
+    {"@type": "LocationFeatureSpecification", "name": "淋浴", "value": true}
+  ],
+  "makesOffer": [
+    {"@type": "Offer", "name": "中式推拿放鬆 1 小時", "price": "800", "priceCurrency": "TWD"},
+    {"@type": "Offer", "name": "中式推拿放鬆 2 小時", "price": "1400", "priceCurrency": "TWD"},
+    {"@type": "Offer", "name": "中式推拿放鬆 3 小時", "price": "2100", "priceCurrency": "TWD"}
+  ],
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "秀明路二段110號",
@@ -153,6 +165,112 @@ function gtag_report_conversion(url) {
     "closes": "23:30"
   },
   "sameAs": ["https://line.me/ti/p/@291lycqc"]
+}
+</script>
+<!-- 常見問題的結構化資料：內容要跟頁面下方「常見問題」的文字一致，改 FAQ 時這裡一起改 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://yubody.tw/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "要怎麼預約？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在「可預約時段」表點選想要的時間，選好時長和開始時間，再按「用 LINE 傳送預約」送出預約訊息。用電腦瀏覽時，請用手機掃畫面上的 QR Code，LINE 會自動帶入預約訊息。選好時段不代表已經保留，以 LINE 回覆確認為準。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以不預約直接過去嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "工作室採預約制，不論時長，一天只接待三位貴賓，請先預約再前往。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "幾點可以預約？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "請看上方「可預約時段」表。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "專屬優惠可以跟試營運價一起用嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以，所有優惠都能疊加。當月壽星、軍警醫護、政大師生教職員，以及優惠區列出的期間限定優惠（例如政大馬拉松優惠），每符合一項就從試營運價再折 NT$100。例如當月壽星預約 1 小時，是 NT$700；若為政大師生教職員，再折 NT$100，為 NT$600（試營運價 NT$800，原價 NT$1,200）。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以停車、淋浴嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。需要停車或淋浴的話，請在預約時一併告知。要淋浴的話，請提早 10 分鐘到，方便先簡單梳洗。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "按摩時要穿什麼？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "請穿輕薄的衣褲前來，也可以換上工作室提供的按摩衣褲。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "費用怎麼算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "試營運優惠期間，1 小時 NT$800（原價 NT$1,200）、2 小時 NT$1,400、3 小時 NT$2,100。符合「專屬優惠」的話，每一項再折 NT$100。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "按摩師是男師還是女師？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是男師，持有國家傳統整復推拿技術士、國家經絡調理技術士兩張證照，做的是中式推拿放鬆。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "女生可以預約嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以，男生、女生都歡迎預約。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "是泰式、油壓或腳底按摩嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不是。YU Body Studio 做的是中式推拿放鬆，穿著衣褲進行，不是泰式按摩、油壓或腳底按摩。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "工作室在哪裡？從景美、萬芳過去方便嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在台北市文山區秀明路二段110號，萬興國小大門口對面；離政大正門步行約 6 分鐘，從捷運動物園站搭公車約 6 分鐘。景美、萬芳、木新路、興隆路一帶同在文山區，可以搭公車到「萬興國小」站，下車步行約 2 分鐘；開車有免費室內車位。路線請看「交通方式」。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "什麼情況不適合按摩？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有下列情況時，不適合按摩： 發燒、感冒，或有傳染性疾病（包括皮膚傳染病）；嚴重急性病症，或當天身體不適；正在服用抗凝血藥物；懷孕；剛受傷、骨折還沒癒合，或近期動過手術；想按摩的部位有傷口、紅腫、發炎或皮膚病變；太餓、剛吃飽或喝酒後 有下列情況，請先詢問醫師，並在預約時告知： 心臟病、高血壓；血栓、靜脈曲張；骨質疏鬆；癌症"
+      }
+    }
+  ]
 }
 </script>
 <style>
@@ -1625,7 +1743,7 @@ function gtag_report_conversion(url) {
     color:#c9d0c4;
   }
   .foot-links{margin-top:10px; font-family:'Noto Serif TC', serif; letter-spacing:0.1em;}
-  .foot-links a{color:#c9d0c4; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
+  .foot-links a{display:inline-block; padding:8px 4px; color:#c9d0c4; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;}
   .foot-links a:hover{color:var(--paper);}
 
   @media (max-width:520px){
@@ -3287,7 +3405,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2 class="section-title">中式按摩放鬆</h2>
     <div class="section-title-en" lang="en">Chinese Style Relaxation</div>
     <p class="service-intro">
-      座落木柵、鄰近貓空與政大的 YU Body Studio，提供道地的中式推拿放鬆按摩。以傳統推拿手法放鬆身體，從肩頸、腰背到腿部，久坐久站最容易緊繃的地方都會一併照顧到，讓你好好卸下一整天的疲憊。無論你住在木柵、景美、萬芳一帶，是政大師生，或是逛完動物園、上貓空走走後想在附近找個地方休息，都歡迎預約屬於自己的舒壓時光——如果你正在找木柵按摩推薦、文山推拿，這裡就是你在地的放鬆選擇。
+      座落木柵、鄰近貓空與政大的 YU Body Studio，提供道地的中式推拿放鬆按摩。以傳統推拿手法放鬆身體，從肩頸、腰背到腿部，久坐久站最容易緊繃的地方都會一併照顧到，讓你好好卸下一整天的疲憊。無論你住在木柵、景美、萬芳一帶，是政大師生，或是逛完動物園、上貓空走走後想在附近找個地方休息，都歡迎預約屬於自己的舒壓時光——如果你正在找木柵按摩推薦、文山區按摩或推拿，這裡就是你在地的放鬆選擇。
     </p>
     <ul class="feature-list" role="list">
       <li class="feature-row">
@@ -3663,6 +3781,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <details><summary>專屬優惠可以跟試營運價一起用嗎？</summary><p>可以，所有優惠都能疊加。當月壽星、軍警醫護、政大師生教職員，以及優惠區列出的期間限定優惠（例如政大馬拉松優惠），每符合一項就從試營運價再折 NT$100。例如當月壽星預約 1 小時，是 NT$700；若為政大師生教職員，再折 NT$100，為 NT$600（試營運價 NT$800，原價 NT$1,200）。</p></details>
       <details><summary>可以停車、淋浴嗎？</summary><p>可以。需要停車或淋浴的話，請在預約時一併告知。要淋浴的話，請提早 10 分鐘到，方便先簡單梳洗。</p></details>
       <details><summary>按摩時要穿什麼？</summary><p>請穿輕薄的衣褲前來，也可以換上工作室提供的按摩衣褲。</p></details>
+      <details><summary>費用怎麼算？</summary><p>試營運優惠期間，1 小時 NT$800（原價 NT$1,200）、2 小時 NT$1,400、3 小時 NT$2,100。符合「<a href="#promo">專屬優惠</a>」的話，每一項再折 NT$100。</p></details>
+      <details><summary>按摩師是男師還是女師？</summary><p>是男師，持有國家傳統整復推拿技術士、國家經絡調理技術士兩張證照，做的是中式推拿放鬆。</p></details>
+      <details><summary>女生可以預約嗎？</summary><p>可以，男生、女生都歡迎預約。</p></details>
+      <details><summary>是泰式、油壓或腳底按摩嗎？</summary><p>不是。YU Body Studio 做的是中式推拿放鬆，穿著衣褲進行，不是泰式按摩、油壓或腳底按摩。</p></details>
+      <details><summary>工作室在哪裡？從景美、萬芳過去方便嗎？</summary><p>在台北市文山區秀明路二段110號，萬興國小大門口對面；離政大正門步行約 6 分鐘，從捷運動物園站搭公車約 6 分鐘。景美、萬芳、木新路、興隆路一帶同在文山區，可以搭公車到「萬興國小」站，下車步行約 2 分鐘；開車有免費室內車位。路線請看「<a href="#access">交通方式</a>」。</p></details>
       <details><summary>什麼情況不適合按摩？</summary><p>有下列情況時，不適合按摩：</p><ul><li>發燒、感冒，或有傳染性疾病（包括皮膚傳染病）</li><li>嚴重急性病症，或當天身體不適</li><li>正在服用抗凝血藥物</li><li>懷孕</li><li>剛受傷、骨折還沒癒合，或近期動過手術</li><li>想按摩的部位有傷口、紅腫、發炎或皮膚病變</li><li>太餓、剛吃飽或喝酒後</li></ul><p>有下列情況，請先詢問醫師，並在預約時告知：</p><ul><li>心臟病、高血壓</li><li>血栓、靜脈曲張</li><li>骨質疏鬆</li><li>癌症</li></ul></details>
     </div>
   </div>
@@ -3670,7 +3793,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </main>
 
-<footer><span lang="en">YU BODY STUDIO · MUZHA · TAIPEI</span><div class="foot-links"><a href="/privacy.html">隱私權說明</a></div></footer>
+<footer><span lang="en">YU BODY STUDIO · MUZHA · TAIPEI</span><div class="foot-links"><a href="/stretch/">伸展教學・留白帖</a><span aria-hidden="true">　·　</span><a href="/privacy.html">隱私權說明</a></div></footer>
 
 <audio id="bgm" src="yu.mp3" loop preload="none"></audio>
 <button type="button" id="musicBtn" class="music-btn" aria-label="播放背景音樂">
