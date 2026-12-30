@@ -2225,6 +2225,7 @@ function gtag_report_conversion(url) {
 </style>
 <link rel="stylesheet" href="ink-valley.css">
 <link rel="stylesheet" href="wind-journey.css?v=20261231">
+<link rel="stylesheet" href="music-ink.css?v=20261231">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2581,7 +2582,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }, true);
 
     // Only the seasonal edition needs the additional canvas and snow layers.
-    if(!winter) return;
+    if(!winter || document.documentElement.classList.contains('yu-firework-season')) return;
     var bg = document.querySelector('.site-bg');
     if(!bg) return;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5614,5 +5615,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 <script src="wind-journey.js?v=20261231" defer></script>
 <!-- /YU 水映心籤 -->
+<script src="music-ink.js?v=20261231"></script>
 </body>
 </html>

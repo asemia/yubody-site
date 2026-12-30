@@ -1,0 +1,102 @@
+#musicBtn[data-model] {
+  width: 54px;
+  height: 54px;
+  isolation: isolate;
+  border: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  outline-offset: 5px;
+}
+#musicBtn[data-model]::before {
+  content: none;
+}
+#musicBtn[data-model] .yu-music-art {
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background: 50% 50% / contain no-repeat;
+  filter: drop-shadow(0px 2px 2px rgb(39 36 29 / 17%)) drop-shadow(0 3px 8px rgb(56 47 32 / 15%));
+  transition: transform 0.32s ease;
+}
+#musicBtn[data-model] .icon {
+  width: 21px;
+  height: 21px;
+  color: #fff7df;
+}
+#musicBtn[data-model] .icon-play svg {
+  stroke-width: 1.38;
+  fill: currentColor;
+  filter: drop-shadow(0px 1px 1px #261b1226);
+}
+#musicBtn[data-model] .icon-pause svg {
+  stroke-width: 2.7;
+}
+#musicBtn[data-model='A'] .icon {
+  color: #393932;
+}
+#musicBtn[data-model] .ripple {
+  --accent-deep: rgba(122, 101, 63, 0.6);
+}
+#musicBtn[data-model] .ripple.r3 {
+  display: none;
+}
+#musicBtn[data-model] .ripple.r2 {
+  animation-delay: 1.7s;
+}
+#musicBtn[data-model].is-playing .ripple {
+  animation-duration: 3.5s;
+}
+@media (hover: hover) {
+  #musicBtn[data-model]:hover .yu-music-art {
+    transform: scale(1.055);
+  }
+}
+#musicBtn[data-model]:active .yu-music-art {
+  transform: scale(0.95);
+}
+#yuEmbers {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: none;
+}
+html.yu-embers-on #yuEmbers {
+  display: block;
+}
+html.yu-firework-season .site-bg .xmas-flight {
+  visibility: hidden;
+}
+html.yu-firework-season .site-bg .sun-glow,
+html.yu-firework-season .site-bg .snow-layer,
+html.yu-firework-season .site-bg .birds-layer,
+html.yu-firework-season .site-bg .xmas-sky,
+html.yu-firework-season .site-bg .rain-layer,
+html.yu-firework-season .site-bg .rainbow-layer,
+html.yu-firework-season .lens-rain {
+  display: none;
+}
+html.yu-firework-season .site-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 32% at 20% 32%, rgba(75, 82, 81, 0.15), transparent),
+    radial-gradient(ellipse 27% 28% at 83% 43%, rgba(87, 87, 79, 0.09), transparent);
+  opacity: 0;
+  transition: opacity 1.9s ease;
+}
+html.yu-embers-on .site-bg::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #musicBtn[data-model] .yu-music-art {
+    transition: none;
+  }
+}
