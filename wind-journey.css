@@ -1,0 +1,111 @@
+/* 水映心籤。平時只讓鈴身與風尾接收操作。 */
+#yuWing {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#yuWing.is-open {
+  position: fixed;
+  z-index: 10005;
+  touch-action: none;
+  pointer-events: auto;
+  overscroll-behavior: none;
+}
+#yuWing canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1);
+}
+#yuWing [hidden] {
+  display: none !important;
+}
+#yuWing button {
+  position: absolute;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#yuWing .wind-entry {
+  transform: translate(-50%, 0);
+  clip-path: polygon(
+    35% 0,
+    65% 0,
+    91% 7%,
+    100% 30%,
+    60% 34%,
+    60% 45%,
+    75% 45%,
+    79% 100%,
+    21% 100%,
+    25% 45%,
+    40% 45%,
+    40% 34%,
+    0 30%,
+    9% 7%
+  );
+}
+#yuWing .wind-entry:focus-visible {
+  clip-path: none;
+  outline: 1px solid #59615c;
+  outline-offset: 6px;
+}
+#yuWing [role='group'] button {
+  transform: translate(-50%, -50%);
+}
+#yuWing [role='group'] button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+#yuWing canvas:focus-visible {
+  outline: none;
+}
+html.yu-flying,
+html.yu-flying body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.yu-flying :is(main, .site-nav, .member-btn, .member-tip:where(.is-on), .music-btn, .sched-fab) {
+  opacity: var(--wing-ink, 1);
+}
+html.yu-flying .site-bg {
+  scale: var(--wing-zoom, 1);
+  transform-origin: 50% 48%;
+}
+html.yu-flying .site-bg * {
+  animation-play-state: paused !important;
+}
+/* As the hands open, keep the page's footpath out of the airborne view. */
+html.yu-flying .forest-view,
+html.yu-flying .valley-trail img {
+  opacity: var(--wing-trail, 1);
+}
+html.yu-flying .scene-photo.open-valley {
+  mask-image:
+    linear-gradient(black 52%, transparent 74%),
+    radial-gradient(ellipse 24% 36% at 50% 64%, black 54%, transparent),
+    radial-gradient(ellipse 23% 39% at 61% 37%, black 54%, transparent);
+  mask-composite: intersect, add;
+}
+html.yu-flying .valley-far > picture > .scene-photo {
+  mask-image: linear-gradient(black 65%, rgba(0, 0, 0, var(--wing-trail, 1)) 85%);
+}
+
+/* Keep the fixed login control in front of the pine during the two fades. */
+html.yu-flying .member-btn {
+  z-index: 10006;
+  pointer-events: none;
+}

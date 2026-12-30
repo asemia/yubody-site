@@ -2070,7 +2070,7 @@ function gtag_report_conversion(url) {
      on, or off layers that only that edition's script creates, so the
      regular page is untouched the rest of the year.
      The music button wears a pine sprig with three vermilion berries.
-     The music is two tracks in turn. While the Christmas one plays there
+     The two winter tracks share the snow scene. During those songs there
      is snow instead of rain (no rainbow, no drops on the lens) and an ink
      dragon, far off, that keeps coming out of one bank of mist and going
      back into another. While the regular one plays, the regular page's
@@ -2224,6 +2224,7 @@ function gtag_report_conversion(url) {
 
 </style>
 <link rel="stylesheet" href="ink-valley.css">
+<link rel="stylesheet" href="wind-journey.css?v=20261231">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2547,22 +2548,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- YU xmas -->
 <script>
   document.addEventListener('DOMContentLoaded', function(){
-    // Christmas edition: snow, and a dragon among the clouds, while the music plays.
-    // Does nothing unless the "YU xmas" script in <head> switched it on.
-    if(!document.documentElement.classList.contains('xmas')) return;
-    var bg = document.querySelector('.site-bg');
+    // Start with Kuro all year. The seasonal song keeps its place before the original.
+    var winter = document.documentElement.classList.contains('xmas');
     var audio = document.getElementById('bgm');
-    if(!bg || !audio) return;
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function make(cls){ var d = document.createElement('div'); d.className = cls; return d; }
-
-    // The music: the Christmas track first, then the regular one, then round
-    // again (yu-xmas.mp3 -> yu.mp3 -> yu-xmas.mp3 -> ...). Nothing is fetched
-    // until the button is pressed (the <audio> is preload="none"). Bump ?v=
-    // when the Christmas file is replaced, so nobody keeps the old one.
-    var TRACKS = ['yu-xmas.mp3?v=1', audio.getAttribute('src')], track = 0, changing = false;
-    audio.loop = false;                  // each track plays once; "ended" moves on
-    audio.src = TRACKS[0];
+    if(!audio) return;
+    var TRACKS = [audio.getAttribute('src')], track = 0, changing = false;
+    if(winter) TRACKS.push('yu-xmas.mp3?v=1');
+    TRACKS.push('yu.mp3');
     // While one track hands over to the next, the rest of the page must not
     // see the music stop and start again (the snow would fade out and back,
     // the button would blink). These listeners are "capture" ones, so they
@@ -2574,7 +2566,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       track = (track + 1) % TRACKS.length;
       audio.src = TRACKS[track];
       var p = audio.play();
-      scene();
+      if(winter && bg) scene();
       if(p && p.catch) p.catch(function(){
         // the next track would not start: let the page know the music stopped
         changing = false;
@@ -2588,7 +2580,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(changing){ changing = false; e.stopImmediatePropagation(); }
     }, true);
 
-    // Each track has its own scene. The Christmas track: snow, the grey snow
+    // Only the seasonal edition needs the additional canvas and snow layers.
+    if(!winter) return;
+    var bg = document.querySelector('.site-bg');
+    if(!bg) return;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function make(cls){ var d = document.createElement('div'); d.className = cls; return d; }
+
+    // The winter tracks share a scene: snow, the grey snow
     // sky and the dragon. The regular track: the regular page's own rain,
     // rainbow and drops on the lens. The regular page's scripts keep running
     // all along (they follow the music's play and pause); this edition's CSS
@@ -2617,7 +2616,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }, fades.length ? 2200 : 0);
     }
     function scene(){
-      var rain = track !== 0;
+      var rain = track === TRACKS.length - 1;
       if(rain === raining) return;
       raining = rain;
       if(rain){ stop(); showRegular(true); }
@@ -3795,7 +3794,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <footer><span lang="en">YU BODY STUDIO · MUZHA · TAIPEI</span><div class="foot-links"><a href="/stretch/">伸展教學・留白帖</a><span aria-hidden="true">　·　</span><a href="/privacy.html">隱私權說明</a></div></footer>
 
-<audio id="bgm" src="yu.mp3" loop preload="none"></audio>
+<audio id="bgm" src="yu-kuro-a.mp3" preload="none"></audio>
 <button type="button" id="musicBtn" class="music-btn" aria-label="播放背景音樂">
   <span class="ripple r1"></span>
   <span class="ripple r2"></span>
@@ -3842,7 +3841,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           // GTM doesn't forward music_toggle to GA4, so count plays there
           // directly: one music_play per visitor click that starts the music
           // (the Christmas edition's automatic track changes don't count).
-          // music_track = file name without .mp3 (yu / yu-xmas).
+          // music_track = file name without .mp3 (yu-kuro-a / yu-xmas / yu).
           if(typeof gtag === 'function'){
             gtag('event', 'music_play', {
               send_to: 'G-6EM0KHESDS',
@@ -5601,5 +5600,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   })();
 </script>
 
+<!-- YU 水映心籤 -->
+<div id="yuWing" aria-label="水映心籤">
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" class="wind-entry" hidden aria-label="輕觸風鈴，隨蒲公英入山"></button>
+  <div role="group" hidden aria-label="水籤">
+    <button type="button" aria-label="群峰圖記"></button>
+    <button type="button" aria-label="流雲圖記"></button>
+    <button type="button" aria-label="弦月圖記"></button>
+    <button type="button" aria-label="青松圖記"></button>
+    <button type="button" aria-label="湧泉圖記"></button>
+  </div>
+</div>
+<script src="wind-journey.js?v=20261231" defer></script>
+<!-- /YU 水映心籤 -->
 </body>
 </html>
