@@ -2070,7 +2070,7 @@ function gtag_report_conversion(url) {
      on, or off layers that only that edition's script creates, so the
      regular page is untouched the rest of the year.
      The music button wears a pine sprig with three vermilion berries.
-     The two winter tracks share the snow scene. During those songs there
+     Kuro has its own fireworks. During the Christmas song there
      is snow instead of rain (no rainbow, no drops on the lens) and an ink
      dragon, far off, that keeps coming out of one bank of mist and going
      back into another. While the regular one plays, the regular page's
@@ -2225,7 +2225,7 @@ function gtag_report_conversion(url) {
 </style>
 <link rel="stylesheet" href="ink-valley.css">
 <link rel="stylesheet" href="wind-journey.css?v=20261231">
-<link rel="stylesheet" href="music-ink.css?v=20261231">
+<link rel="stylesheet" href="music-ink.css?v=20261231-2">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2556,6 +2556,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var TRACKS = [audio.getAttribute('src')], track = 0, changing = false;
     if(winter) TRACKS.push('yu-xmas.mp3?v=1');
     TRACKS.push('yu.mp3');
+    // Keep the effect paired with the actual song even if the winter track is disabled.
+    function selectScene(){
+      var name = track === 0 ? 'kuro' : track === TRACKS.length - 1 ? 'rain' : 'snow';
+      document.documentElement.dataset.musicScene = name;
+      audio.dispatchEvent(new Event('yu-trackchange'));
+    }
+    selectScene();
     // While one track hands over to the next, the rest of the page must not
     // see the music stop and start again (the snow would fade out and back,
     // the button would blink). These listeners are "capture" ones, so they
@@ -2565,6 +2572,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       e.stopImmediatePropagation();
       changing = true;
       track = (track + 1) % TRACKS.length;
+      selectScene();
       audio.src = TRACKS[track];
       var p = audio.play();
       if(winter && bg) scene();
@@ -2582,13 +2590,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }, true);
 
     // Only the seasonal edition needs the additional canvas and snow layers.
-    if(!winter || document.documentElement.classList.contains('yu-firework-season')) return;
+    if(!winter) return;
     var bg = document.querySelector('.site-bg');
     if(!bg) return;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function make(cls){ var d = document.createElement('div'); d.className = cls; return d; }
 
-    // The winter tracks share a scene: snow, the grey snow
+    // Only the Christmas track gets snow, the grey snow
     // sky and the dragon. The regular track: the regular page's own rain,
     // rainbow and drops on the lens. The regular page's scripts keep running
     // all along (they follow the music's play and pause); this edition's CSS
@@ -2618,10 +2626,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     function scene(){
       var rain = track === TRACKS.length - 1;
-      if(rain === raining) return;
-      raining = rain;
-      if(rain){ stop(); showRegular(true); }
-      else { showRegular(false); if(!audio.paused) start(); }
+      if(rain !== raining){
+        raining = rain;
+        showRegular(rain);
+      }
+      if(track === 0 || rain) stop();
+      else if(!audio.paused) start();
     }
 
     var sky = make('xmas-sky');
@@ -3163,7 +3173,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           if(c.parentNode) c.parentNode.removeChild(c);
           flying = false;
           // out again from somewhere else before long, for as long as the music plays
-          if(!audio.paused && !raining) scheduleFlight(7000 + Math.random() * 7000);
+          if(!audio.paused && track !== 0 && !raining) scheduleFlight(7000 + Math.random() * 7000);
           return;
         }
         requestAnimationFrame(frame);
@@ -3173,12 +3183,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function scheduleFlight(delay){
       nextFlight = setTimeout(function(){
         nextFlight = null;
-        if(!audio.paused && !raining) fly();
+        if(!audio.paused && track !== 0 && !raining) fly();
       }, delay);
     }
 
     function start(){
-      if(raining) return;                // the regular track's turn: its own scene
+      if(track === 0 || raining) return;
       clearTimeout(idleTimer);
       snow.classList.remove('is-idle');
       snow.classList.add('is-on');
@@ -5615,6 +5625,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 <script src="wind-journey.js?v=20261231" defer></script>
 <!-- /YU 水映心籤 -->
-<script src="music-ink.js?v=20261231"></script>
+<script src="music-ink.js?v=20261231-2"></script>
 </body>
 </html>

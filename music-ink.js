@@ -9,7 +9,6 @@
   function seeded(n) {
     return () => (n = (Math.imul(1664525, n) + 1013904223) >>> 0) / 4294967296
   }
-  root.classList.add('yu-firework-season')
   function paint() {
     const cv = document.createElement('canvas')
     cv.width = cv.height = 384
@@ -128,7 +127,7 @@
   button.prepend(icon)
   icon.style.backgroundImage = 'url(' + paint() + ')'
   button.dataset.model = 'A'
-  // 依實際播放狀態開關。原播放清單會在換曲時攔截曲間的 pause。
+  // 換曲先清除火花，只有小企鵝的 playing 事件能重新點亮。
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)')
   const paper = document.createElement('canvas')
   paper.id = 'yuEmbers'
@@ -325,7 +324,13 @@
     c.globalAlpha = 1
   }
   function sync() {
-    const on = playing && !quiet.matches && !document.hidden && sky && !root.classList.contains('yu-flying')
+    const on =
+      root.dataset.musicScene === 'kuro' &&
+      playing &&
+      !quiet.matches &&
+      !document.hidden &&
+      sky &&
+      !root.classList.contains('yu-flying')
     root.classList.toggle('yu-embers-on', on)
     if (on && !id) {
       when = age = 0
@@ -342,7 +347,7 @@
     playing = true
     sync()
   })
-  for (const type of ['pause', 'ended', 'error'])
+  for (const type of ['yu-trackchange', 'pause', 'ended', 'error'])
     audio.addEventListener(type, () => {
       playing = false
       sync()

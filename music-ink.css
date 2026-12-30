@@ -69,19 +69,19 @@
 html.yu-embers-on #yuEmbers {
   display: block;
 }
-html.yu-firework-season .site-bg .xmas-flight {
+html[data-music-scene='kuro'] .site-bg .xmas-flight {
   visibility: hidden;
 }
-html.yu-firework-season .site-bg .sun-glow,
-html.yu-firework-season .site-bg .snow-layer,
-html.yu-firework-season .site-bg .birds-layer,
-html.yu-firework-season .site-bg .xmas-sky,
-html.yu-firework-season .site-bg .rain-layer,
-html.yu-firework-season .site-bg .rainbow-layer,
-html.yu-firework-season .lens-rain {
+html[data-music-scene='kuro'] .site-bg .sun-glow,
+html[data-music-scene='kuro'] .site-bg .snow-layer,
+html[data-music-scene='kuro'] .site-bg .birds-layer,
+html[data-music-scene='kuro'] .site-bg .xmas-sky,
+html[data-music-scene='kuro'] .site-bg .rain-layer,
+html[data-music-scene='kuro'] .site-bg .rainbow-layer,
+html[data-music-scene='kuro'] .lens-rain {
   display: none;
 }
-html.yu-firework-season .site-bg::after {
+html[data-music-scene='kuro'] .site-bg::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -99,4 +99,9 @@ html.yu-embers-on .site-bg::after {
   #musicBtn[data-model] .yu-music-art {
     transition: none;
   }
+}
+
+html[data-music-scene='rain'] .xmas-flight {
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
 }
