@@ -632,7 +632,7 @@ function gtag_report_conversion(url) {
   .promo-off{margin-left:8px; font-size:14px; color:var(--accent-deep); font-variant-numeric:tabular-nums; white-space:nowrap;}
   .promo-perks-note{margin-top:12px; font-size:13px; letter-spacing:0.04em; color:var(--accent-deep);}
   .promo-perks-note .en{display:block; margin-top:2px; font-size:12px; letter-spacing:0.08em; color:var(--ink-soft);}
-  /* 聖誕動畫 (2026-12): a card under the price box with the video and the
+  /* Seasonal films: cards under the price box with a video and the
      owner's December note. Only the poster loads with the page; YouTube's
      player goes in on the first tap (see the script after #promo). */
   .promo-video{
@@ -653,6 +653,17 @@ function gtag_report_conversion(url) {
     overflow:hidden;
     background:#1d1b18;
   }
+  .promo-video-vertical .promo-video-frame{
+    aspect-ratio:9/16;
+    width:min(100%, 328px);
+    margin:16px auto 0;
+  }
+  .promo-video-vertical .promo-video-text{letter-spacing:.035em; text-wrap:balance;}
+  .promo-video-vertical .promo-video-label span{white-space:nowrap;}
+  @media (max-width:365px){
+    .promo-video-vertical .promo-video-label{font-size:12px; letter-spacing:.105em;}
+  }
+  #new-year-film{scroll-margin-top:62px;}
   .promo-video-frame iframe,
   .promo-video-play,
   .promo-video-play img{position:absolute; inset:0; width:100%; height:100%; border:0;}
@@ -3539,11 +3550,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="promo-perks-note">可疊加使用<span class="en" lang="en">NT$100 off each · stackable</span></div>
       </div>
     </div>
+      <div class="promo-video promo-video-vertical" id="new-year-film">
+        <h3 class="promo-video-label">2027 賀年動畫　<span lang="en">NEW YEAR FILM</span></h3>
+        <div class="promo-video-frame">
+          <button type="button" class="promo-video-play" data-yt="oC6z64NRXc8" data-title="往你這邊，挪一點" aria-label="播放影片：往你這邊，挪一點">
+            <img src="yu-new-year-2027.webp" alt="" width="720" height="1280" loading="lazy" decoding="async">
+            <span class="promo-video-icon" aria-hidden="true">播放影片</span>
+          </button>
+        </div>
+        <div class="promo-video-text">
+          <p><span>2026 的最後一天，</span><span>風和日麗。☀️</span><br><span>把今天的溫暖，</span><span>帶進嶄新的一年。</span></p>
+          <p><span>願你肩上有春光，</span><span>心中有暖陽。</span><br>身心自在，萬事順遂！</p>
+          <p>2027 新年快樂！</p>
+          <p><span lang="en">YU Body Studio</span>｜木柵按摩</p>
+        </div>
+      </div>
+
       <!-- 聖誕動畫 (2026-12). data-yt = the YouTube video id. -->
       <div class="promo-video">
         <h3 class="promo-video-label">聖誕動畫　<span lang="en">CHRISTMAS FILM</span></h3>
         <div class="promo-video-frame">
-          <button type="button" class="promo-video-play" data-yt="3sNk554sY-8" aria-label="播放影片：小黑的十二月大冒險">
+          <button type="button" class="promo-video-play" data-yt="3sNk554sY-8" data-title="小黑的十二月大冒險" aria-label="播放影片：小黑的十二月大冒險">
             <img src="kuro-xmas.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
             <span class="promo-video-icon" aria-hidden="true">播放影片</span>
           </button>
@@ -3598,28 +3625,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
   })();
   (function(){
-    // 聖誕動畫: the first tap swaps the poster for YouTube's player
-    // (youtube-nocookie, autoplay) and pauses the background music so the
-    // two don't play over each other (#musicBtn follows the audio's own
-    // pause event). The iframe asks for a referrer itself: the site-wide
-    // Referrer-Policy is same-origin, and YouTube refuses to play embeds
-    // that arrive without one. GA4 gets one video_play per tap.
-    var btn = document.querySelector('.promo-video-play');
-    if(!btn) return;
-    btn.addEventListener('click', function(){
-      var id = btn.getAttribute('data-yt');
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
-      f.title = '小黑的十二月大冒險';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      btn.replaceWith(f);
-      var bgm = document.getElementById('bgm');
-      if(bgm && !bgm.paused) bgm.pause();
-      if(typeof gtag === 'function'){
-        gtag('event', 'video_play', { send_to: 'G-6EM0KHESDS', video_id: id });
-      }
+    // Only the chosen film loads a player. Restore the previous poster on switch.
+    var active = null;
+    document.querySelectorAll('.promo-video-play[data-yt]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(active) active.frame.replaceWith(active.poster);
+        var id = btn.getAttribute('data-yt');
+        var f = document.createElement('iframe');
+        f.title = btn.getAttribute('data-title');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        // YouTube requires the origin even with the site's same-origin referrer policy.
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+        var bgm = document.getElementById('bgm');
+        if(bgm && !bgm.paused) bgm.pause();
+        btn.replaceWith(f);
+        active = { frame:f, poster:btn };
+        if(typeof gtag === 'function'){
+          gtag('event', 'video_play', { send_to: 'G-6EM0KHESDS', video_id: id });
+        }
+      });
     });
   })();
 </script>
