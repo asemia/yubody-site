@@ -2703,7 +2703,8 @@
   let scene = 1,
     sceneDay = -1,
     lightFrom = 0,
-    lampWash
+    lampWash,
+    lampShade
   function selectScene(day, next) {
     sceneDay = day
     scene = next
@@ -2778,6 +2779,16 @@
         m.stroke()
       }
       lampWash = m.canvas
+      const shade = sheet(64, 64)
+      shade.translate(32, 32)
+      shade.scale(0.89, 1)
+      const shadow = shade.createRadialGradient(0, 0, 0, 0, 0, 31)
+      shadow.addColorStop(0, '#723708')
+      shadow.addColorStop(0.55, '#863c09db')
+      shadow.addColorStop(1, '#93490600')
+      shade.fillStyle = shadow
+      shade.fillRect(-37, -32, 74, 64)
+      lampShade = shade.canvas
     }
     // Use the two actual lantern centres on the painting, including the
     // difference in height between their lintels, through the camera move.
@@ -2785,10 +2796,25 @@
     c.translate(cx, top)
     c.scale(size / 980, size / 980)
     const amount = c.globalAlpha * rise * 0.49
+    // A passing breeze reaches the second lantern slightly later. Each
+    // flame also has its own irregular pulse. The paper shade stays fixed.
+    const t = (clock - lightFrom) / 1000
     function illuminate(x, y, r, phase) {
-      const air = reduced.matches ? 0 : 0.037 * S(now * 1.58 + phase) + 0.023 * C(now * 0.73 + 0.4 * phase)
-      c.globalAlpha = amount * (0.92 + air)
+      let dip = 0
+      if (!reduced.matches) {
+        const gust = (0.5 + 0.5 * S(1.56 * t - 0.27 * phase + 0.64 * S(0.94 * t))) ** 7
+        const slow = 0.5 + 0.5 * S(4.1 * t + phase + 0.92 * S(2.7 * t - 2 * phase))
+        const fine = 0.5 + 0.5 * S(8.56 * t - 1.25 * phase + 0.64 * C(3.66 * t + phase))
+        dip = 0.46 * gust + 0.38 * slow ** 2 + 0.16 * fine
+      }
+      c.globalAlpha = amount * (reduced.matches ? 0.92 : 1 - 0.36 * dip)
       c.drawImage(lampWash, x - r, y - r * 1.06, 2 * r, 2.12 * r)
+      // The unlit painting is white. Darken only the wick area on the
+      // downbeat or the lantern would turn whiter as the glow faded.
+      if (dip > 0) {
+        c.globalAlpha = amount * 0.79 * dip
+        c.drawImage(lampShade, x - r * 0.32, y - r * 0.32, r * 0.64, r * 0.64)
+      }
     }
     illuminate(-6.85, 193.6, 55, 0)
     illuminate(180.55, 204.72, 52, 1.96)
