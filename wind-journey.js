@@ -4206,8 +4206,8 @@
       y = h + 0.14 * z
     const flutter = 0.042 * S(1.37 * t) + 0.018 * S(t * 3.9) + speed * 0.044 * S(t * 8.1)
     const clear = ease((rainAge() - 6.5) / 3.6)
-    const a = mix(-0.135 + flutter + 0.19 * clear, -0.067, lowerLeaf) - 0.28 * S(P * lowerLeaf)
-    const initialX = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear
+    const a = mix(-0.135 + flutter + 0.19 * clear + 0.38 * j.tip, -0.067, lowerLeaf) - 0.28 * S(P * lowerLeaf)
+    const initialX = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear + 10.8 * j.tip
     const initialY = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
     const angle = mix(Math.atan2(initialX - x, y - initialY), -1.43, lowerLeaf)
     const length = mix(Math.hypot(initialX - x, initialY - y), 39.6, lowerLeaf)
@@ -4235,6 +4235,7 @@
     c.restore()
     c.translate(u, v)
     c.rotate(a)
+    c.scale(1, 1 - 0.25 * j.tip)
     c.drawImage(rainLeaf, -32, -12, 64, 24)
     if (!reduced.matches) {
       const fall = (t * 0.61) % 1
@@ -4332,14 +4333,16 @@
   }
 
   let mistSpectrum
+  const sunCenterX = () => W * mix(0.247, 0.123, ease((W - 275) / 670))
+  const sunCenterY = (top) => max(35, top + 13)
   function breakInClouds(age, top, size, opacity) {
     const sunlight = ease((age - 6.6) / 3.55)
     if (!sunlight) return
     const bow = ease((age - 8.85) / 3.74)
     const t = reduced.matches ? 0 : now
     const value = c.globalAlpha * opacity
-    const sunX = W * mix(0.247, 0.123, ease((W - 275) / 670))
-    const sunY = max(35, top + 13) + 5 * (1 - sunlight)
+    const sunX = sunCenterX()
+    const sunY = sunCenterY(top) + 5 * (1 - sunlight)
     const radius = min(17, max(10.3, W * 0.031))
     c.save()
     c.translate(sunX, sunY)
@@ -4508,8 +4511,8 @@
   // Only the fifth arrival needs the silent 6 × 6 strip from the studio's
   // New Year film. It must never hold up the bell or the draw.
   let memoryStrip,
-    dreamMask,
-    dreamHaze,
+    dreamInk,
+    paperPass,
     dreamFrame,
     dreamSample = -1,
     usePoster = false
@@ -4531,88 +4534,164 @@
     }
   }
 
-  // Overlapping washes make a broken, feathered edge like ink in wet paper.
-  // Both mattes are made once. Only the small centre changes during the shot.
-  function memoryWash(halo) {
-    const m = sheet(288, 328)
-    m.translate(144, 164)
-    const wash = m.createRadialGradient(0, 0, 0, 0, 0, 1)
-    wash.addColorStop(0, '#fffdf7')
-    wash.addColorStop(halo ? 0.44 : 0.58, halo ? '#fffdf6dd' : '#fffdf7f4')
-    wash.addColorStop(0.82, halo ? '#fff7dc57' : '#fff9e996')
-    wash.addColorStop(1, '#fffef000')
-    m.fillStyle = wash
-    for (const [x, y, w, h] of [
-      [-31, -55, 76, 72],
-      [17, -57, 65, 61],
-      [49, 2, 59, 76],
-      [-46, 23, 62, 69],
-      [14, 49, 74, 73],
-      [-6, -2, 87, 101],
-    ]) {
-      m.save()
-      m.translate(x, y)
-      m.scale(w + (halo ? 29 : 0), h + (halo ? 29 : 0))
-      m.fillRect(-1, -1, 2, 2)
-      m.restore()
+  // The paper takes the ink at different speeds along its fibres. Bake
+  // the grain once at half resolution, without reading the courtyard back.
+  function* dreamPaper() {
+    let seed = 27667
+    const noise = Float32Array.from({ length: 4096 }, () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 1073741824 - 1
+    })
+    function grain(x, y) {
+      const a = Math.floor(x),
+        b = Math.floor(y)
+      const u = x - a,
+        v = y - b
+      const i = (a + 64 * b) & 4095
+      return mix(
+        mix(noise[i], noise[(i + 1) & 4095], u),
+        mix(noise[(i + 64) & 4095], noise[(i + 65) & 4095], u),
+        v,
+      )
     }
-    return m.canvas
+    function fibre(x, y) {
+      const curl = grain(x * 0.76, y * 0.64)
+      x += 0.62 * grain(y + 18, x)
+      y += 0.78 * curl
+      return (
+        0.46 * grain(x, y) +
+        0.28 * grain(x * 2.1 + 33, y * 2.45) +
+        0.17 * grain(x * 4.4, y * 5.5) +
+        0.12 * grain(x * 9.1, y * 11.3)
+      )
+    }
+    const wisp = sheet(180, 84)
+    const vapor = wisp.createImageData(180, 84)
+    for (let y = 0, i = 0; y < 84; y++) {
+      if (y && y % 12 === 0) yield
+      for (let x = 0; x < 180; x++, i += 4) {
+        const n = fibre(x * 0.032, y * 0.081)
+        const cross = (y - 43) / 39 + 0.27 * grain(x * 0.017, 17)
+        const w = ease(1 - ((x - 90) / 90) ** 2 - cross ** 2)
+        vapor.data[i] = 255
+        vapor.data[i + 1] = 253
+        vapor.data[i + 2] = 246
+        vapor.data[i + 3] = 255 * w * cl(0.52 + n * 1.06)
+      }
+    }
+    wisp.putImageData(vapor, 0, 0)
+    const mask = sheet(108, 128)
+    const pixels = mask.createImageData(108, 128)
+    const spread = new Float32Array(108 * 128)
+    const dry = new Float32Array(spread.length)
+    const density = new Uint8ClampedArray(spread.length)
+    for (let y = 0, i = 0; y < 128; y++) {
+      if (y % 10 === 0) yield
+      for (let x = 0; x < 108; x++, i++) {
+        const u = (x - 53) / 54,
+          v = (y - 65) / 64
+        const n = fibre(x * 0.094 + 4, y * 0.147 + 7)
+        const wash = fibre(x * 0.037, y * 0.052)
+        // Separate pools for the canopy and the two faces. A dry corner
+        // on either side keeps the outline open to the temple behind it.
+        const faces = Math.hypot(u * 0.91, (v - 0.12) * 1.09)
+        const canopy = Math.hypot((u + 0.34) * 0.85, (v + 0.58) * 1.37) + 0.18
+        const edge = min(faces, canopy) + 0.39 * n + 0.23 * wash
+        const bounds = ease(min(x, 107 - x, y * 1.4, (127 - y) * 0.46) / 12)
+        density[i] = 255 * bounds * ease((1.08 - edge) / 0.54)
+        const cheek = Math.hypot((Math.abs(u + 0.03) - 0.26) * 1.25, v - 0.08)
+        const visible = ease((0.48 - cheek) / 0.29)
+        spread[i] = mix(0.75 * edge + 0.16 * (0.5 - v) + 0.15 * wash, 0.105, visible)
+        dry[i] = mix(0.72 * faces + 0.21 * u - 0.38 * n + 0.28 * wash, 0.1, visible)
+      }
+    }
+    let last = -1
+    function bloom(enter, leave, sample) {
+      if (sample !== last) {
+        const front = enter * 1.48 - 0.23
+        const retreat = 1.62 - leave * 1.62
+        for (let i = 0; i < density.length; i++) {
+          const wet = min(front - spread[i], retreat - dry[i])
+          pixels.data[4 * i + 3] = density[i] * ease(wet * 2.73)
+        }
+        mask.putImageData(pixels, 0, 0)
+        last = sample
+      }
+      return mask.canvas
+    }
+    return { bloom, wisp: wisp.canvas }
   }
 
   function roofDream(age, x, y) {
-    const time = age - 15.18
-    if (time <= 0 || !memoryStrip?.complete || !memoryStrip.naturalWidth) return
-    if (!dreamMask) {
-      dreamMask = memoryWash(false)
-      dreamHaze = memoryWash(true)
+    if (!age || !memoryStrip?.complete || !memoryStrip.naturalWidth) return
+    const time = age - 15.35
+    // Use short batches on the normal fifth-visit frames while it rains.
+    // Finish synchronously if the clock jumped or reduced motion is on.
+    if (!dreamInk) {
+      if (!paperPass) paperPass = dreamPaper()
+      let pass = paperPass.next()
+      if (!pass.done && time <= 0) return
+      while (!pass.done) pass = paperPass.next()
+      dreamInk = pass.value
+      paperPass = null
       dreamFrame = sheet(216, 256)
     }
+    if (time <= 0) return
     const still = reduced.matches
-    const phase = still ? 6 : time % 13.8
-    const fade = 1 - ease((phase - 10.7) / 2.64)
-    if (!fade) return
-    const drift = still ? 0 : S(time * 0.9)
-    const alpha = c.globalAlpha * fade
+    const phase = still ? 8 : time % 17.8
+    const enter = cl((phase - 0.9) / 4.92)
+    const leave = cl((phase - 10.2) / 5.6)
+    const mist = ease(phase / 2.7) * (1 - ease((phase - 13.1) / 4.38))
+    if (!mist) return
+    const drift = still ? 0 : S(time * 0.57)
+    const alpha = c.globalAlpha
     const wide = ease((gateSize() - 650) / 146)
+    const tint = ease(enter * 1.4) * (1 - ease(leave * 1.06))
     c.save()
     c.translate(x, y)
-    for (let i = 0; i < 3; i++) {
-      const reveal = ease((phase - 0.36 * i) / 0.82)
-      if (!reveal) continue
-      const r = (3.1 + 1.88 * i) * reveal
-      c.globalAlpha = alpha * reveal * (0.88 - 0.08 * i)
-      const dx = 9 + i * 8.35 + drift * (1 + i)
-      const dy = -13 - i * 11.38 - 3.2 * reveal + drift * 1.76
-      c.drawImage(dreamHaze, dx - 1.48 * r, dy - 1.44 * r, 3.1 * r, 2.8 * r)
+    // A strand of mist rises from the sleeper, then thins out along the eaves.
+    function wisp(dx, dy, w, h, opacity, angle) {
+      c.save()
+      c.translate(dx, dy)
+      c.rotate(angle)
+      c.globalAlpha = alpha * mist * opacity
+      c.drawImage(dreamInk.wisp, -w / 2, -h / 2, w, h)
+      c.restore()
     }
-    const appear = ease((phase - 0.84) / 1.67)
-    if (appear) {
-      const frame = usePoster ? 0 : min(35, max(0, (phase - 1.42) * 8.75))
+    wisp(21 + 4 * drift, -30 - 7 * enter, 89, 21, 0.69, -0.79 + 0.14 * drift)
+    wisp(37 - 6 * drift, -44 - 6 * enter, 113, 33, 0.6, -0.48)
+    c.translate(69 + 2.15 * drift + 5 * leave, -94 - 11 * enter + 10 * wide - 6 * leave)
+    const scale = 0.68 - 0.06 * wide
+    c.scale(scale, scale)
+    const spread = 20 * drift + 52 * leave
+    wisp(6 + spread, -41, 380, 162, 0.66, -0.21)
+    wisp(-18 - spread * 0.49, 27, 339, 186, 0.75, 0.18)
+    if (tint > 0) {
+      const frame = usePoster ? 0 : min(35, max(0, (phase - 3.63) * 7.42))
       const a = Math.floor(frame)
       const m = dreamFrame
       function expose(i, opacity) {
         m.globalAlpha = opacity
         m.drawImage(memoryStrip, (i % 6) * 216, Math.floor(i / 6) * 256, 216, 256, 0, 0, 216, 256)
       }
-      if (dreamSample !== frame) {
+      const edge = Math.round((enter + leave) * 128)
+      const sample = frame + 64 * edge
+      if (sample !== dreamSample) {
         if (usePoster) m.drawImage(memoryStrip, 0, 218, 720, 854, 0, 0, 216, 256)
         else expose(a, 1)
         if (frame > a) expose(a + 1, frame - a)
         m.globalAlpha = 1
         m.globalCompositeOperation = 'destination-in'
-        m.drawImage(dreamMask, -36, -36)
+        m.drawImage(dreamInk.bloom(enter, leave, edge), 0, 0, 216, 256)
         m.globalCompositeOperation = 'source-over'
-        dreamSample = frame
+        dreamSample = sample
       }
-      // Leave room for both lanterns and for the slate at the base of the eaves.
-      c.translate(69 + 2.25 * drift, -97 - 8 * appear + 10 * wide + 2.24 * C(0.73 * time))
-      const scale = (0.644 - 0.052 * wide) * (0.9 + 0.1 * appear)
-      c.scale(scale, scale)
-      c.globalAlpha = alpha * appear * 0.79
-      c.drawImage(dreamHaze, -144, -164)
-      c.globalAlpha = alpha * appear * 0.96
+      c.globalAlpha = alpha * tint * 0.96
       c.drawImage(m.canvas, -108, -128)
     }
+    // A different front passes across the memory on the way out.
+    wisp(-68 + 76 * enter + spread, 78 - 50 * leave, 323, 87, 0.86, -0.16)
+    wisp(69 - 48 * enter - spread, -102 + 90 * leave, 289, 74, 0.68 - 0.52 * tint, 0.07)
     c.restore()
   }
 
@@ -4621,13 +4700,28 @@
   function seatedDoll(cx, top, size, opacity = 1) {
     if (opacity < 0.001) return
     const t = reduced.matches ? 2 : (clock - launch) / 1000
+    // Eyes catch the light first, then the chin follows. Hold the gaze
+    // through the pause before the hand starts to lower the lotus.
+    const age = rainAge()
+    const glance = ease((age - 7.24) / 0.85) * (1 - ease((age - 10.02) / 0.93))
+    const lift = ease((age - 7.45) / 1.18) * (1 - ease((age - 10.12) / 1.17))
+    const tip = ease((age - 7.26) / 1.32) * (1 - ease((age - 9.83) / 1.04))
+    const dx = cx - sunCenterX()
+    const dy = top + (size * 295) / 980 - sunCenterY(top)
+    const elevation = Math.atan2(dy, dx)
+    const lookUp = S(elevation)
+    const lookLeft = C(elevation)
     const breathe = S(t * 1.61),
-      sway = 0.86 * S(t * 0.87) + 0.33 * S(1.62 * t)
+      sway = (0.86 * S(t * 0.87) + 0.33 * S(1.62 * t)) * (1 - 0.82 * lift) - 0.88 * lift
     const nod = 0.18 + 0.076 * breathe + 0.16 * S(t * 0.7) ** 8
     const j = {
       hip: [0, -3, 0],
       sh: [sway, -18.88 - 0.47 * breathe, -1.1],
-      head: [sway * 1.72, -30.46 - 0.57 * breathe, 1.83],
+      head: [
+        sway * 1.72 - 1.42 * lift * lookLeft,
+        -30.46 - 0.57 * breathe - lift * (1.1 + 1.24 * lookUp),
+        1.83 - 2.1 * lift,
+      ],
     }
     // Footfalls follow the distance along the tiles. The hands take the
     // weight just before the hips settle and the feet drop over the eave.
@@ -4666,7 +4760,6 @@
       c.fillRect(-1, -1, 2, 2)
       c.restore()
     }
-    const age = rainAge()
     const rest = ease((age - 12.34) / 2.62)
     contact(1, 0, 18, 3.13)
     for (const dir of [-1, 1]) {
@@ -4707,8 +4800,8 @@
     const shoulder = j.shL
     const swing = S(phase + 0.35) * speed
     const hand = [
-      shoulder[0] - 10.4 + 0.52 * S(1.37 * t) + 0.72 * swing,
-      shoulder[1] + 1.26 - 0.52 * S(t * 1.37) - 0.64 * speed * C(phase) + 0.58 * S(sit * P),
+      shoulder[0] - 10.4 + 0.52 * S(1.37 * t) + 0.72 * swing - 2.15 * tip,
+      shoulder[1] + 1.26 - 0.52 * S(t * 1.37) - 0.64 * speed * C(phase) + 0.58 * S(sit * P) - 2.4 * tip,
       shoulder[2] + 9.46 + 0.52 * swing,
     ]
     const upper = 9.76,
@@ -4724,6 +4817,7 @@
     j.elL = shoulder.map((v, i) => v + along * axis[i] + radius * bend[i])
     j.haL = hand
     j.holdsLeaf = true
+    j.tip = tip
     // Set the stalk on the tiles before shifting weight onto the other
     // palm. Keep the leaf anchored while the hips and shoulders roll back.
     const lowerLeaf = ease((age - 10.18) / 1.92)
@@ -4789,7 +4883,9 @@
       }
     }
     if (letGo > 0) shelter(j, t, speed, lowerLeaf, letGo)
-    foldedDoll(c, j, yaw * (1 - rest), nod * (1 - rest) - 0.38 * rest, null, ease((travel - 0.61) / 0.36))
+    const turn = yaw * (1 - rest) - lift * (0.33 + 0.34 * lookLeft)
+    const pitch = nod * (1 - rest) - 0.38 * rest - lift * (0.38 + 0.53 * lookUp)
+    foldedDoll(c, j, turn, pitch, null, ease((travel - 0.61) / 0.36))
     if (!letGo) shelter(j, t, speed, lowerLeaf, letGo)
     if (sit > 0.9 && rest < 1) {
       c.save()
@@ -4804,12 +4900,16 @@
       c.restore()
     }
     c.save()
-    c.translate(j.head[0] + 5.4 * S(yaw) * (1 - rest), j.head[1] + 0.44 + 0.14 * j.head[2] - 1.21 * rest)
-    c.rotate(0.068 * sway * (1 - rest) + 1.15 * rest)
+    c.translate(
+      j.head[0] + 5.4 * S(yaw) * (1 - rest) - (1.4 + 2.6 * lookLeft) * glance,
+      j.head[1] + 0.44 + 0.14 * j.head[2] - 1.21 * rest - (1.46 + 2.65 * lookUp) * glance,
+    )
+    c.rotate(0.068 * sway * (1 - rest) + 1.15 * rest - 0.23 * lift)
     const blink = 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
     for (const d of [-1, 1]) {
-      const x = d * 3.34 * C(0.86 * yaw)
-      if (shut < 0.82) oval(x, 0.29, 1.01, max(0.23, 1.38 * blink * (1 - shut)), '#424242')
+      const x = d * 3.34 * C(0.86 * turn)
+      if (shut < 0.82)
+        oval(x, 0.29, 1.01, max(0.23, 1.38 * blink * (1 - shut) * (1 - 0.14 * lift)), '#424242')
       if (shut > 0.48) {
         c.beginPath()
         c.moveTo(x - 1.2, 0.14)
