@@ -2793,6 +2793,7 @@
       selectScene(day, sceneFor(value))
       if (scene === 3) roofStart = clock
       if (scene === 4) bathStart = clock
+      if (scene === 5) loadMemory()
     }
     if (navigator.locks?.request) navigator.locks.request(visitsKey, count).catch(count)
     else count()
@@ -4209,7 +4210,7 @@
     const initialX = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear
     const initialY = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
     const angle = mix(Math.atan2(initialX - x, y - initialY), -1.43, lowerLeaf)
-    const length = mix(Math.hypot(initialX - x, initialY - y), 36, lowerLeaf)
+    const length = mix(Math.hypot(initialX - x, initialY - y), 39.6, lowerLeaf)
     const u = x + S(angle) * length,
       v = y - C(angle) * length
     c.save()
@@ -4247,11 +4248,89 @@
     c.restore()
   }
 
-  // Thin rain across the courtyard, sheltered under the board. Batch
-  // strokes by distance. The surface rings are confined to the pool.
-  let drops
   // The clock starts on arrival and never wraps within this visit.
-  const rainAge = () => (stage === 1 ? 0 : reduced.matches ? 16 : max(0, (clock - lightFrom) / 1000))
+  const rainAge = () => (stage === 1 ? 0 : reduced.matches ? 22 : max(0, (clock - lightFrom) / 1000))
+
+  // A single feathered shaft, fanned out by the changing breaks between
+  // branches. The middle band reaches the sleeper on every aspect ratio.
+  let sunRay, tileLight
+  const beams = [
+    [-0.47, 0.19, 0.91, 0.38],
+    [-0.31, 0.074, 1.07, 0.69],
+    [-0.226, 0.031, 0.78, 0.41],
+    [-0.065, 0.109, 1.26, 0.88],
+    [0.033, 0.24, 1.31, 0.61],
+    [0.105, 0.04, 1.24, 0.7],
+    [0.26, 0.099, 0.99, 0.47],
+    [0.44, 0.171, 0.82, 0.37],
+  ]
+  function sunlightThroughMist(t, dx, dy, light) {
+    if (!sunRay) {
+      const g = sheet(384, 92)
+      // Build the taper and penumbra in the cached print, never use blur
+      // on the full-resolution courtyard while the visitor is drawing.
+      const tint = g.createLinearGradient(0, 0, 0, 92)
+      for (const [p, color] of [
+        [0, '#fff6d200'],
+        [0.24, '#fff4c940'],
+        [0.46, '#fff4cdb3'],
+        [0.54, '#fffbdeb6'],
+        [0.78, '#ffefbc42'],
+        [1, '#fff4bd00'],
+      ])
+        tint.addColorStop(p, color)
+      g.fillStyle = tint
+      for (let i = 0; i < 384; i++) {
+        const f = i / 384
+        g.setTransform(1, 0, 0, 0.046 + 0.954 * f, i, 46 * 0.954 * (1 - f))
+        g.globalAlpha = (1 - ease((f - 0.31) / 0.69)) * (0.98 - f * 0.19)
+        g.fillRect(0, 0, 1, 92)
+      }
+      sunRay = g.canvas
+      const tile = sheet(192, 48)
+      tile.scale(96, 24)
+      const wash = tile.createRadialGradient(1, 1, 0, 1, 1, 1)
+      wash.addColorStop(0, '#fff1b8')
+      wash.addColorStop(0.54, '#ffeeb16b')
+      wash.addColorStop(1, '#ffefaa00')
+      tile.fillStyle = wash
+      tile.fillRect(0, 0, 2, 2)
+      tileLight = tile.canvas
+    }
+    const angle = Math.atan2(dy, dx)
+    const distance = Math.hypot(dx, dy)
+    const wind = 0.057 * S(t * 0.63) + 0.021 * S(t * 1.19)
+    c.save()
+    c.rotate(angle)
+    for (let i = 0; i < beams.length; i++) {
+      const [tilt, width, length, opacity] = beams[i]
+      const r = distance * length * 1.19
+      const w = distance * width
+      c.save()
+      c.rotate(tilt + wind + 0.029 * S(t * 0.86 + i * 1.92))
+      c.globalAlpha = light * opacity * (0.79 + 0.21 * C(t * 1.06 + i * 1.17))
+      c.drawImage(sunRay, 0, -w / 2, r, w)
+      c.restore()
+    }
+    // Very fine motes are visible only as they drift through a shaft.
+    if (!reduced.matches)
+      for (let i = 0; i < 21; i++) {
+        const f = (i * 0.618 + t * (0.019 + 0.006 * C(i))) % 1
+        const x = distance * (0.24 + 0.78 * f)
+        const y = x * (0.23 * C(i * 9.7) + 0.05 * S(i + 0.71 * t))
+        const r = 0.49 + 0.59 * S(i * 0.93) ** 2
+        c.globalAlpha = light * S(P * f) * (0.2 + 0.76 * S(i + t * 1.28) ** 4)
+        oval(x, y, r, r, '#fffce2')
+      }
+    c.translate(distance, 0)
+    c.rotate(-angle)
+    c.translate(15 * S(0.86 * t) + 4 * C(1.41 * t), -1.4)
+    const w = min(78, distance * 0.226)
+    c.globalAlpha = light * (0.38 + 0.19 * S(0.99 * t))
+    c.drawImage(tileLight, -w, -0.23 * w, 2 * w, 0.46 * w)
+    c.restore()
+  }
+
   let mistSpectrum
   function breakInClouds(age, top, size, opacity) {
     const sunlight = ease((age - 6.6) / 3.55)
@@ -4271,7 +4350,8 @@
       c.fillStyle = wash
       c.fillRect(-r, -r, 2 * r, 2 * r)
     }
-    glow(radius * 9, [
+    sunlightThroughMist(t, W / 2 - sunX, top + (size * 320) / 980 - sunY, value * sunlight)
+    glow(radius * (9 + 0.62 * S(0.82 * t)), [
       [0, '#fffdeced'],
       [0.16, '#ffefbfbe'],
       [0.37, '#ffeab569'],
@@ -4360,6 +4440,8 @@
     }
     c.restore()
   }
+  // Batch rain strokes by distance and confine the rings to the pool.
+  let drops
   function drizzle(top, size, strength = 1) {
     if (scene !== 5 || strength <= 0.001) return
     const age = rainAge()
@@ -4423,6 +4505,117 @@
     c.restore()
   }
 
+  // Only the fifth arrival needs the silent 6 × 6 strip from the studio's
+  // New Year film. It must never hold up the bell or the draw.
+  let memoryStrip,
+    dreamMask,
+    dreamHaze,
+    dreamFrame,
+    dreamSample = -1,
+    usePoster = false
+  function loadMemory() {
+    if (memoryStrip) return
+    memoryStrip = new Image()
+    memoryStrip.decoding = 'async'
+    // The already published poster also serves reduced motion and a
+    // failed strip request. Neither path starts a second clock.
+    const poster = () => {
+      memoryStrip.onerror = null
+      usePoster = true
+      memoryStrip.src = 'yu-new-year-2027.webp'
+    }
+    if (reduced.matches) poster()
+    else {
+      memoryStrip.onerror = poster
+      memoryStrip.src = 'wind-dream.webp'
+    }
+  }
+
+  // Overlapping washes make a broken, feathered edge like ink in wet paper.
+  // Both mattes are made once. Only the small centre changes during the shot.
+  function memoryWash(halo) {
+    const m = sheet(288, 328)
+    m.translate(144, 164)
+    const wash = m.createRadialGradient(0, 0, 0, 0, 0, 1)
+    wash.addColorStop(0, '#fffdf7')
+    wash.addColorStop(halo ? 0.44 : 0.58, halo ? '#fffdf6dd' : '#fffdf7f4')
+    wash.addColorStop(0.82, halo ? '#fff7dc57' : '#fff9e996')
+    wash.addColorStop(1, '#fffef000')
+    m.fillStyle = wash
+    for (const [x, y, w, h] of [
+      [-31, -55, 76, 72],
+      [17, -57, 65, 61],
+      [49, 2, 59, 76],
+      [-46, 23, 62, 69],
+      [14, 49, 74, 73],
+      [-6, -2, 87, 101],
+    ]) {
+      m.save()
+      m.translate(x, y)
+      m.scale(w + (halo ? 29 : 0), h + (halo ? 29 : 0))
+      m.fillRect(-1, -1, 2, 2)
+      m.restore()
+    }
+    return m.canvas
+  }
+
+  function roofDream(age, x, y) {
+    const time = age - 15.18
+    if (time <= 0 || !memoryStrip?.complete || !memoryStrip.naturalWidth) return
+    if (!dreamMask) {
+      dreamMask = memoryWash(false)
+      dreamHaze = memoryWash(true)
+      dreamFrame = sheet(216, 256)
+    }
+    const still = reduced.matches
+    const phase = still ? 6 : time % 13.8
+    const fade = 1 - ease((phase - 10.7) / 2.64)
+    if (!fade) return
+    const drift = still ? 0 : S(time * 0.9)
+    const alpha = c.globalAlpha * fade
+    const wide = ease((gateSize() - 650) / 146)
+    c.save()
+    c.translate(x, y)
+    for (let i = 0; i < 3; i++) {
+      const reveal = ease((phase - 0.36 * i) / 0.82)
+      if (!reveal) continue
+      const r = (3.1 + 1.88 * i) * reveal
+      c.globalAlpha = alpha * reveal * (0.88 - 0.08 * i)
+      const dx = 9 + i * 8.35 + drift * (1 + i)
+      const dy = -13 - i * 11.38 - 3.2 * reveal + drift * 1.76
+      c.drawImage(dreamHaze, dx - 1.48 * r, dy - 1.44 * r, 3.1 * r, 2.8 * r)
+    }
+    const appear = ease((phase - 0.84) / 1.67)
+    if (appear) {
+      const frame = usePoster ? 0 : min(35, max(0, (phase - 1.42) * 8.75))
+      const a = Math.floor(frame)
+      const m = dreamFrame
+      function expose(i, opacity) {
+        m.globalAlpha = opacity
+        m.drawImage(memoryStrip, (i % 6) * 216, Math.floor(i / 6) * 256, 216, 256, 0, 0, 216, 256)
+      }
+      if (dreamSample !== frame) {
+        if (usePoster) m.drawImage(memoryStrip, 0, 218, 720, 854, 0, 0, 216, 256)
+        else expose(a, 1)
+        if (frame > a) expose(a + 1, frame - a)
+        m.globalAlpha = 1
+        m.globalCompositeOperation = 'destination-in'
+        m.drawImage(dreamMask, -36, -36)
+        m.globalCompositeOperation = 'source-over'
+        dreamSample = frame
+      }
+      // Leave room for both lanterns and for the slate at the base of the eaves.
+      c.translate(69 + 2.25 * drift, -97 - 8 * appear + 10 * wide + 2.24 * C(0.73 * time))
+      const scale = (0.644 - 0.052 * wide) * (0.9 + 0.1 * appear)
+      c.scale(scale, scale)
+      c.globalAlpha = alpha * appear * 0.79
+      c.drawImage(dreamHaze, -144, -164)
+      c.globalAlpha = alpha * appear * 0.96
+      c.drawImage(m.canvas, -108, -128)
+    }
+    c.restore()
+  }
+
   // Face the visitor. The right hand is on screen left and holds the
   // stem, while the other palm takes the weight on the wet tiles.
   function seatedDoll(cx, top, size, opacity = 1) {
@@ -4473,6 +4666,8 @@
       c.fillRect(-1, -1, 2, 2)
       c.restore()
     }
+    const age = rainAge()
+    const rest = ease((age - 12.34) / 2.62)
     contact(1, 0, 18, 3.13)
     for (const dir of [-1, 1]) {
       const k = dir < 0 ? 'L' : 'R'
@@ -4501,9 +4696,10 @@
           ease(sit / 0.87),
         )
       }
-      if (sit > 0) {
-        if (dir > 0) contact(14.87 * dir, 1.17, 5.1 * sit, 1.69)
-        contact(dir * 4.52, 6, 4.07 * sit, 7.94 * sit)
+      if (sit > 0 && rest < 1) {
+        const seated = sit * (1 - rest)
+        if (dir > 0) contact(14.87 * dir, 1.17, 5.1 * seated, 1.69)
+        contact(dir * 4.52, 6, 4.07 * seated, 7.94 * seated)
       }
     }
     // Pose the grip before drawing the arm. Both segments keep their
@@ -4530,10 +4726,8 @@
     j.holdsLeaf = true
     // Set the stalk on the tiles before shifting weight onto the other
     // palm. Keep the leaf anchored while the hips and shoulders roll back.
-    const age = rainAge()
     const lowerLeaf = ease((age - 10.18) / 1.92)
     const letGo = ease((age - 12.03) / 0.66)
-    const rest = ease((age - 12.34) / 2.62)
     const settle = ease((age - 14.18) / 1.21)
     const shut = ease((age - 14.55) / 0.74)
     const move = (key, target, p) => {
@@ -4544,30 +4738,54 @@
       move('elL', [-15.3, -10.88, 1], lowerLeaf)
       contact(-45, -0.46, 32 * lowerLeaf, 3.2 * lowerLeaf)
       if (letGo > 0) {
-        const arc = rest * 1.48
-        const hx = -2.4 * rest,
-          hy = -3 - 2.8 * rest
-        const sx = hx + 16 * S(arc),
-          sy = hy - (15.9 + 0.33 * breathe) * C(arc) + 0.32 * breathe * rest
-        const tilt = arc - 0.13 * S(P * rest)
+        // The planted left hand takes the weight first. The spine pivots
+        // over the pelvis, then the cheek settles into the folded arm.
+        const arc = 1.535 * rest - 0.085 * S(P * rest)
+        const rise = S(arc)
+        const hx = 0.55 * rest
+        const hy = -3 - 2.55 * rise
+        const sx = hx + 15.75 * rise
+        const sy = hy - (15.8 + 0.33 * breathe) * C(arc) - 0.24 * rest * breathe
+        const tilt = arc - 0.23 * S(P * rest)
+        const headY = sy - 11.65 * C(tilt)
         move('hip', [hx, hy, 0], rest)
         move('sh', [sx, sy, -1.1], letGo)
-        move('head', [sx + 11.7 * S(tilt), sy - 11.7 * C(tilt) - 1.72 * settle, 1.23], letGo)
+        move('head', [sx + 11.7 * S(tilt), mix(headY, -10.12, settle), 0.8], letGo)
         for (const dir of [-1, 1]) {
           const side = dir < 0 ? 'L' : 'R'
-          const reach = ease((age - 12.36 - (dir + 1) * 0.22) / 2.4)
-          move('sh' + side, [sx + 5.4 * dir * C(arc), sy - 3.8 * dir * S(arc), -4.6 * dir], letGo)
-          move('hip' + side, [hx, hy - 2.6 * dir, -3 * dir], reach)
-          move('kn' + side, [-11.6 + dir, -5 - 5.5 * dir - 4.3 * S(P * reach), -3.4 * dir], reach)
-          move('an' + side, [-21, -3.8 - 2.1 * dir, 1 - 3 * dir], reach)
-          move('to' + side, [-25, -4 - 3.4 * dir, 2 - 3 * dir], reach)
+          move(
+            'sh' + side,
+            [sx + dir * (5.7 * C(arc) + 0.56 * rise), sy + 3.47 * dir * rise, -4.3 * dir * rise],
+            letGo,
+          )
+          move('hip' + side, [hx + 3.6 * dir * C(arc), hy + 2.3 * dir * rise, dir * rise], letGo)
         }
-        move('elL', [-10 + 16 * rest, -11 + 9.1 * rest, 5], letGo)
-        move('haL', [-11 + 9 * rest, -3 - 5 * S(P * rest) + 0.88 * rest, 6], letGo)
-        move('elR', [16.2 + 3 * rest, -5 - 4 * rest, -4], rest)
-        move('haR', [22, -5.1, -5], rest)
-        contact(3, 0, 35 * rest, 3.5 * rest)
-        contact(25, -0.5, 13 * rest, 2.8 * rest)
+        // The upper leg finds a tile. The left knee remains over the lip;
+        // gravity carries the shin and then the tip of the foot past it.
+        const stretch = ease((age - 12.38) / 2.36)
+        const drape = ease((age - 13.17) / 2.27)
+        const relax = ease((age - 14.36) / 1.68)
+        const ankleSwing = 1.12 * S(P * relax) - 0.29 * S(1.46 * t) * relax
+        move('knL', [-9.61, -7.5 - 4 * S(P * stretch), -2.1], stretch)
+        move('anL', [-18.2, -2.71 - 7.1 * S(P * stretch), -1.9], stretch)
+        move('toL', [-22.62, -2.02 - 7.3 * S(P * stretch), -1.3], stretch)
+        move('knR', [-8.33, -0.96, 5.6], drape)
+        move('anR', [-16.64 + 5.94 * relax + ankleSwing, 7.22 - 3.8 * S(P * drape), 7.9], drape)
+        move(
+          'toR',
+          [-20.97 + 6.41 * relax + 1.36 * ankleSwing, 7.75 + 1.65 * relax - 3.3 * S(P * drape), 8.1],
+          drape,
+        )
+        const fold = ease((age - 12.51) / 2.35)
+        move('elL', [sx - 8.1, sy - 0.2 + 6.48 * C(arc), 6], letGo)
+        move('haL', [-11 + 14.17 * fold, -3.4 - 11.7 * S(P * fold) - 4.4 * fold - 0.28 * breathe, 7], letGo)
+        const forearm = ease((age - 13.03) / 1.98)
+        move('elR', [12.8 + 10.67 * rise, -10.02 + 8.3 * rise, -2], letGo)
+        move('haR', [14.6 + 17.02 * forearm, -1.27 - 0.89 * forearm, -2.7], letGo)
+        contact(2.1, 0.4, 35 * rise, 3.26 * rise)
+        contact(27.4, -0.3, 13.7 * rise, 2.5 * rise)
+        contact(-19, -0.16, 7.33 * stretch, 1.91 * stretch)
+        contact(-10.6, 6.3, 4.4 * drape, 9 * drape)
       }
     }
     if (letGo > 0) shelter(j, t, speed, lowerLeaf, letGo)
@@ -4585,8 +4803,9 @@
       c.stroke()
       c.restore()
     }
-    c.translate(j.head[0] + 5.4 * S(yaw) * (1 - rest), j.head[1] + 0.44 + 0.14 * j.head[2] - 2.27 * rest)
-    c.rotate(0.068 * sway * (1 - rest) + 1.26 * rest)
+    c.save()
+    c.translate(j.head[0] + 5.4 * S(yaw) * (1 - rest), j.head[1] + 0.44 + 0.14 * j.head[2] - 1.21 * rest)
+    c.rotate(0.068 * sway * (1 - rest) + 1.15 * rest)
     const blink = 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
     for (const d of [-1, 1]) {
       const x = d * 3.34 * C(0.86 * yaw)
@@ -4601,6 +4820,8 @@
         c.stroke()
       }
     }
+    c.restore()
+    roofDream(age, j.head[0], j.head[1])
     c.restore()
   }
   // The messenger replaces the gate figure only on the third visit.
