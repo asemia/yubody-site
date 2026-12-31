@@ -455,6 +455,7 @@
         c.restore()
         breezeTrees(W / 2, 300 - 0.5 * w, w)
         lanterns(W / 2, 300 - 0.5 * w, w)
+        drizzle(300 - 0.5 * w, w, 1 - blur)
         residents(W / 2, 300 - 0.5 * w, w)
         vapor(W / 2, 300 - 0.5 * w, w, 1 - blur)
       }
@@ -2798,7 +2799,7 @@
   // moments of a draw. All coordinates below are on the 980-unit painting.
   // Every piece is a single cut sheet. Project the turning paper, then paint
   // far limbs, body, carried object and near limbs in their camera-depth order.
-  function foldedDoll(g, j, yaw, nod, prop) {
+  function foldedDoll(g, j, yaw, nod, prop, frontLight = 0) {
     const layers = []
     const screen = ([x, y, z]) => [x, y + 0.14 * z]
     const depth = (v) => v[2] - 0.14 * v[1]
@@ -2847,16 +2848,41 @@
           g.quadraticCurveTo(...B2, ...midpoint(B2, A2))
           g.lineTo(...A2)
           g.quadraticCurveTo(A[0] - (1.64 * w * X) / L, A[1] - (1.64 * w * Y) / L, ...A1)
+          // Depth sorts the cutouts. The paper facing the sky stays lit even
+          // when both shoulders lean behind the hips in the seated pose.
+          if (frontLight) {
+            g.lineWidth = 1.52
+            g.strokeStyle = 'rgba(47,46,42,' + 0.28 * frontLight + ')'
+            g.stroke()
+          }
           g.fill()
+          if (frontLight) {
+            g.save()
+            g.globalAlpha *= frontLight
+            g.fillStyle = gradient(g, ...A, ...E, [
+              '#ecebe6',
+              '#fffefa',
+              '#fbfaf6',
+              '#dddcd6',
+              '#fffefa',
+              '#f5f4ee',
+            ])
+            g.fill()
+            g.restore()
+          }
           if (leg) {
             const to = screen(leg)
-            g.strokeStyle = near ? '#e3e2de' : '#a6a5a1'
-            g.lineWidth = 3.55
             g.lineCap = 'round'
             g.beginPath()
             g.moveTo(...E)
             g.lineTo(...to)
+            g.lineWidth = 3.55 + 0.38 * frontLight
+            g.strokeStyle = near ? '#e3e2de' : '#a6a5a1'
             g.stroke()
+            if (frontLight) {
+              g.strokeStyle = 'rgba(253,252,248,' + frontLight + ')'
+              g.stroke()
+            }
           }
         },
       ])
@@ -3653,7 +3679,7 @@
   // different feather tract. Let only the fine tips escape its silhouette.
   let down
   function chickCoat() {
-    const m = sheet(480, 480)
+    const m = sheet(480, 616)
     m.scale(4, 4)
     m.lineCap = 'round'
     let seed = 45841
@@ -3717,19 +3743,19 @@
     m.save()
     m.translate(60, 41)
     coat(
-      'M-34 6 C-38 -10 -25 -24 -15 -31 Q-5 -39 12 -33 C25 -27 35 -23 37 1 L39 9 L-35 10Z',
+      'M-34 6 C-38 -10 -25 -24 -15 -31 Q-5 -39 12 -33 C25 -27 35 -23 37 1 C37 23 13 43 -4 40 C-25 36 -32 22 -34 6Z',
       fade(-32, -21, 36, -4, '#8c8c8c', '#dedede', '#bababa', '#878787', '#535353'),
-      [-36, -36, 74, 47],
-      840,
+      [-36, -36, 74, 75],
+      1190,
       3.4,
       (x) => 1.45 - x * 0.017,
       0.17,
     )
     coat(
-      'M-29 7 C-31 -5 -25 -27 -11 -29 Q2 -27 11 -18 Q18 -9 19 9 L-27 9',
-      soft(-10, -4, 29, '#e5e5e5', '#d2d2d2', '#bababa', '#8b8b8b00'),
-      [-30, -29, 50, 38],
-      420,
+      'M-33 7 C-36 -15 -22 -29 -11 -29 Q2 -27 11 -18 C27 3 10 37 -5 38 Q-30 29 -33 7',
+      soft(-17, 2, 36, '#eee', '#dcdcdc', '#bdbdbd', '#8b8b8b00'),
+      [-34, -29, 54, 67],
+      610,
       2.1,
       (x) => 1.52 - x * 0.018,
       0.105,
@@ -3738,16 +3764,6 @@
       'M-25 -21 Q-15 -30 -1 -30 L15 -24 L23 -7 L-11 1 L-26 -8',
       soft(-4, -27, 22, '#171717d2', '#22222273', '#28282800'),
     )
-    // A long folded flipper, feather bases darker at the shoulder.
-    coat(
-      'M9 -20 C13 -29 23 -24 29 -18 Q35 -12 43 8 L24 8 Q19 -4 9 -20',
-      fade(15, -9, 30, -19, '#89898900', '#494949', '#363636', '#777', '#adadad'),
-      [9, -26, 34, 33],
-      235,
-      3.7,
-      () => 0.96,
-      0.24,
-    )
     for (let j = 0; j < 152; j++) {
       const f = rand(),
         x = -32 + 15 * f * f
@@ -3755,10 +3771,35 @@
       nap(18 + 19 * f, -25 + 21 * f * f, -0.81, 1.95, '#76767681')
     }
     m.restore()
+    // Separate the near flipper and webbed foot from the down so their
+    // angles can change as the bird sculls. Both fit beside the head.
+    m.save()
+    m.translate(104, 102)
+    coat(
+      'M-8 1 Q-6 -7 2 -6 C12 -4 11 12 9 18 C8 25 4 38 0 40 Q-3 41 -4 35 C-6 27 -12 11 -8 1Z',
+      fade(-9, 6, 10, 8, '#adadad', '#6e6e6e', '#424242', '#3a3a3a', '#737373', '#aaa'),
+      [-10, -6, 20, 46],
+      158,
+      4.3,
+      (x) => 1.55 + x * 0.013,
+      0.19,
+    )
+    ink('M-8 2 Q-7 -8 3 -6 Q11 -5 10 12 Q1 3 -8 14', soft(-1, -5, 15, '#acacacdc', '#9990'))
+    mark('M-6 7 Q-4 24 0 37', 0.68, '#ddd5')
+    m.restore()
+    m.save()
+    m.translate(13, 108)
+    ink(
+      'M-4 5 Q-4 2 -8 -5 Q-9 -9 -7 -10 Q-5 -9 -4 -8 Q-2 -7 0 -14 Q2 -15 3 -9 Q5 -6 7 -10 Q9 -11 8 -6 Q5 3 3 5Z',
+      fade(-7, -9, 5, 5, '#595959', '#272727', '#383838', '#212121'),
+    )
+    mark('M-1 4 Q-2 -3 -7 -9 M.4 4 Q1 -5 .4 -13 M2.4 4 Q4 -2 7.6 -9', 1.16, '#797979')
+    mark('M-7 -9 L-7.7 -11 M.4 -13 L.1 -14.6 M7.4 -9 L8 -10.6', 0.86, '#bebebe')
+    m.restore()
     // Three-quarter view. Off-centre crown, dark throat and a broken
     // pale cheek merge with the feathers covering the base of the bill.
     m.save()
-    m.translate(60, 91)
+    m.translate(60, 122)
     coat(
       'M-22 2 C-22 -11 -14 -19 -3 -20 C12 -21 21 -11 22 3 Q23 12 27 20 Q23 17 18 16 Q9 15 3 21 Q-7 27 -16 20 Q-18 15 -22 2',
       soft(-10, -16, 38, '#6c6c6c', '#454545', '#2c2c2c', '#232323', '#3c3c3c'),
@@ -3824,41 +3865,69 @@
     bathFilm
   function hotSpring(cx, top, size) {
     if (bathStart === null || sceneDay !== taipeiDay()) return
-    const t = reduced.matches ? 5.46 : (clock - bathStart) / 1000
+    const t = reduced.matches ? 8.3 : (clock - bathStart) / 1000
     const rise = ease((t - 0.31) / 1.84)
     if (rise <= 0) return
     const view = 980 / size
     const depth = (600 - 300) * view - 279
     const scale = min(0.98, depth / 109)
     const water = 769 + min(132, depth * 0.46 + 23)
-    const drift = 3.16 * S(0.81 * t) + 1.64 * S(1.41 * t)
+    // He leans into the water, floats for a few breaths, then tucks his
+    // feet to right himself. The head leads the turn in both directions.
+    const phase = t % 16
+    const lean = ease((phase - 3.75) / 2.65) - ease((phase - 10.86) / 2.24)
+    const chin = ease((phase - 3.29) / 2.1) - ease((phase - 10.35) / 1.99)
+    const float = lean * lean
+    const paddle = lean * (1 - lean) * 4
+    const pitch = lean * (1.52 + 0.034 * S(1.7 * t)) + 0.028 * S(1.55 * t)
+    const drift = 3.16 * S(0.81 * t) + 1.64 * S(1.41 * t) - lean * (16 - 7 * C((phase - 5.4) * 0.57))
     const px = cx + min(W * 0.152, 0.141 * size) + drift / view
     const py = top + (water + 1.28 * S(t * 1.62)) / view
     const bob = 80 * (1 - rise) + 1.39 * S(1.52 * t) + 0.68 * S(2.19 * t) + 2.06 * S(1.08 * t) ** 6
-    if (!bathFilm) bathFilm = sheet(384, 312)
+    if (!bathFilm) bathFilm = sheet(480, 312)
     if (!down) down = chickCoat()
     const m = bathFilm
     const easeBack = ease((0.5 + 0.5 * S(0.86 * t - 0.85) - 0.51) / 0.41)
     const blink = 1 - ease((abs(((t + 0.39) % 4.34) - 2.17) - 0.021) / 0.076)
-    const open = 1 - max(easeBack, blink)
+    const closed = max(easeBack, blink, ease((phase - 6.48) / 0.5) - ease((phase - 9.24) / 0.35))
+    const open = 1 - closed
     const listen = 0.5 + 0.5 * S(0.72 * t + 0.32)
-    m.clearRect(0, 0, 384, 312)
+    m.clearRect(0, 0, 480, 312)
     m.save()
-    m.translate(192, 300)
+    m.translate(240, 300)
     m.scale(3, 3)
-    m.translate(0, bob)
-    m.rotate(0.028 * S(1.55 * t))
+    m.translate(0, bob - 1.6 * lean + 2.7 * paddle)
+    m.rotate(pitch)
+    // Far flipper folds behind the breast as the near one sweeps the water.
     m.save()
-    m.translate(-24, -16)
-    m.rotate(-0.12 + 0.19 * S(1.29 * t) - 0.2 * easeBack)
-    m.fillStyle = gradient(m, -14, 1, -5, 10, ['#969696', '#454545', '#323232', '#747474'])
-    m.fill(new Path2D('M3 -4 Q-4 -9 -10 1 Q-16 11 -23 14 Q-25 17 -18 18 Q0 14 3 -4'))
+    m.translate(-24 + lean * 12, -16)
+    m.rotate(0.82 + 0.19 * S(1.29 * t) - 0.2 * easeBack - 0.78 * lean + 0.19 * paddle)
+    m.drawImage(down, 364, 376, 104, 204, -10, -6, 20, 39)
     m.restore()
-    m.drawImage(down, 0, 0, 480, 220, -60, -41, 120, 55)
-    m.translate(-3.16 - 1.84 * listen, -43.64 - 1.3 * S(t * 1.4) + 2 * easeBack)
-    m.rotate(0.01 + 0.08 * S(t * 0.81) + 0.13 * easeBack - 0.15 * S(t * 0.97) ** 8)
+    if (lean > 0.22) {
+      for (const side of [-1, 1]) {
+        const kick = S(t * 3.25 + side * 1.94)
+        m.save()
+        m.translate(-4 - 3.6 * float + side * 3, 41 + 4.6 * side + float * 1.32 * kick)
+        m.rotate(-1.18 + 0.23 * side + 0.25 * kick + 0.35 * paddle)
+        m.scale(side > 0 ? 1 : 0.86, 1)
+        m.drawImage(down, 8, 364, 88, 96, -11, -17, 22, 24)
+        m.restore()
+      }
+    }
+    m.drawImage(down, 0, 0, 480, 352, -60, -41, 120, 88)
+    m.save()
+    m.translate(18 - 30 * lean, -17 + 3 * lean)
+    m.rotate(-0.59 + 0.39 * lean + (0.06 + 0.25 * paddle + 0.21 * float) * S(t * 2.18))
+    m.drawImage(down, 364, 376, 104, 204, -13, -8, 26, 51)
+    m.restore()
+    const head = -3.16 - 1.84 * listen - 11.5 * float
+    m.translate(head, -43.64 - 1.3 * S(t * 1.4) + 2 * easeBack + 1.5 * float)
+    m.rotate(
+      0.01 + 0.08 * S(t * 0.81) + 0.13 * easeBack - 0.15 * S(t * 0.97) ** 8 + chin * 0.48 - lean * 0.94,
+    )
     m.scale(0.948 + 0.052 * listen, 1)
-    m.drawImage(down, 0, 244, 480, 236, -60, -30, 120, 59)
+    m.drawImage(down, 92, 368, 256, 236, -37, -30, 64, 59)
     // The near eyelid lowers over the corneal highlight as the head tips up.
     m.translate(-11.83, -2.1)
     m.rotate(0.1)
@@ -3893,7 +3962,7 @@
       c.globalAlpha = wet * 0.35 * (1 - i / 15) ** 1.5
       c.translate(wave, 2 + 2.15 * i)
       c.scale(1, -1)
-      c.drawImage(m.canvas, 0, 283 - 15 * i + 2 * wave, 384, 15, -64, 0, 128, 2.44)
+      c.drawImage(m.canvas, 0, 283 - 15 * i + 2 * wave, 480, 15, -80, 0, 160, 2.44)
       c.restore()
     }
     c.globalAlpha = wet
@@ -3901,24 +3970,27 @@
     under.addColorStop(0, '#14141494')
     under.addColorStop(1, '#14141400')
     c.save()
-    c.scale(1, 0.16)
+    c.scale(1 + 0.48 * lean, 0.16)
     oval(0, 0, 53, 53, under)
     c.restore()
     c.save()
     c.beginPath()
-    c.moveTo(-66, -102)
-    c.lineTo(66, -102)
-    for (let x = 66; x >= -66; x -= 2)
-      c.lineTo(x, 0.84 * S(0.23 * x + 2.66 * t) + 0.62 * C(0.52 * x - 1.64 * t) - 0.0023 * x * x)
+    c.moveTo(-80, -102)
+    c.lineTo(80, -102)
+    for (let x = 80; x >= -80; x -= 2)
+      c.lineTo(
+        x,
+        0.84 * S(0.23 * x + 2.66 * t) + 0.62 * C(0.52 * x - 1.64 * t) - (0.0023 - 0.00154 * lean) * x * x,
+      )
     c.closePath()
     c.clip()
-    c.drawImage(m.canvas, -64, -100, 128, 104)
+    c.drawImage(m.canvas, -80, -100, 160, 104)
     c.restore()
     // Broken, low-contrast horizontal ripples wrap the partly submerged chest.
     for (let j = 0; j < 4; j++) {
       const p = (0.29 * t + j * 0.25) % 1
-      const r = 17 + 61 * p
-      c.globalAlpha = wet * 0.39 * S(P * p) ** 1.6
+      const r = 17 + 61 * p + 26 * lean + 4 * paddle
+      c.globalAlpha = wet * (0.39 + 0.12 * paddle) * S(P * p) ** 1.6
       for (const side of [-1, 1]) {
         c.save()
         c.scale(side, 1)
@@ -3938,8 +4010,159 @@
     }
     c.restore()
   }
-  // On the last visit of a cycle the same cut-paper figure is seated
-  // on the front tiles, with both palms fixed and the feet over the lip.
+  // A shallow, curled lotus leaf. The uneven rim, radial ribs and tiny
+  // pools of ink are drawn once, then carried in the same frame as the hand.
+  let rainLeaf
+  function makeRainLeaf() {
+    const m = sheet(384, 144)
+    m.scale(6, 6)
+    m.translate(32, 12)
+    m.lineJoin = m.lineCap = 'round'
+    const rim = new Path2D(
+      'M-30 3 Q-28 -1 -24 -1 Q-22 -4 -16 -4 Q-13 -8 -7 -7 C-4 -9 1 -8 4 -7 Q10 -9 14 -5 Q21 -6 23 -3 Q27 -3 30 2 Q26 1 22 5 Q17 4 14 6 L6 3 L10 7 Q4 9 -1 7 C-7 10 -8 6 -14 7 Q-19 8 -21 5 Q-27 6 -30 3Z',
+    )
+    m.strokeStyle = '#e8ebe5b3'
+    m.lineWidth = 1.25
+    m.stroke(rim)
+    m.fillStyle = gradient(m, -3, -9, 1, 8, ['#b5b9b1', '#838981', '#646a63', '#404640', '#242b27'])
+    m.fill(rim)
+    m.save()
+    m.clip(rim)
+    for (let j = 0; j < 26; j++) {
+      const a = (j * 2 * P) / 26
+      const x = 32 * C(a),
+        y = 11 * S(a)
+      const v = 1.5 * S(j * 8.6)
+      m.beginPath()
+      m.moveTo(-1, -3.3)
+      m.quadraticCurveTo(0.43 * x + v, -3 + 0.45 * y, x, y)
+      m.quadraticCurveTo(0.41 * x + v + 4, -2 + 0.45 * y, -1, -3.3)
+      m.fillStyle = j % 2 ? '#111b1752' : '#e1e5d827'
+      m.fill()
+      m.beginPath()
+      m.moveTo(-1, -3.3)
+      m.quadraticCurveTo(0.44 * x + v, -3.3 + 0.45 * y, x, y)
+      m.strokeStyle = j % 3 ? '#e5ead983' : '#d2d9c761'
+      m.lineWidth = 0.36 + 0.12 * C(j)
+      m.stroke()
+    }
+    for (let i = 0; i < 270; i++) {
+      m.fillStyle = i % 3 ? '#14231b26' : '#eff3ec36'
+      m.fillRect(S(i * 52.9) * 30, C(i * 3.7) * 8, 0.22 + 0.44 * S(i) ** 2, 0.25)
+    }
+    m.restore()
+    m.lineWidth = 0.64
+    m.strokeStyle = '#2c352dd9'
+    m.stroke(rim)
+    for (const [x, y, r] of [
+      [-16, -1.4, 1.09],
+      [-13, -0.96, 0.44],
+      [9, -3.8, 0.84],
+      [21, 0.46, 0.54],
+    ]) {
+      m.beginPath()
+      m.ellipse(x, y, r * 1.28, r, 0, 0, 2 * P)
+      m.fillStyle = gradient(m, x, y - r, x, y + r, ['#fbfffa', '#cad6ce', '#62716a'])
+      m.fill()
+    }
+    return m.canvas
+  }
+  function shelter(j, t, speed) {
+    if (!rainLeaf) rainLeaf = makeRainLeaf()
+    const [x, h, z] = j.haL,
+      y = h + 0.14 * z
+    const flutter = 0.042 * S(1.37 * t) + 0.018 * S(t * 3.9) + speed * 0.044 * S(t * 8.1)
+    const a = -0.135 + flutter
+    const u = j.head[0] - 2.1 + 2.11 * S(1.37 * t),
+      v = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
+    c.save()
+    c.beginPath()
+    c.moveTo(x - 0.83, y + 5.1)
+    c.quadraticCurveTo(x - 1.55, y - 24, u, v - 1)
+    c.lineCap = 'round'
+    c.strokeStyle = '#2b302c'
+    c.lineWidth = 2.08
+    c.stroke()
+    c.strokeStyle = '#a8afa2'
+    c.lineWidth = 0.67
+    c.stroke()
+    oval(x, y, 2.44, 2.09, '#fffefa')
+    c.translate(u, v)
+    c.rotate(a)
+    c.drawImage(rainLeaf, -32, -12, 64, 24)
+    if (!reduced.matches) {
+      const fall = (t * 0.61) % 1
+      if (fall < 0.38) {
+        const q = cl((fall - 0.225) / 0.155) ** 2
+        const r = 0.3 + 1.02 * ease(fall / 0.19)
+        c.globalAlpha *= 1 - q
+        oval(-28.9 + 4 * q, 4.3 + q * 36, r, r * (1.48 + q), '#f9fffbde')
+      }
+    }
+    c.restore()
+  }
+
+  // Thin rain across the courtyard, sheltered under the board. Batch
+  // strokes by distance. The surface rings are confined to the pool.
+  let drops
+  function drizzle(top, size, strength = 1) {
+    if (scene !== 5 || strength <= 0.001) return
+    const t = reduced.matches ? 4.61 : (clock - launch) / 1000
+    if (!drops) {
+      let seed = 72391
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      drops = Array.from({ length: 1110 }, () => [rnd(), rnd() * 621, rnd()])
+    }
+    const tilt = 0.123 + 0.038 * S(0.77 * t)
+    const roof = top + (size * 325) / 980,
+      steps = top + (size * 615) / 980
+    const water = top + (size * 769) / 980
+    const alpha = c.globalAlpha * strength
+    c.save()
+    for (let j = 0; j < 3; j++) {
+      const n = min(370, Math.ceil(W * (0.67 - j * 0.16)))
+      c.beginPath()
+      for (let i = 1; i <= n; i++) {
+        const [u, start, v] = drops[i - 1 + j * 370]
+        const y = ((start + t * (132 + 54 * j + v * 60)) % 621) - 18
+        if (j < 2 && y > roof && y < steps) continue
+        const x = u * (W + 106) - tilt * y + 3 * S(t * 0.63 + i)
+        const len = 2.66 + j * 1.76 + v * 2.68
+        c.moveTo(x, y)
+        c.lineTo(x - tilt * len, y + len)
+      }
+      c.lineWidth = 0.49 + 0.115 * j
+      c.strokeStyle = j === 0 ? '#454a47' : '#fff'
+      c.globalAlpha = alpha * (j === 0 ? 0.17 : j === 1 ? 0.39 : 0.44)
+      c.stroke()
+    }
+    if (water < 589) {
+      const n = min(37, Math.ceil(W / 14))
+      for (let i = 0; i < n; i++) {
+        const f = t * (0.78 + 0.43 * ((i * 7.219) % 1)) + i * 0.437
+        const point = drops[(i * 31 + Math.floor(f) * 53) % drops.length]
+        const u = f % 1
+        if (u > 0.72) continue
+        const x = point[0] * W
+        const y = water + 4 + point[2] * (592 - water)
+        const r = 1.23 + u * 13
+        c.globalAlpha = alpha * (1 - u / 0.72) * 0.66
+        c.strokeStyle = '#515653'
+        c.lineWidth = 0.87
+        c.beginPath()
+        c.ellipse(x, y, r, 0.32 + 0.19 * r, 0, -0.2, 5.5)
+        c.stroke()
+        c.strokeStyle = '#fff'
+        c.beginPath()
+        c.ellipse(x, y - 0.7, r, 0.32 + 0.19 * r, 0, 0.26, 3.45)
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+
+  // Face the visitor. The right hand is on screen left and holds the
+  // stem, while the other palm takes the weight on the wet tiles.
   function seatedDoll(cx, top, size, opacity = 1) {
     if (opacity < 0.001) return
     const t = reduced.matches ? 2 : (clock - launch) / 1000
@@ -4017,21 +4240,25 @@
         )
       }
       if (sit > 0) {
-        contact(14.87 * dir, 1.17, 5.1 * sit, 1.69)
+        if (dir > 0) contact(14.87 * dir, 1.17, 5.1 * sit, 1.69)
         contact(dir * 4.52, 6, 4.07 * sit, 7.94 * sit)
       }
     }
-    foldedDoll(c, j, yaw, nod + 0.19 * S(P * sit))
-    if (sit > 0.9)
-      for (const d of [-1, 1]) {
-        c.beginPath()
-        c.moveTo(d * 14.15, -1.34)
-        c.quadraticCurveTo(15.18 * d, -0.03, 17.64 * d, 0.1)
-        c.lineCap = 'round'
-        c.strokeStyle = d === 1 ? '#c8c7c1' : '#f6f5f0'
-        c.lineWidth = 2.36
-        c.stroke()
-      }
+    const arm = j.shL
+    const grip = 0.6 * S(1.37 * t)
+    j.elL = [arm[0] - 5.73, arm[1] + 6.91, 3]
+    j.haL = [arm[0] - 8.4 + grip, arm[1] - 1.6 + grip, 6.8]
+    foldedDoll(c, j, yaw, nod + 0.19 * S(P * sit), null, ease((travel - 0.61) / 0.36))
+    if (sit > 0.9) {
+      c.beginPath()
+      c.moveTo(14.15, -1.34)
+      c.quadraticCurveTo(15.18, -0.03, 17.64, 0.1)
+      c.lineCap = 'round'
+      c.strokeStyle = '#f9f8f2'
+      c.lineWidth = 2.71
+      c.stroke()
+    }
+    shelter(j, t, speed)
     c.translate(j.head[0] + 5.4 * S(yaw), j.head[1] + 0.44 + 0.14 * j.head[2])
     c.rotate(0.068 * sway)
     const blink = reduced.matches ? 1 : 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
@@ -4058,6 +4285,7 @@
     breezeTrees(W / 2, 300 - 0.5 * k, k)
     current(W / 2, 300 - 0.5 * k, k)
     lanterns(W / 2, 300 - 0.5 * k, k)
+    drizzle(300 - 0.5 * k, k)
     residents(W / 2, 300 - 0.5 * k, k)
     vapor(W / 2, 300 - 0.5 * k, k)
   }
@@ -4706,6 +4934,7 @@
       c.restore()
     }
     if (align) breezeTrees(cx, top, size, align)
+    drizzle(top, size, gate * ease((t - 11.83) / 2.21))
     // Follow the same projection as the far temple, then the assembled courtyard.
     if (scene === 5) seatedDoll(cx, top, size, gate * ease((t - 11.57) / 2.18))
     else if (scene !== 3)
