@@ -2894,7 +2894,34 @@
       const z = 0.68 * depth(shoulder) + 0.32 * depth(hand)
       const near = shoulder[2] > 0
       strip(j['hip' + s], j['kn' + s], foot, 2.89, 1.99, depth(foot) - 5, near, j['to' + s])
-      strip(shoulder, j['el' + s], hand, 2.65, 1.96, z + (near ? 2.1 : -2), near)
+      if (j.holdsLeaf) {
+        // A rounded outside bend avoids folding the paper back through
+        // itself when the forearm is raised beside the shoulder.
+        const elbow = j['el' + s]
+        const A = screen(shoulder),
+          B = screen(elbow),
+          D = screen(hand)
+        const carrying = s === 'L'
+        layers.push([
+          carrying ? depth(j.sh) + 0.28 : z,
+          () => {
+            g.save()
+            g.lineJoin = g.lineCap = 'round'
+            g.beginPath()
+            g.moveTo(...A)
+            g.lineTo(...midpoint(A, B))
+            g.quadraticCurveTo(...B, ...midpoint(B, D))
+            g.lineTo(...D)
+            g.strokeStyle = '#433f3838'
+            g.lineWidth = 5.62
+            g.stroke()
+            g.strokeStyle = gradient(g, ...A, ...D, ['#f0efea', '#fffefa', '#ebeae5', '#fdfcf9'])
+            g.lineWidth = 4.6
+            g.stroke()
+            g.restore()
+          },
+        ])
+      } else strip(shoulder, j['el' + s], hand, 2.65, 1.96, z + (near ? 2.1 : -2), near)
     }
     const [x, y] = screen(j.hip),
       [sx, sy] = screen(j.sh),
@@ -2915,6 +2942,22 @@
         g.rotate(Math.atan2(sx - x, y - sy))
         const height = Math.hypot(sx - x, y - sy)
         g.beginPath()
+        if (j.holdsLeaf) {
+          // One continuous cutout from the neck through a soft waist
+          // to the rounded pelvis. No hem or diagonal costume fold.
+          const r = 6.42 - 0.86 * S(yaw) ** 2
+          g.moveTo(0, -height - 1.72)
+          g.bezierCurveTo(-r * 0.9, -height - 1.72, -r * 1.13, -height + 0.52, -r, -height + 3.45)
+          g.bezierCurveTo(-r * 0.72, -height * 0.46, -r * 0.95, -4.53, -r * 0.93, -1.74)
+          g.bezierCurveTo(-r * 0.9, 1.99, -r * 0.6, 2.26, 0, 2.34)
+          g.bezierCurveTo(r * 0.6, 2.26, r * 0.9, 1.99, r * 0.93, -1.74)
+          g.bezierCurveTo(r * 0.95, -4.53, r * 0.72, -height * 0.46, r, -height + 3.45)
+          g.bezierCurveTo(r * 1.13, -height + 0.52, r * 0.9, -height - 1.72, 0, -height - 1.72)
+          g.fillStyle = gradient(g, -r, -height * 0.72, r, 0, ['#fdfcf8', '#f2f1ed', '#e5e4df'])
+          g.fill()
+          g.restore()
+          return
+        }
         g.moveTo(-w * 0.97, -height + 0.29)
         g.quadraticCurveTo(-w * 0.69, -0.54 * height, -w * 1.22, 2.87)
         g.quadraticCurveTo(0, 4.08, w * 1.26, 2.2)
@@ -4072,13 +4115,16 @@
     const [x, h, z] = j.haL,
       y = h + 0.14 * z
     const flutter = 0.042 * S(1.37 * t) + 0.018 * S(t * 3.9) + speed * 0.044 * S(t * 8.1)
-    const a = -0.135 + flutter
-    const u = j.head[0] - 2.1 + 2.11 * S(1.37 * t),
+    const clear = ease((rainAge() - 6.5) / 3.6)
+    const a = -0.135 + flutter + 0.19 * clear
+    const u = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear,
       v = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
     c.save()
     c.beginPath()
-    c.moveTo(x - 0.83, y + 5.1)
-    c.quadraticCurveTo(x - 1.55, y - 24, u, v - 1)
+    const tilt = 0.026 + flutter * 0.72 - 0.12 * speed
+    c.moveTo(x - tilt * 4.2, y + 4.2)
+    c.lineTo(x, y)
+    c.quadraticCurveTo(x + tilt * 22, y - 22, u, v - 1)
     c.lineCap = 'round'
     c.strokeStyle = '#2b302c'
     c.lineWidth = 2.08
@@ -4086,13 +4132,18 @@
     c.strokeStyle = '#a8afa2'
     c.lineWidth = 0.67
     c.stroke()
-    oval(x, y, 2.44, 2.09, '#fffefa')
+    c.save()
+    c.translate(x, y)
+    c.rotate(Math.atan2(j.elL[1] + 0.14 * j.elL[2] - y, j.elL[0] - x))
+    oval(0.32, 0, 2.89, 2.2, '#fffefa')
+    oval(-0.12, -1.41, 1.47, 0.84, '#f3f2ec')
+    c.restore()
     c.translate(u, v)
     c.rotate(a)
     c.drawImage(rainLeaf, -32, -12, 64, 24)
     if (!reduced.matches) {
       const fall = (t * 0.61) % 1
-      if (fall < 0.38) {
+      if (fall < 0.38 && rainAge() < 7.4) {
         const q = cl((fall - 0.225) / 0.155) ** 2
         const r = 0.3 + 1.02 * ease(fall / 0.19)
         c.globalAlpha *= 1 - q
@@ -4105,9 +4156,124 @@
   // Thin rain across the courtyard, sheltered under the board. Batch
   // strokes by distance. The surface rings are confined to the pool.
   let drops
+  // The clock starts on arrival and never wraps within this visit.
+  const rainAge = () => (stage === 1 ? 0 : reduced.matches ? 14 : max(0, (clock - lightFrom) / 1000))
+  let mistSpectrum
+  function breakInClouds(age, top, size, opacity) {
+    const sunlight = ease((age - 6.6) / 3.55)
+    if (!sunlight) return
+    const bow = ease((age - 8.85) / 3.74)
+    const t = reduced.matches ? 0 : now
+    const value = c.globalAlpha * opacity
+    const sunX = W * mix(0.247, 0.123, ease((W - 275) / 670))
+    const sunY = max(35, top + 13) + 5 * (1 - sunlight)
+    const radius = min(17, max(10.3, W * 0.031))
+    c.save()
+    c.translate(sunX, sunY)
+    c.globalAlpha = value * sunlight
+    function glow(r, colors) {
+      const wash = c.createRadialGradient(0, 0, 0, 0, 0, r)
+      for (const [a, col] of colors) wash.addColorStop(a, col)
+      c.fillStyle = wash
+      c.fillRect(-r, -r, 2 * r, 2 * r)
+    }
+    glow(radius * 9, [
+      [0, '#fffdeced'],
+      [0.16, '#ffefbfbe'],
+      [0.37, '#ffeab569'],
+      [0.65, '#fff2cc35'],
+      [1, '#fff7df00'],
+    ])
+    glow(radius * 1.32, [
+      [0, '#fffef6'],
+      [0.62, '#fffef4'],
+      [0.74, '#fffbdfee'],
+      [0.83, '#ffefb854'],
+      [1, '#fffdd500'],
+    ])
+    // A few soft-edged rays slide almost imperceptibly through the mist.
+    c.save()
+    c.rotate(-0.49 + 0.02 * S(t * 0.37))
+    c.scale(1, 4.3)
+    glow(42, [
+      [0, '#fffcea64'],
+      [0.42, '#fff9e42c'],
+      [1, '#fff6db00'],
+    ])
+    c.restore()
+    c.restore()
+    if (bow) {
+      if (!mistSpectrum) {
+        // Only part of the bow catches the light. Fade both ends into mist.
+        const m = sheet(620, 246)
+        const g = m.createRadialGradient(175, 631, 516, 175, 631, 579)
+        for (const [stop, col] of [
+          [0, '#bbabed00'],
+          [0.17, '#ac92db72'],
+          [0.32, '#84b5f2b6'],
+          [0.47, '#81dbb5ac'],
+          [0.6, '#ffeb89cc'],
+          [0.75, '#ffb878bf'],
+          [0.85, '#fb928780'],
+          [1, '#ff928400'],
+        ])
+          g.addColorStop(stop, col)
+        m.fillStyle = g
+        m.fillRect(0, 0, 620, 246)
+        m.globalCompositeOperation = 'destination-in'
+        m.fillStyle = gradient(m, 0, 0, 615, 0, [
+          '#0000',
+          '#0001',
+          '#000a',
+          '#000',
+          '#0008',
+          '#0003',
+          '#0000',
+        ])
+        m.fillRect(0, 0, 620, 246)
+        mistSpectrum = m.canvas
+      }
+      c.save()
+      const width = min(W * mix(0.72, 0.47, ease((W - 275) / 138)), 412)
+      c.globalAlpha = value * bow * (0.228 + 0.018 * S(0.58 * t))
+      c.drawImage(mistSpectrum, W - width * 0.89, max(-6, top * 0.38) - 0.045 * width, width, width * 0.34)
+      c.restore()
+    }
+    const pool = top + (size * 769) / 980
+    c.save()
+    c.translate(sunX, pool)
+    c.globalAlpha = value * sunlight
+    c.scale(radius * 4, 600 - pool)
+    glow(1, [
+      [0, '#fff2c86e'],
+      [0.62, '#fff6d831'],
+      [1, '#fff5d000'],
+    ])
+    c.restore()
+    c.save()
+    c.lineCap = 'round'
+    c.strokeStyle = '#fff9df'
+    for (let i = 0; i < 25; i++) {
+      const y = pool + (0.04 + 0.92 * ((i * 0.618) % 1)) * (600 - pool)
+      const x = sunX + radius * S(32 * i + 0.87 * t) * (1 + 0.68 * C(4.6 * i))
+      const w = radius * (0.2 + 0.63 * S(i * 17 + t * 0.89) ** 2)
+      c.globalAlpha = value * sunlight * (0.08 + 0.52 * S(i * 3.1 + t * 1.32) ** 4)
+      c.lineWidth = 0.75 + 0.59 * C(11 * i) ** 2
+      c.beginPath()
+      c.moveTo(x - w, y)
+      c.lineTo(x + w, y)
+      c.stroke()
+    }
+    c.restore()
+  }
   function drizzle(top, size, strength = 1) {
     if (scene !== 5 || strength <= 0.001) return
-    const t = reduced.matches ? 4.61 : (clock - launch) / 1000
+    const age = rainAge()
+    breakInClouds(age, top, size, strength)
+    const rain = 1 - ease((age - 3.4) / 3.31)
+    const rings = 1 - ease((age - 5.35) / 2.18)
+    if (rings <= 0) return
+    const t = (clock - launch) / 1000
     if (!drops) {
       let seed = 72391
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -4119,23 +4285,25 @@
     const water = top + (size * 769) / 980
     const alpha = c.globalAlpha * strength
     c.save()
-    for (let j = 0; j < 3; j++) {
-      const n = min(370, Math.ceil(W * (0.67 - j * 0.16)))
-      c.beginPath()
-      for (let i = 1; i <= n; i++) {
-        const [u, start, v] = drops[i - 1 + j * 370]
-        const y = ((start + t * (132 + 54 * j + v * 60)) % 621) - 18
-        if (j < 2 && y > roof && y < steps) continue
-        const x = u * (W + 106) - tilt * y + 3 * S(t * 0.63 + i)
-        const len = 2.66 + j * 1.76 + v * 2.68
-        c.moveTo(x, y)
-        c.lineTo(x - tilt * len, y + len)
+    if (rain > 0)
+      for (let j = 0; j < 3; j++) {
+        const n = min(370, Math.ceil(W * (0.67 - j * 0.16)))
+        c.beginPath()
+        for (let i = 1; i <= n; i++) {
+          const [u, start, v] = drops[i - 1 + j * 370]
+          if (start > 621 * Math.sqrt(rain)) continue
+          const y = ((start + t * (132 + 54 * j + v * 60)) % 621) - 18
+          if (j < 2 && y > roof && y < steps) continue
+          const x = u * (W + 106) - tilt * y + 3 * S(t * 0.63 + i)
+          const len = 2.66 + j * 1.76 + v * 2.68
+          c.moveTo(x, y)
+          c.lineTo(x - tilt * len, y + len)
+        }
+        c.lineWidth = 0.49 + 0.115 * j
+        c.strokeStyle = j === 0 ? '#454a47' : '#fff'
+        c.globalAlpha = alpha * Math.sqrt(rain) * (j === 0 ? 0.17 : j === 1 ? 0.39 : 0.44)
+        c.stroke()
       }
-      c.lineWidth = 0.49 + 0.115 * j
-      c.strokeStyle = j === 0 ? '#454a47' : '#fff'
-      c.globalAlpha = alpha * (j === 0 ? 0.17 : j === 1 ? 0.39 : 0.44)
-      c.stroke()
-    }
     if (water < 589) {
       const n = min(37, Math.ceil(W / 14))
       for (let i = 0; i < n; i++) {
@@ -4146,7 +4314,7 @@
         const x = point[0] * W
         const y = water + 4 + point[2] * (592 - water)
         const r = 1.23 + u * 13
-        c.globalAlpha = alpha * (1 - u / 0.72) * 0.66
+        c.globalAlpha = alpha * rings * (1 - u / 0.72) * 0.66
         c.strokeStyle = '#515653'
         c.lineWidth = 0.87
         c.beginPath()
@@ -4244,10 +4412,28 @@
         contact(dir * 4.52, 6, 4.07 * sit, 7.94 * sit)
       }
     }
-    const arm = j.shL
-    const grip = 0.6 * S(1.37 * t)
-    j.elL = [arm[0] - 5.73, arm[1] + 6.91, 3]
-    j.haL = [arm[0] - 8.4 + grip, arm[1] - 1.6 + grip, 6.8]
+    // Pose the grip before drawing the arm. Both segments keep their
+    // lengths while the elbow bends down and slightly away from the ribs.
+    const shoulder = j.shL
+    const swing = S(phase + 0.35) * speed
+    const hand = [
+      shoulder[0] - 10.4 + 0.52 * S(1.37 * t) + 0.72 * swing,
+      shoulder[1] + 1.26 - 0.52 * S(t * 1.37) - 0.64 * speed * C(phase) + 0.58 * S(sit * P),
+      shoulder[2] + 9.46 + 0.52 * swing,
+    ]
+    const upper = 9.76,
+      lower = 10.14
+    const vec = hand.map((n, i) => n - shoulder[i])
+    const distance = Math.hypot(...vec)
+    const axis = vec.map((v) => v / distance)
+    const along = (distance ** 2 + upper ** 2 - lower ** 2) / (2 * distance)
+    const pole = [0.08 + 0.13 * speed, 1, -0.29]
+    const dot = pole.reduce((sum, v, i) => sum + v * axis[i], 0)
+    const bend = pole.map((v, i) => v - axis[i] * dot)
+    const radius = Math.sqrt(max(0, upper ** 2 - along ** 2)) / Math.hypot(...bend)
+    j.elL = shoulder.map((v, i) => v + along * axis[i] + radius * bend[i])
+    j.haL = hand
+    j.holdsLeaf = true
     foldedDoll(c, j, yaw, nod + 0.19 * S(P * sit), null, ease((travel - 0.61) / 0.36))
     if (sit > 0.9) {
       c.beginPath()
