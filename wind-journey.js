@@ -4136,21 +4136,25 @@
     }
     return m.canvas
   }
-  function shelter(j, t, speed) {
+  function shelter(j, t, speed, lowerLeaf, release) {
     if (!rainLeaf) rainLeaf = makeRainLeaf()
-    const [x, h, z] = j.haL,
+    const [x, h, z] = lowerLeaf === 1 ? [-14.5, -2.5, 1.6] : j.haL,
       y = h + 0.14 * z
     const flutter = 0.042 * S(1.37 * t) + 0.018 * S(t * 3.9) + speed * 0.044 * S(t * 8.1)
     const clear = ease((rainAge() - 6.5) / 3.6)
-    const a = -0.135 + flutter + 0.19 * clear
-    const u = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear,
-      v = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
+    const a = mix(-0.135 + flutter + 0.19 * clear, -0.067, lowerLeaf) - 0.28 * S(P * lowerLeaf)
+    const initialX = j.head[0] - 2.1 + 2.11 * S(1.37 * t) - 5.2 * clear
+    const initialY = j.head[1] - 22.6 + 0.68 * S(t * 2.4)
+    const angle = mix(Math.atan2(initialX - x, y - initialY), -1.43, lowerLeaf)
+    const length = mix(Math.hypot(initialX - x, initialY - y), 36, lowerLeaf)
+    const u = x + S(angle) * length,
+      v = y - C(angle) * length
     c.save()
     c.beginPath()
     const tilt = 0.026 + flutter * 0.72 - 0.12 * speed
-    c.moveTo(x - tilt * 4.2, y + 4.2)
+    c.moveTo(x - mix(tilt, S(angle), lowerLeaf) * 4.2, y + C(1.43 * lowerLeaf) * 4.2)
     c.lineTo(x, y)
-    c.quadraticCurveTo(x + tilt * 22, y - 22, u, v - 1)
+    c.quadraticCurveTo(mix(x + tilt * 22, (x + u) * 0.5, lowerLeaf), mix(y - 22, y - 1, lowerLeaf), u, v - 1)
     c.lineCap = 'round'
     c.strokeStyle = '#2b302c'
     c.lineWidth = 2.08
@@ -4160,6 +4164,7 @@
     c.stroke()
     c.save()
     c.translate(x, y)
+    c.globalAlpha *= 1 - release
     c.rotate(Math.atan2(j.elL[1] + 0.14 * j.elL[2] - y, j.elL[0] - x))
     oval(0.32, 0, 2.89, 2.2, '#fffefa')
     oval(-0.12, -1.41, 1.47, 0.84, '#f3f2ec')
@@ -4183,7 +4188,7 @@
   // strokes by distance. The surface rings are confined to the pool.
   let drops
   // The clock starts on arrival and never wraps within this visit.
-  const rainAge = () => (stage === 1 ? 0 : reduced.matches ? 14 : max(0, (clock - lightFrom) / 1000))
+  const rainAge = () => (stage === 1 ? 0 : reduced.matches ? 16 : max(0, (clock - lightFrom) / 1000))
   let mistSpectrum
   function breakInClouds(age, top, size, opacity) {
     const sunlight = ease((age - 6.6) / 3.55)
@@ -4460,21 +4465,79 @@
     j.elL = shoulder.map((v, i) => v + along * axis[i] + radius * bend[i])
     j.haL = hand
     j.holdsLeaf = true
-    foldedDoll(c, j, yaw, nod + 0.19 * S(P * sit), null, ease((travel - 0.61) / 0.36))
-    if (sit > 0.9) {
+    // Set the stalk on the tiles before shifting weight onto the other
+    // palm. Keep the leaf anchored while the hips and shoulders roll back.
+    const age = rainAge()
+    const lowerLeaf = ease((age - 10.18) / 1.92)
+    const letGo = ease((age - 12.03) / 0.66)
+    const rest = ease((age - 12.34) / 2.62)
+    const settle = ease((age - 14.18) / 1.21)
+    const shut = ease((age - 14.55) / 0.74)
+    const move = (key, target, p) => {
+      j[key] = j[key].map((v, i) => mix(v, target[i], p))
+    }
+    if (lowerLeaf > 0) {
+      move('haL', [-14.5, -2.5, 1.6], lowerLeaf)
+      move('elL', [-15.3, -10.88, 1], lowerLeaf)
+      contact(-45, -0.46, 32 * lowerLeaf, 3.2 * lowerLeaf)
+      if (letGo > 0) {
+        const arc = rest * 1.48
+        const hx = -2.4 * rest,
+          hy = -3 - 2.8 * rest
+        const sx = hx + 16 * S(arc),
+          sy = hy - (15.9 + 0.33 * breathe) * C(arc) + 0.32 * breathe * rest
+        const tilt = arc - 0.13 * S(P * rest)
+        move('hip', [hx, hy, 0], rest)
+        move('sh', [sx, sy, -1.1], letGo)
+        move('head', [sx + 11.7 * S(tilt), sy - 11.7 * C(tilt) - 1.72 * settle, 1.23], letGo)
+        for (const dir of [-1, 1]) {
+          const side = dir < 0 ? 'L' : 'R'
+          const reach = ease((age - 12.36 - (dir + 1) * 0.22) / 2.4)
+          move('sh' + side, [sx + 5.4 * dir * C(arc), sy - 3.8 * dir * S(arc), -4.6 * dir], letGo)
+          move('hip' + side, [hx, hy - 2.6 * dir, -3 * dir], reach)
+          move('kn' + side, [-11.6 + dir, -5 - 5.5 * dir - 4.3 * S(P * reach), -3.4 * dir], reach)
+          move('an' + side, [-21, -3.8 - 2.1 * dir, 1 - 3 * dir], reach)
+          move('to' + side, [-25, -4 - 3.4 * dir, 2 - 3 * dir], reach)
+        }
+        move('elL', [-10 + 16 * rest, -11 + 9.1 * rest, 5], letGo)
+        move('haL', [-11 + 9 * rest, -3 - 5 * S(P * rest) + 0.88 * rest, 6], letGo)
+        move('elR', [16.2 + 3 * rest, -5 - 4 * rest, -4], rest)
+        move('haR', [22, -5.1, -5], rest)
+        contact(3, 0, 35 * rest, 3.5 * rest)
+        contact(25, -0.5, 13 * rest, 2.8 * rest)
+      }
+    }
+    if (letGo > 0) shelter(j, t, speed, lowerLeaf, letGo)
+    foldedDoll(c, j, yaw * (1 - rest), nod * (1 - rest) - 0.38 * rest, null, ease((travel - 0.61) / 0.36))
+    if (!letGo) shelter(j, t, speed, lowerLeaf, letGo)
+    if (sit > 0.9 && rest < 1) {
+      c.save()
+      c.globalAlpha *= 1 - rest
       c.beginPath()
-      c.moveTo(14.15, -1.34)
-      c.quadraticCurveTo(15.18, -0.03, 17.64, 0.1)
+      c.moveTo(j.haR[0], j.haR[1])
+      c.quadraticCurveTo(j.haR[0] + 1, j.haR[1] + 1.32, j.haR[0] + 3.5, j.haR[1] + 1.4)
       c.lineCap = 'round'
       c.strokeStyle = '#f9f8f2'
       c.lineWidth = 2.71
       c.stroke()
+      c.restore()
     }
-    shelter(j, t, speed)
-    c.translate(j.head[0] + 5.4 * S(yaw), j.head[1] + 0.44 + 0.14 * j.head[2])
-    c.rotate(0.068 * sway)
-    const blink = reduced.matches ? 1 : 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
-    for (const d of [-1, 1]) oval(d * 3.34 * C(0.86 * yaw), 0.29, 1.01, 1.38 * blink, '#424242')
+    c.translate(j.head[0] + 5.4 * S(yaw) * (1 - rest), j.head[1] + 0.44 + 0.14 * j.head[2] - 2.27 * rest)
+    c.rotate(0.068 * sway * (1 - rest) + 1.26 * rest)
+    const blink = 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
+    for (const d of [-1, 1]) {
+      const x = d * 3.34 * C(0.86 * yaw)
+      if (shut < 0.82) oval(x, 0.29, 1.01, max(0.23, 1.38 * blink * (1 - shut)), '#424242')
+      if (shut > 0.48) {
+        c.beginPath()
+        c.moveTo(x - 1.2, 0.14)
+        c.quadraticCurveTo(x, 0.99, x + 1.2, 0.14)
+        c.lineCap = 'round'
+        c.lineWidth = 1.05
+        c.strokeStyle = '#55534e'
+        c.stroke()
+      }
+    }
     c.restore()
   }
   // The messenger replaces the gate figure only on the third visit.
