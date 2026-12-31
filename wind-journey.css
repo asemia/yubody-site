@@ -123,3 +123,9 @@ html.yu-flying .member-btn {
   z-index: 10006;
   pointer-events: none;
 }
+
+/* The valley is fully opaque. Avoid compositing the masked mountain layers
+   and fog behind it. Restore them before the return dissolve begins. */
+html.yu-flying.yu-in-valley .site-bg {
+  display: none;
+}

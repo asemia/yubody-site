@@ -72,6 +72,7 @@
     if (!pageW || !pageH) return
     W = Math.round((pageW * 600) / pageH)
     D = (min(devicePixelRatio || 1, 2, Math.sqrt(2350000 / pageW / pageH)) * pageH) / 600
+    if (stage === 2 && pageW < 700) D = min(D, (1.55 * pageH) / 600)
     cv.width = Math.round(W * D)
     cv.height = Math.round(600 * D)
     c.setTransform(cv.width / W, 0, 0, cv.height / 600, 0, 0)
@@ -115,7 +116,7 @@
     root.classList.remove('is-open')
     root.removeAttribute('role')
     root.removeAttribute('aria-modal')
-    html.classList.remove('yu-flying')
+    html.classList.remove('yu-flying', 'yu-in-valley')
     html.style.removeProperty('--wing-ink')
     html.style.removeProperty('--wing-zoom')
     html.style.removeProperty('--wing-trail')
@@ -452,7 +453,7 @@
         current(W / 2, 300 - 0.5 * w, w)
         c.restore()
         breezeTrees(W / 2, 300 - 0.5 * w, w)
-        gateDoll(W / 2, 300 - 0.5 * w, w)
+        residents(W / 2, 300 - 0.5 * w, w)
         vapor(W / 2, 300 - 0.5 * w, w, 1 - blur)
       }
       if (blur) {
@@ -1954,16 +1955,26 @@
     if (reduced.matches || alpha <= 0 || !river) return
     const startY = top + size * (769 / 980)
     const width = (size * 1.48 * 980) / 1450
-    const height = stage === 3 ? 438 : min(438, Math.ceil(((600 - startY) * 980) / width) + 3)
-    if (height < 1) return
+    // Crop in the current camera's coordinates, including the zoom at takeoff.
+    const view = c.getTransform()
+    const unit = 980 / width,
+      origin = cx - width / 2
+    const left = max(0, 16 * Math.floor(((-view.e / view.a - origin) * unit - 3) / 16))
+    const right = min(992, 16 * Math.ceil((((cv.width - view.e) / view.a - origin) * unit + 3) / 16))
+    const bottom = (cv.height - view.f) / view.d
+    const height = min(438, 2 * Math.ceil(((bottom - startY) * unit) / 2) + 4)
+    if (height < 1 || left >= right) return
     const { base, mask, frame } = river,
       out = frame.data
     // Keep the wave phases running when a fortune is chosen. Evaluate the
     // waves on a coarse horizontal grid, then interpolate to full resolution.
-    if (now - river.last > 1 / 36 || height > river.rows) {
+    if (now - river.last > 1 / 36 || height > river.rows || left < river.left || right > river.right) {
+      river.left = left
+      river.right = right
       river.last = now
       river.rows = height
-      const t = now
+      const t = now,
+        lift = stage === 2 ? 9 : 0
       for (let y = 8; y < height; y++) {
         const depth = 1 + 0.003 * y,
           scale = 1 - 1 / depth
@@ -1974,7 +1985,7 @@
         let px = 0,
           py = 0,
           light = 0
-        for (let j = 0; j <= 984; j += 8) {
+        for (let j = left; j <= right; j += 16) {
           const flow = 1.75 * S(0.024 * j + 0.019 * y - 0.65 * t) + 0.72 * S(0.047 * j + 0.1 * y - 1.19 * t)
           const a = swell + 0.018 * j + flow,
             b = cross - 0.036 * j - 0.62 * flow
@@ -1999,10 +2010,10 @@
             dx = mix(dx, 8.3 * S(t * 0.65 + 0.012 * j) + 2 * C(0.81 * t), leaf)
             dy = mix(dy, 2.6 * C(t * 1.1 + 0.017 * j), leaf)
           }
-          if (j) {
-            for (let x = j - 8, k = y * 980 + x; x < min(j, 980); x++, k++) {
+          if (j > left) {
+            for (let x = j - 16, k = y * 980 + x; x < min(j, 980); x++, k++) {
               if (!mask[k]) continue
-              const u = (x - j + 8) * 0.125,
+              const u = (x - j + 16) * 0.0625,
                 falloff = mask[k] / 255
               const sx = max(0, min(978.99, x + falloff * mix(px, dx, u)))
               const sy = max(7, min(438.99, y + falloff * mix(py, dy, u)))
@@ -2014,7 +2025,7 @@
                 mix(base[m + 980], base[m + 981], sx - ix),
                 sy - iy,
               )
-              const v = l + mix(light, illumination, u) * falloff
+              const v = lift + l + mix(light, illumination, u) * falloff
               out[4 * k] = out[4 * k + 1] = out[4 * k + 2] = v
             }
           }
@@ -2023,13 +2034,14 @@
           light = illumination
         }
       }
-      stream.putImageData(frame, 0, 0, 0, 0, 980, height)
+      stream.putImageData(frame, 0, 0, left, 0, min(980, right) - left, height)
     }
     c.save()
     c.globalAlpha *= alpha
     c.translate(cx - width / 2, startY)
     c.scale(width / 980, width / 980)
-    c.drawImage(stream.canvas, 0, 0, 980, height, 0, 0, 980, height)
+    const drawn = min(980, right) - left
+    c.drawImage(stream.canvas, left, 0, drawn, height, left, 0, drawn, height)
     // Small rings spread into the current below the steps, in perspective.
     const opacity = c.globalAlpha
     for (let i = 0; i < 3; i++) {
@@ -2481,6 +2493,50 @@
     mapleTwigs = [],
     mapleLeaves = []
   let treeLine
+  // Build needle clusters once, then flex the crowns as two connected sections.
+  // Reuse a single atlas so mobile browsers never need a canvas per tree.
+  let groveAtlas
+  function cacheCrowns() {
+    const cellW = 110,
+      cellH = 178
+    const m = sheet(cellW * 10, cellH * Math.ceil(cedars.length / 10))
+    groveAtlas = m.canvas
+    cedars.forEach((tree, i) => {
+      const { h, tilt, ink, arms } = tree
+      const sx = (i % 10) * cellW,
+        sy = Math.floor(i / 10) * cellH
+      tree.sx = sx
+      tree.sy = sy
+      m.save()
+      m.beginPath()
+      m.rect(sx + 1, sy + 1, cellW - 2, cellH - 2)
+      m.clip()
+      m.translate(sx + 55, sy + 173)
+      m.scale(164 / h, 164 / h)
+      m.globalAlpha = ink * 0.62
+      m.lineCap = 'round'
+      m.strokeStyle = '#393f36'
+      m.lineWidth = max(0.55, h * 0.012)
+      m.beginPath()
+      m.moveTo(0, -h * 0.28)
+      m.lineTo(0, -h)
+      m.stroke()
+      for (const { u, spread, side, dy, shadow, tuft } of arms) {
+        const a = spread * h
+        m.save()
+        m.globalAlpha = ink * shadow
+        m.translate(0, -h * u)
+        m.scale(side, 1)
+        m.rotate(dy - 0.71 * u)
+        m.drawImage(sprays[tuft], -a * 0.055, -a * 0.47, a * 1.12, a * 1.27)
+        m.restore()
+      }
+      m.restore()
+      tree.arms = null
+    })
+    sprays.length = 0
+  }
+
   function initGrove() {
     if (cedars.length) return
     let n = 9287
@@ -2587,6 +2643,7 @@
     copse(516, 113, 6, 14, 64, 0.29)
     copse(572, 192, 5, 16, 52, 0.28)
     copse(251, 212, 5, 12, 57, 0.26)
+    cacheCrowns()
     // Small flexible extensions anchored inside the painted branches. Every
     // leaf has its own pitch and drag, but adjacent twigs share the same gust.
     function twig(x, y, dx, dy, width, ink) {
@@ -2643,25 +2700,22 @@
       if (y + 12 < high || x + h * 0.5 < left || x - h * 0.5 > right) continue
       const wind = gust(x, 0.008 * h) * 0.101 + 0.019 * S(2.1 * t + phase)
       const bend = wind * h
-      c.lineWidth = Math.max(0.55, h * 0.012)
-      c.globalAlpha = strength * ink * 0.62
-      c.beginPath()
-      c.moveTo(x + tilt * h * 0.28 + bend * 0.0784, y - h * 0.28)
-      c.quadraticCurveTo(x + 0.64 * tilt * h + bend * 0.28, y - h * 0.64, x + tilt * h + bend, y - h)
-      c.stroke()
-      for (const arm of tree.arms) {
-        const { u, spread, side, dy, shadow, tuft } = arm
-        const a = spread * h
-        const flutter = 0.068 * S(2.14 * t + phase + u * 5) + 0.04 * S(3.6 * t + tuft)
-        c.globalAlpha = strength * ink * shadow
-        c.save()
-        c.translate(x + h * tilt * u + bend * u * u, y - h * u)
-        c.rotate(tilt + wind * (1.5 * u) + flutter)
-        c.scale(side, 1)
-        c.rotate(dy - 0.71 * u)
-        c.drawImage(sprays[tuft], -a * 0.055, -a * 0.47, a * 1.12, a * 1.27)
-        c.restore()
-      }
+      const join = 0.5
+      // Both segments meet at the same point. The tip moves farther than the trunk.
+      const offset = bend * join * join
+      const { sx, sy } = tree
+      c.globalAlpha = strength
+      c.save()
+      c.translate(x, y)
+      c.transform(1, 0, -tilt - wind * join, 1, 0, 0)
+      const pixel = h / 164
+      c.drawImage(groveAtlas, sx, sy + 91, 110, 82, -55 * pixel, -82 * pixel, 110 * pixel, 82 * pixel)
+      c.restore()
+      c.save()
+      c.translate(x + tilt * h * join + offset, y - h * join)
+      c.transform(1, 0, -tilt - 1.5 * wind - 0.012 * S(2.14 * t + phase), 1, 0, 0)
+      c.drawImage(groveAtlas, sx, sy, 110, 91, -55 * pixel, -91 * pixel, 110 * pixel, 91 * pixel + 0.25)
+      c.restore()
     }
     c.restore()
     c.lineCap = 'round'
@@ -2707,15 +2761,325 @@
     c.restore()
   }
 
+  // Count actual courtyard arrivals independently of the once-a-day draw.
+  const visitsKey = 'yu.wing.temple.v1'
+  let visits = null,
+    roofStart = null
+  function templeArrival() {
+    const day = taipeiDay(),
+      trip = launch
+    const count = () => {
+      let value = visits?.day === day ? visits.count : 0
+      for (const key of ['localStorage', 'sessionStorage']) {
+        try {
+          const store = window[key]
+          const old = JSON.parse(store.getItem(visitsKey))
+          if (old?.day === day && Number.isInteger(old.count)) value = max(value, old.count)
+          store.setItem(visitsKey, JSON.stringify({ day, count: min(value + 1, 3) }))
+          break
+        } catch {}
+      }
+      visits = { day, count: min(value + 1, 3) }
+      if (value === 2 && stage === 2 && launch === trip) roofStart = clock
+    }
+    if (navigator.locks?.request) navigator.locks.request(visitsKey, count).catch(count)
+    else count()
+  }
+
+  // The eaves share the courtyard's perspective, even during the first
+  // moments of a draw. All coordinates below are on the 980-unit painting.
+  const roofScene = (() => {
+    const ink = '#393939',
+      ivory = '#f5f5f5'
+    // Pinecone and Lucide squirrel contours from the original schedule in
+    // index.html (lucide-static 0.460.0, ISC, https://lucide.dev/license).
+    const coneBody = new Path2D(
+      'M12 4.6C9 6.1 6.4 9.4 6.4 13.5c0 4.5 2.5 8 5.6 8s5.6-3.5 5.6-8c0-4.1-2.6-7.4-5.6-8.9Z',
+    )
+    const scales = new Path2D(
+      'M4 8l14 14M4 12.5l10 10M8 4l14 14M11.5 2.5l10 10M20 8 6 22M20 12.5l-10 10M16 4 2 18M12.5 2.5l-10 10',
+    )
+    const stem = new Path2D('M12 4.6c-.2-1.3.3-2.4 1.4-3')
+    const tail = new Path2D(
+      'M7 17c0-5 4-5 4-10.5a4.5 4.5 0 1 0-9 0 2.5 2.5 0 0 0 5 0C7 10 3 11 3 17c0 2.8 2.2 5 5 5h2',
+    )
+    const fur = new Path2D(
+      'M6.7 17Q7 10 14 10a4 4 0 0 1 4-4V9a4 4 0 0 1 4 4v2a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3L15 22H8',
+    )
+    const leg = new Path2D('M15.236 22a3 3 0 0 0-2.2-5M8 22h10M18 9V4')
+    const ramp = (s, a, b) => ease((s - a) / (b - a))
+    function brush(path, width, fill, line = ink) {
+      if (fill) {
+        c.fillStyle = fill
+        c.fill(path)
+      }
+      c.lineWidth = width
+      c.strokeStyle = line
+      c.stroke(path)
+    }
+    function stroke(x, y, bx, by, ex, ey, width, colour) {
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(bx, by, ex, ey)
+      c.lineWidth = width
+      c.strokeStyle = colour
+      c.stroke()
+    }
+    function paperArm(...pts) {
+      stroke(...pts, 7.2, ink)
+      stroke(...pts, 4.4, ivory)
+    }
+    function shadow(x, y, r, a = 1) {
+      c.save()
+      c.translate(x, y)
+      c.globalAlpha *= a
+      c.scale(r, 2.3)
+      const shade = c.createRadialGradient(0, 0, 0.1, 0, 0, 1)
+      shade.addColorStop(0, '#191a19ce')
+      shade.addColorStop(1, '#191a1900')
+      c.fillStyle = shade
+      c.fillRect(-1, -1, 2, 2)
+      c.restore()
+    }
+    function cone(x, y, scale, tilt) {
+      if (scale <= 0) return
+      c.save()
+      c.translate(x, y)
+      c.rotate(tilt)
+      c.scale(1.2 * scale, 1.2 * scale)
+      c.translate(-12, -21.5)
+      brush(stem, 1.7)
+      brush(coneBody, 1.55, gradient(c, 6, 10, 18, 12, ['#a2a2a2', '#e6e6e6', '#b8b8b8', '#878787']))
+      c.clip(coneBody)
+      brush(scales, 1.03, null, '#4c4c4c')
+      c.restore()
+    }
+    // Carry the cone close to the chest. Bend the knees and lower both hands
+    // before releasing it, then push off on alternating feet.
+    function messenger(t, edge) {
+      const walk = cl(t / 2.56),
+        put = ramp(t, 2.58, 3.16),
+        stand = ramp(t, 3.29, 3.78)
+      const crouch = put - stand,
+        turn = ramp(t, 3.65, 3.9),
+        run = cl((t - 3.91) / 1.17)
+      const dx = edge - 25
+      const x = edge - dx * (1 - (1 - walk) ** 1.18) + dx * run ** 1.16
+      const running = t >= 3.91
+      const stride = running ? 15 : 10.5
+      const speed = running ? ramp(run, 0, 0.14) : 1 - ramp(walk, 0.88, 1)
+      const phase = ((x - 25) / stride) * 1.56
+      const bounce = speed * (running ? 5.6 : 2.9) * S(phase) ** 2
+      const y = tile(x)
+      const hip = -18 - bounce + 7.4 * crouch
+      const sx = 1.2 + 6.6 * crouch + speed * (running ? 5 : 1.1),
+        sy = hip - 14 + 2 * crouch
+      const reach = 1 - ramp(t, 3.21, 3.55)
+      const hx = 16 + 9 * put,
+        hy = hip - 12 + 11.6 * put
+      const fade = ramp(t, 0, 0.23) * (1 - ramp(run, 0.83, 1))
+      c.save()
+      c.globalAlpha *= fade
+      shadow(x, y, 17, 1 - bounce * 0.08)
+      c.translate(x, y)
+      c.scale(-C(P * turn), 1)
+      for (const dir of [-1, 1]) {
+        const foot = 3.4 * dir + stride * speed * dir * S(phase)
+        const lift = max(0, C(phase) * dir * (running ? 1 : -1)) * speed * (running ? 9 : 6)
+        paperArm(dir * 2.5, hip, foot * 0.6 + 5.4 * crouch + 1.8 + lift * 0.3, hip * 0.48, foot, -2.1 - lift)
+      }
+      paperArm(sx, sy, mix(4, 16, reach), sy + 8, mix(1, hx + 4, reach), mix(hip, hy + 1, reach))
+      stroke(0, hip, sx * 0.43, hip - 7, sx, sy, 15.4, ink)
+      stroke(
+        0,
+        hip,
+        sx * 0.43,
+        hip - 7,
+        sx,
+        sy,
+        12.6,
+        gradient(c, -7, 0, 9, 0, ['#c5c5c5', '#f4f4f4', '#fefefe']),
+      )
+      const headX = sx + 1.8 * crouch,
+        headY = sy - 13.5
+      oval(headX, headY, 10.1, 10.1, ink)
+      oval(
+        headX,
+        headY,
+        8.75,
+        8.75,
+        gradient(c, headX - 4, headY - 5, headX + 4, headY + 7, ['#fefefe', '#eaeaea', '#d8d8d8']),
+      )
+      const close = 1 - 0.86 * ramp(t, 3.16, 3.23) * (1 - ramp(t, 3.23, 3.34))
+      for (const dir of [-1, 1])
+        oval(headX + 2.3 + dir * 3.24, headY + 1.4 + 2.2 * crouch, 1.28, 1.52 * close, ink)
+      if (t < 3.16) cone(hx, hy + 11, 1, -0.16 * (1 - put) + 0.04 * S(phase) * speed)
+      const swing = speed * 10 * S(phase)
+      paperArm(
+        sx - 4,
+        sy + 1,
+        mix(-6 + swing * 0.42, 5, reach),
+        sy + 11,
+        mix(-2 + swing, hx - 3, reach),
+        mix(hip + 1 - abs(swing) * 0.42, hy + 3, reach),
+      )
+      c.restore()
+    }
+    const tile = (x) => 311 - 9 * (abs(x) / 392) ** 6
+    // Same 560 ms leaps, 360 ms bounces, 520 ms mid-air turn, and 170 ms
+    // nibble rhythm as the squirrel that used to live on the schedule.
+    function squirrel(t, edge) {
+      const u = t - 5.24
+      const leave = cl((u - 8.46) / 1.06)
+      if (u < 0 || leave >= 1) return
+      let x = -edge,
+        height = 0,
+        run = 0,
+        squash = 0,
+        stretch = 0,
+        face = 1
+      const stop = -27
+      function direction(a, b) {
+        return C(P * ramp(u, a, b))
+      }
+      function bound(from, to, start, end) {
+        const p = cl((u - start) / (end - start))
+        return mix(from, to, p - 0.065 * S(2 * P * p))
+      }
+      function sneak(from, to, start, end, n, h) {
+        if (u < start || u >= end) return
+        const p = (u - start) / (end - start)
+        x = bound(from, to, start, end)
+        run = abs(S(P * p * n))
+        height = run * h
+        squash = 0.045 * C(2 * P * p * n)
+      }
+      function jump(x0, x1, y0, y1, arc, start, length) {
+        if (u < start || u >= start + length) return
+        const f = (u - start) / length
+        const p = ramp(f, 0.12, 0.88)
+        x = mix(x0, x1, p)
+        height = mix(y0, y1, p) + 4 * p * (1 - p) * arc
+        squash =
+          0.1 * ramp(f, 0, 0.12) * (1 - ramp(f, 0.12, 0.31)) +
+          0.08 * ramp(f, 0.78, 0.9) * (1 - ramp(f, 0.9, 1)) -
+          0.06 * S(P * p)
+      }
+      const halfway = -edge * 0.57,
+        approach = -edge * 0.22
+      if (u >= 0.85) x = halfway
+      if (u >= 2.2) x = approach
+      if (u >= 3.12) x = stop
+      sneak(-edge, halfway, 0, 0.85, 4, 4)
+      sneak(halfway, approach, 1.38, 2.2, 4, 4.2)
+      sneak(approach, stop, 2.68, 3.12, 2, 2.5)
+      // Freeze mid-approach, lift the head, glance back, then edge closer.
+      stretch = ramp(u, 0.8, 0.96) * (1 - ramp(u, 1.22, 1.41))
+      if (u >= 0.91 && u < 1.42) face = direction(0.91, 1.09) * direction(1.22, 1.42)
+      if (u >= 3.12 && u < 4.32) stretch = ramp(u, 3.12, 3.42) * (1 - ramp(u, 4.05, 4.32))
+      const perch = 22
+      jump(stop, 0, 0, perch, 12, 4.32, 0.56)
+      for (let i = 0; i < 2; i++) jump(0, 0, perch, perch, 7, 4.88 + 0.36 * i, 0.36)
+      jump(0, 0, perch, perch, 11, 5.6, 0.52)
+      if (u > 5.6) face = direction(5.75, 5.95)
+      jump(0, stop, perch, 0, 11, 6.12, 0.56)
+      if (u >= 6.68) face = -direction(6.68, 6.88)
+      const chew = cl((u - 6.88) / 1.36)
+      const bite = S(chew * P * 8) ** 2
+      const tuck = ramp(u, 6.84, 7.12) * (1 - ramp(u, 8.19, 8.4))
+      const look = ramp(u, 2.19, 2.38) * (1 - ramp(u, 2.48, 2.7))
+      if (u >= 8.28) face = direction(8.28, 8.5)
+      if (leave > 0) {
+        x = mix(stop, -edge, leave ** 1.23)
+        run = abs(S(P * leave * 6))
+        height = run * 5.8
+      }
+      const y = tile(x)
+      c.save()
+      c.globalAlpha *= ramp(u, 0, 0.16) * (1 - ramp(leave, 0.84, 1))
+      shadow(x, y, 19, 1 - 0.56 * cl(height / 26))
+      c.translate(x, y - height - 1.6 * bite)
+      c.scale(
+        face * (1 + 0.8 * squash - 0.06 * stretch + 0.12 * run),
+        1 - squash + 0.12 * stretch - 0.11 * run,
+      )
+      c.rotate(0.16 * look + 0.23 * tuck - 0.087 * bite + 0.14 * run)
+      c.scale(1.92, 1.92)
+      c.translate(-12, -22)
+      const furWash = gradient(c, 8, 11, 19, 20, ['#b8b8b8', '#eaeaea', '#fdfdfd'])
+      c.save()
+      c.translate(7.6, 19.6)
+      c.rotate(-0.08 * S(u * 5.6) - 0.11 * stretch - 0.22 * run - 0.12 * tuck)
+      c.translate(-7.6, -19.6)
+      brush(tail, 1.4, gradient(c, 1, 7, 11, 15, ['#959595', '#ececec', '#bbbbbb']))
+      c.restore()
+      brush(fur, 1.4, furWash)
+      brush(leg, 1.3)
+      if (abs(u - 1.16) < 0.08 || abs(u - 3.97) < 0.08 || bite > 0.82)
+        stroke(17, 13, 18, 13.9, 19, 13, 0.85, ink)
+      else oval(18, 13, 1.06, 1.08, ink)
+      if (tuck > 0) {
+        stroke(15, 18, 16, 20, 21 + bite, 17.3 + 1.4 * bite, 2.5, ink)
+        stroke(15, 18, 16, 20, 21 + bite, 17.3 + 1.4 * bite, 1.25, ivory)
+      }
+      c.restore()
+    }
+    return function roof(cx, top, size) {
+      if (roofStart === null) return
+      const t = reduced.matches ? 8.7 : (clock - roofStart) / 1000 - 0.32
+      if (t < 0 || t > 14.77) return
+      const edge = min(383, (490 * W) / size + 33)
+      c.save()
+      c.translate(cx, top)
+      c.scale(size / 980, size / 980)
+      c.lineJoin = c.lineCap = 'round'
+      if (t < 5.08) messenger(t, edge)
+      // Keep the cone fixed to the same tile throughout the hand-off.
+      const eat = cl((t - 12.12) / 1.36)
+      if (t >= 3.16 && eat < 1) {
+        const nibble = 1 - (Math.floor(eat * 8) + ease((eat * 8) % 1)) / 8
+        const amount = nibble ** 0.68
+        const bite = S(8 * P * eat) ** 2
+        shadow(0, tile(0), 11 * amount)
+        cone(-4 * eat, tile(0) + 0.5 * eat, amount, 0.09 * S(13 * t) * bite - 0.2 * eat)
+      }
+      squirrel(t, edge)
+      for (let j = 0; j < 8; j++) {
+        const a = (t - 12.21 - 0.17 * j) / 0.39
+        if (a <= 0 || a >= 1) continue
+        c.fillStyle = 'rgba(55,52,44,' + (1 - a) + ')'
+        c.beginPath()
+        c.ellipse(
+          -6 + 5 * S(8 * j) + a * (7 + 11 * C(7 * j)),
+          tile(0) - 14 * (1 - a) - 24 * a * (1 - a),
+          1.8,
+          1.03,
+          5 * a + j,
+          0,
+          2 * P,
+        )
+        c.fill()
+      }
+      c.restore()
+    }
+  })()
+  function residents(cx, top, size) {
+    if (roofStart === null) gateDoll(cx, top, size)
+    else {
+      if (!reduced.matches) gateDoll(cx, top, size, 1 - ease((clock - roofStart) / 300))
+      roofScene(cx, top, size)
+    }
+  }
+
   function temple() {
     if (!ready) prepareScenery(true)
     let k = gateSize()
-    c.fillStyle = '#ededea'
+    c.fillStyle = '#f6f6f6'
     c.fillRect(0, 0, W, 600)
-    c.drawImage(courtFlat, W / 2 - 0.74 * k, 300 - 0.74 * k, 1.48 * k, 1.48 * k)
+    c.drawImage(courtInk, W / 2 - 0.74 * k, 300 - 0.74 * k, 1.48 * k, 1.48 * k)
     breezeTrees(W / 2, 300 - 0.5 * k, k)
     current(W / 2, 300 - 0.5 * k, k)
-    gateDoll(W / 2, 300 - 0.5 * k, k)
+    residents(W / 2, 300 - 0.5 * k, k)
     vapor(W / 2, 300 - 0.5 * k, k)
   }
   let guide = 0
@@ -2773,14 +3137,14 @@
   }
   function adorn(m, i) {
     m.save()
-    m.strokeStyle = '#61584085'
+    m.strokeStyle = '#59595985'
     m.lineWidth = 1.45
     m.strokeRect(18, 21, 128, 357)
-    m.fillStyle = '#544e40'
+    m.fillStyle = '#4e4e4e'
     m.beginPath()
     m.arc(82, 70, 4.5, 0, 2 * P)
     m.fill()
-    m.strokeStyle = '#534d4180'
+    m.strokeStyle = '#4e4e4e80'
     m.beginPath()
     m.moveTo(82, 81)
     m.lineTo(82, 111)
@@ -2789,7 +3153,7 @@
     m.arc(82, 192, 55, -1.24, 4.31)
     m.stroke()
     emblem(m, i, 82, 193, 104)
-    m.strokeStyle = '#403d3799'
+    m.strokeStyle = '#3d3d3d99'
     m.lineWidth = 1.8
     for (let j = 0; j < 4; j++) {
       m.beginPath()
@@ -2880,22 +3244,19 @@
       m.closePath()
       m.clip()
       m.fillStyle = gradient(m, 0, 0, 145, 390, [
-        '#a8a7a1',
-        '#efede5',
-        '#d5d3cb',
-        '#faf9f2',
-        '#dfdcd2',
+        '#b1b1b1',
+        '#f0f0f0',
+        '#dedede',
         '#fafafa',
-        '#b4b3ac',
+        '#e7e7e7',
+        '#fafafa',
+        '#bdbdbd',
       ])
       m.fillRect(0, 0, 164, 405)
       for (let k = 0; k < 6600; k++) {
-        m.fillStyle = R() < 0.48 ? '#2d29251a' : '#fff5'
+        m.fillStyle = R() < 0.48 ? '#2929291a' : '#fff5'
         m.fillRect(R() * 164, R() * 405, R() * 7, 1)
       }
-      m.globalAlpha = 0.31
-      m.drawImage(valley, i * 91, 155, 135, 147, 2, 220, 160, 195)
-      m.globalAlpha = 1
       adorn(m, i)
       cards.push(m.canvas)
       yield
@@ -3260,6 +3621,7 @@
       m.globalCompositeOperation = 'source-over'
       yield
     }
+    yield* tintCourt()
     ready = true
   }
   function approachGate(t) {
@@ -3407,7 +3769,27 @@
       c.restore()
     }
   }
-  let courtFlat, bankArt, bankMist
+  let courtFlat, bankArt, bankMist, courtInk
+  function* tintCourt() {
+    const m = sheet(1450, 1450)
+    if ('filter' in m) {
+      m.filter = 'grayscale(1) contrast(.94) brightness(1.07)'
+      m.drawImage(courtFlat, 0, 0)
+    } else {
+      // The same luminance curve on platforms without canvas filters.
+      const ctx = courtFlat.getContext('2d')
+      for (let y = 0; y < 1450; y += 48) {
+        const pixels = ctx.getImageData(0, y, 1450, min(48, 1450 - y))
+        const d = pixels.data
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = d[i + 1] = d[i + 2] = 8.19 + 0.214 * d[i] + 0.719 * d[i + 1] + 0.073 * d[i + 2]
+        }
+        m.putImageData(pixels, 0, y)
+        yield
+      }
+    }
+    courtInk = m.canvas
+  }
 
   // Temporarily move the same clipped hands the home page uses on scroll.
   // Restore the scroll controller's original inline style before the return.
@@ -3475,6 +3857,7 @@
       drift = cl((t - 1.44) / 12.36)
     tone(ease(t / 1.8))
     site(1 - ease(t / 0.95), 1 + 0.49 * ease((t - 0.45) / 3.65))
+    if (t > 4.05 && !html.classList.contains('yu-in-valley')) html.classList.add('yu-in-valley')
     if (enter) {
       const advance = 1 / (1 - 0.782 * drift)
       vista(valley, advance, enter, 0.5 + 0.042 * S(t * 0.87) * (1 - drift), 0.55 + 0.19 * drift)
@@ -3576,9 +3959,18 @@
     c.restore()
     return inside
   }
+  let boardResolution = false,
+    needsTone = false
   function board() {
     restoreHands()
+    html.classList.add('yu-in-valley')
     stage = 2
+    templeArrival()
+    cv.style.filter = 'none'
+    if (pageW < 700) {
+      resize()
+      boardResolution = true
+    }
     refreshBoard()
     group.hidden = false
     cv.style.cursor = 'default'
@@ -3601,6 +3993,7 @@
       choice = r.card
       last = r.poem
       stage = 3
+      needsTone = true
       tex = null
       facePixels = null
       breeze = draft()
@@ -3646,6 +4039,7 @@
   function ringBell() {
     if (stage !== 0 || birth === null) return
     refreshBoard()
+    roofStart = null
     ringAge = now - birth
     launch = clock
     stage = 1
@@ -4463,6 +4857,7 @@
       canyon(pathTime)
       cloudRun(pathTime, true)
       if (arrive) {
+        html.classList.remove('yu-in-valley')
         html.style.setProperty('--wing-trail', ease((arrive - 0.7) / 0.3))
         tone(1 - arrive)
         site(ease((arrive - 0.52) / 0.48), 1 + 0.2 * (1 - arrive) ** 2, arrive)
@@ -4511,19 +4906,21 @@
     if (!canPaint()) return
     prev = lastFrame = performance.now()
     rafId = requestAnimationFrame(frame)
-    rescueId = setTimeout(checkFrame, 125)
+    rescueId = setTimeout(checkFrame, 175)
   }
   function frame() {
     if (!canPaint()) return
     rafId = requestAnimationFrame(frame)
     lastFrame = performance.now()
     paint(lastFrame)
+    lastPaintEnd = performance.now()
   }
+  let lastPaintEnd = 0
   function checkFrame() {
     rescueId = 0
     if (!canPaint()) return
     const ms = performance.now()
-    const stalled = ms - lastFrame >= 110
+    const stalled = ms - max(lastFrame, lastPaintEnd) >= 170
     if (stalled) paint(ms)
     if (!rescueId && (stage || birth === null)) {
       rescueId = setTimeout(checkFrame, stalled ? 33 : 116)
@@ -4535,13 +4932,21 @@
   function paint(ms) {
     if (!W || !pageH || (!active && !stage)) return
     if (!stage && html.classList.contains('intro-on') && !document.querySelector('#yuIntro.is-out')) return
-    if (ms - prev < (!stage && birth !== null && now - birth > 3 ? 46 : 14)) return
+    if (ms - prev < (stage === 2 ? 31 : !stage && birth !== null && now - birth > 3 ? 46 : 14)) return
     // A delayed frame must not stretch a 15-second flight into minutes.
     // restartClock resets prev on a real visibility change.
     clock += stage ? ms - prev : min(80, ms - prev)
     prev = ms
     now = clock / 1000
     ms = clock
+    if (stage !== 2 && boardResolution) {
+      boardResolution = false
+      resize()
+    }
+    if (needsTone) {
+      needsTone = false
+      if (stage === 3) tone(1)
+    }
     c.clearRect(0, 0, W, 600)
     if (birth === null) {
       birth = now - (reduced.matches ? 4 : 0)
