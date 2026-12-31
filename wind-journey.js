@@ -37,6 +37,8 @@
       (stage === 1 ? scrollStart * (1 - ease((clock - launch) / 1200)) : 0)
     )
   }
+  // Full paper length from the top edge, including the space above the eyelet.
+  const tailLength = (130 * 2) / 3
   function buttonBox() {
     if (!pageH) return
     let u = (bs() * pageH) / 600
@@ -44,7 +46,7 @@
       left: (100 * bx()) / W + '%',
       top: (by() * pageH) / 600 + 143 * u + 'px',
       width: 109 * u + 'px',
-      height: 263 * u + 'px',
+      height: (130 + tailLength) * u + 'px',
     })
   }
   function site(a, z = 1, alpha = 1) {
@@ -1454,7 +1456,7 @@
   let tailOutline
   function flutter(t, rod) {
     const spans = 32,
-      step = 124 / spans,
+      step = (tailLength - 6.4) / spans,
       room = gustRoom()
     const clearance = max(5, (W - bx()) / bs() + 216 * S(sway(t)) + 57.4 * S(rod) - 18)
     const rows = []
@@ -1464,7 +1466,7 @@
       reach = 0
     for (let j = 0; j <= spans; j++) {
       const v = j / spans,
-        lag = t - 0.36 * v
+        lag = t - 0.24 * v
       const free = 0.22 + 0.78 * v,
         pulse = ease((t - 0.012) / 0.22),
         load = ease((lag + 0.035) / 0.38)
@@ -1542,7 +1544,18 @@
       c.save()
       c.transform((r.a + n.a) / 2, (r.b + n.b) / 2, (n.x - r.x) / step, (n.y - r.y) / step, r.x, r.y)
       const height = step + pad + 0.66
-      c.drawImage(tailPaper, 0, 4 * (j * step + 8.4 - pad), 144, 4 * height, -18, -pad, 36, height)
+      const grain = 130 / tailLength
+      c.drawImage(
+        tailPaper,
+        0,
+        4 * (2 + (j * step + 6.4 - pad) * grain),
+        144,
+        4 * height * grain,
+        -18,
+        -pad,
+        36,
+        height,
+      )
       c.restore()
     }
     const shade = c.createLinearGradient(0, 0, 0, max(1, Y))
@@ -1557,7 +1570,7 @@
     c.textAlign = 'center'
     c.fillStyle = '#252521'
     ;[...'平安'].forEach((ch, i) => {
-      const v = (44 + i * 34 - 6.4) / step,
+      const v = (tailLength * 0.5 + 2.2 + (i - 0.5) * 28 - 6.4) / step,
         j = Math.floor(v),
         r = rows[j],
         n = rows[j + 1]
@@ -2695,7 +2708,7 @@
   }
 
   function temple() {
-    if (!ready) buildTemple()
+    if (!ready) prepareScenery(true)
     let k = gateSize()
     c.fillStyle = '#ededea'
     c.fillRect(0, 0, W, 600)
@@ -2786,8 +2799,8 @@
     m.restore()
   }
 
-  function prepare() {
-    initHaze()
+  function* prepare() {
+    yield* initHaze()
 
     let state = 75391,
       R = () => (state = (state * 16807) % 2147483647) / 2147483647
@@ -2845,6 +2858,7 @@
       dst.filter = 'blur(0.78px)'
       dst.drawImage(m.canvas, 0, 0)
       rocks.push(dst.canvas)
+      yield
     }
     for (let j = 0; j < 130; j++) {
       let x = 100 + 260 * R(),
@@ -2884,7 +2898,9 @@
       m.globalAlpha = 1
       adorn(m, i)
       cards.push(m.canvas)
+      yield
     }
+    yield* buildTemple()
   }
   function tags(skip = -1) {
     let span = gateSize()
@@ -2911,7 +2927,7 @@
     }
   }
   const clouds = []
-  function initHaze() {
+  function* initHaze() {
     if (clouds.length) return
     let state = 11937,
       random = () => (state = (state * 16807) % 2147483647) / 2147483647
@@ -2932,7 +2948,8 @@
       let m = sheet(420, 176),
         pix = m.createImageData(420, 176),
         data = pix.data
-      for (let y = 0, k = 0; y < 176; y++)
+      for (let y = 0, k = 0; y < 176; y++) {
+        if (y && y % 22 === 0) yield
         for (let x = 0; x < 420; x++, k += 4) {
           let u = x / 210 - 1,
             v = y / 88 - 1,
@@ -2954,6 +2971,7 @@
           data[k] = data[k + 1] = data[k + 2] = value
           data[k + 3] = 255 * border * a
         }
+      }
       m.putImageData(pix, 0, 0)
       clouds.push(m.canvas)
     }
@@ -3101,7 +3119,7 @@
     courtyard = sheet(980, 980),
     ridgeTop = sheet(980, 980)
   let ready = false
-  function buildTemple() {
+  function* buildTemple() {
     canopy()
     prepareLeaf()
     initGrove()
@@ -3240,12 +3258,13 @@
       m.globalCompositeOperation = 'destination-in'
       m.drawImage(mask.canvas, 0, 0, 980, 980)
       m.globalCompositeOperation = 'source-over'
+      yield
     }
     ready = true
   }
   function approachGate(t) {
     if (t < 5.25) return
-    if (!ready) buildTemple()
+    if (!ready) prepareScenery(true)
     let span = gateSize(),
       r = cl((t - 5.25) / 8.55)
     let show = ease((t - 5.25) / 2.46),
@@ -3403,7 +3422,14 @@
         const { opacity, visibility, transform } = el.style
         // The page may already be part-way through its own scroll animation.
         const m =
-          i && Number(opacity) > 0 && transform ? new DOMMatrixReadOnly(getComputedStyle(el).transform) : null
+          i &&
+          Number(opacity) > 0 &&
+          transform &&
+          window.DOMMatrixReadOnly &&
+          el.offsetWidth &&
+          el.offsetHeight
+            ? new DOMMatrixReadOnly(getComputedStyle(el).transform)
+            : null
         return [
           opacity,
           visibility,
@@ -3473,7 +3499,10 @@
     approachGate(t)
 
     guide = 0
-    if (t > 1.65 && t < 11.68) canyon(t)
+    if (t > 1.65 && t < 11.68) {
+      if (rocks.length < 10) prepareScenery(true)
+      canyon(t)
+    }
     if (t > 7.1 && t < 13) {
       let q = ease((t - 7.1) / 5.9)
       for (let n of [-1, 1]) {
@@ -3612,6 +3641,7 @@
     cv.style.cursor = 'default'
     closeWing()
     tone(0)
+    restartClock()
   }
   function ringBell() {
     if (stage !== 0 || birth === null) return
@@ -3621,6 +3651,7 @@
     stage = 1
     bellSound()
     enterWing()
+    restartClock()
     cv.removeAttribute('aria-hidden')
     cv.setAttribute('aria-label', '隨蒲公英入山')
   }
@@ -4461,16 +4492,53 @@
     }
   }
 
-  let prev = -100,
+  let prev = 0,
     clock = 0,
     active = true
-  function frame(ms) {
-    if (!root.isConnected) return
-    requestAnimationFrame(frame)
-    if (!W || !pageH || document.hidden || (!active && !stage)) return
+  // A visible embedded browser can stop sending animation frames while
+  // its event loop is still running. Both drivers use one clock and one
+  // paint function. Only take over when the normal driver has gone quiet.
+  let rafId = 0,
+    rescueId = 0,
+    lastFrame = 0,
+    loaded = false
+  function canPaint() {
+    return loaded && root.isConnected && document.visibilityState !== 'hidden'
+  }
+  function restartClock() {
+    cancelAnimationFrame(rafId)
+    clearTimeout(rescueId)
+    if (!canPaint()) return
+    prev = lastFrame = performance.now()
+    rafId = requestAnimationFrame(frame)
+    rescueId = setTimeout(checkFrame, 125)
+  }
+  function frame() {
+    if (!canPaint()) return
+    rafId = requestAnimationFrame(frame)
+    lastFrame = performance.now()
+    paint(lastFrame)
+  }
+  function checkFrame() {
+    rescueId = 0
+    if (!canPaint()) return
+    const ms = performance.now()
+    const stalled = ms - lastFrame >= 110
+    if (stalled) paint(ms)
+    if (!rescueId && (stage || birth === null)) {
+      rescueId = setTimeout(checkFrame, stalled ? 33 : 116)
+    }
+  }
+  document.addEventListener('visibilitychange', restartClock)
+  window.addEventListener('pageshow', restartClock)
+
+  function paint(ms) {
+    if (!W || !pageH || (!active && !stage)) return
     if (!stage && html.classList.contains('intro-on') && !document.querySelector('#yuIntro.is-out')) return
     if (ms - prev < (!stage && birth !== null && now - birth > 3 ? 46 : 14)) return
-    clock += prev < 0 ? ms : min(80, ms - prev)
+    // A delayed frame must not stretch a 15-second flight into minutes.
+    // restartClock resets prev on a real visibility change.
+    clock += stage ? ms - prev : min(80, ms - prev)
     prev = ms
     now = clock / 1000
     ms = clock
@@ -4484,7 +4552,6 @@
       perched(0)
       return
     }
-    if (!rocks.length) prepare()
     if ((stage === 1 || stage === 2) && taipeiDay() !== boardDay) refreshBoard()
     if (stage === 1) {
       let t = (ms - launch) / 1000
@@ -4527,9 +4594,17 @@
   new IntersectionObserver((entries) => {
     active = entries[0].isIntersecting
   }).observe(root)
-  // Prepare the scenery before the camera needs it, away from the main flight.
-  const schedule = (fn) =>
-    window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 320 }) : setTimeout(fn, 20)
+  // Keep the first gesture responsive, even if no idle callback is available.
+  // Drain the remaining work only if the camera reaches a scene before it is ready.
+  const scenes = prepare()
+  function prepareScenery(immediate = false) {
+    if (ready) return
+    const until = performance.now() + 6
+    do {
+      if (scenes.next().done) return
+    } while (immediate || performance.now() < until)
+    setTimeout(prepareScenery, 8)
+  }
   Promise.all(
     [atlas, pond, rock, valley, bellBody, summitPine, cliffFace].map((img) =>
       img.decode().catch(() => {
@@ -4538,13 +4613,9 @@
     ),
   )
     .then(() => {
-      schedule(() => {
-        if (!rocks.length) prepare()
-        schedule(() => {
-          if (!ready) buildTemple()
-        })
-      })
-      requestAnimationFrame(frame)
+      loaded = true
+      restartClock()
+      setTimeout(prepareScenery, 8)
     })
     .catch(() => {
       root.hidden = true
