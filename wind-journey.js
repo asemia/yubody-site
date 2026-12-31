@@ -454,6 +454,7 @@
         current(W / 2, 300 - 0.5 * w, w)
         c.restore()
         breezeTrees(W / 2, 300 - 0.5 * w, w)
+        lanterns(W / 2, 300 - 0.5 * w, w)
         residents(W / 2, 300 - 0.5 * w, w)
         vapor(W / 2, 300 - 0.5 * w, w, 1 - blur)
       }
@@ -1245,11 +1246,20 @@
     const node = ac.createBufferSource()
     const gain = ac.createGain()
     node.buffer = slipBuffer
-    node.connect(gain)
+    // Roll off the paper's high rustle separately from the water transient.
+    const soften = water ? null : ac.createBiquadFilter()
+    if (soften) {
+      soften.type = 'highshelf'
+      soften.frequency.value = 3800
+      soften.gain.value = -3
+      node.connect(soften)
+      soften.connect(gain)
+    } else node.connect(gain)
     gain.connect(ac.destination)
     node.onended = () => {
       playingSlip.delete(node)
       node.disconnect()
+      soften?.disconnect()
       gain.disconnect()
     }
     playingSlip.add(node)
@@ -1257,10 +1267,14 @@
       node.start(at, 2.1)
     } else {
       const short = reduced.matches
-      // Match the flutter to the descent. The first ripple will cue the water.
-      const span = short ? 0.39 : min(1.79, 0.8 * (breeze.duration + breeze.delay - breeze.touch))
-      node.playbackRate.value = short ? 1 : 1.61 / span
-      gain.gain.setValueAtTime(1, at + span - 0.13)
+      // Keep the natural pitch. Let the rustle die out well before touchdown.
+      const fall = breeze.duration + breeze.delay - breeze.touch
+      const span = short ? 0.29 : min(0.94, max(0.78, 0.43 * fall))
+      node.playbackRate.value = short ? 1 : 0.99
+      gain.gain.setValueAtTime(0, at)
+      gain.gain.linearRampToValueAtTime(0.67, at + 0.032)
+      gain.gain.linearRampToValueAtTime(0.55, at + span * 0.34)
+      gain.gain.linearRampToValueAtTime(0.19, at + span * 0.71)
       gain.gain.linearRampToValueAtTime(0, at + span)
       node.start(at)
       node.stop(at + span)
@@ -2671,25 +2685,88 @@
   const visitsKey = 'yu.wing.temple.v1'
   let visits = null,
     roofStart = null
+  // Count completed arrivals. The approach can preview the light of a return
+  // visit, but backing out of the valley never consumes the third visit.
+  function todayVisits(day) {
+    let value = visits?.day === day ? visits.count : 0
+    for (const key of ['localStorage', 'sessionStorage']) {
+      try {
+        const old = JSON.parse(window[key].getItem(visitsKey))
+        if (old?.day === day && Number.isSafeInteger(old.count)) value = max(value, old.count)
+      } catch {}
+    }
+    return value
+  }
+  // Keep storage monotone across tabs. Only the scene number wraps.
+  const sceneFor = (count) => 1 + (count % 5)
+  let scene = 1,
+    sceneDay = -1,
+    lightFrom = 0,
+    lampWash
+  function selectScene(day, next) {
+    if (scene === 1 && next > 1) lightFrom = clock
+    sceneDay = day
+    scene = next
+    roofStart = null
+    bathStart = null
+  }
   function templeArrival() {
     const day = taipeiDay(),
       trip = launch
     const count = () => {
-      let value = visits?.day === day ? visits.count : 0
+      const value = todayVisits(day)
+      visits = { day, count: value + 1 }
       for (const key of ['localStorage', 'sessionStorage']) {
         try {
-          const store = window[key]
-          const old = JSON.parse(store.getItem(visitsKey))
-          if (old?.day === day && Number.isInteger(old.count)) value = max(value, old.count)
-          store.setItem(visitsKey, JSON.stringify({ day, count: min(value + 1, 3) }))
+          window[key].setItem(visitsKey, JSON.stringify(visits))
           break
         } catch {}
       }
-      visits = { day, count: min(value + 1, 3) }
-      if (value === 2 && stage === 2 && launch === trip) roofStart = clock
+      if (stage !== 2 || launch !== trip) return
+      // A different tab may have arrived while this one was flying.
+      selectScene(day, sceneFor(value))
+      if (scene === 3) roofStart = clock
+      if (scene === 4) bathStart = clock
     }
     if (navigator.locks?.request) navigator.locks.request(visitsKey, count).catch(count)
     else count()
+  }
+  function lanterns(cx, top, size) {
+    if (scene === 1 || sceneDay !== taipeiDay()) return
+    const rise = reduced.matches ? 1 : ease((clock - lightFrom) / 1960)
+    if (!rise) return
+    if (!lampWash) {
+      const m = sheet(192, 192)
+      const glow = m.createRadialGradient(96, 96, 0, 96, 96, 96)
+      for (const [at, a] of [
+        [0, 0.77],
+        [0.15, 0.55],
+        [0.22, 0.39],
+        [0.31, 0.24],
+        [0.48, 0.12],
+        [0.72, 0.042],
+        [1, 0],
+      ]) {
+        glow.addColorStop(at, 'rgba(255,255,255,' + a + ')')
+      }
+      m.fillStyle = glow
+      m.fillRect(0, 0, 192, 192)
+      lampWash = m.canvas
+    }
+    // Use the two actual lantern centres on the painting, including the
+    // difference in height between their lintels, through the camera move.
+    c.save()
+    c.translate(cx, top)
+    c.scale(size / 980, size / 980)
+    const amount = c.globalAlpha * rise
+    function illuminate(x, y, r, phase) {
+      const air = reduced.matches ? 0 : 0.037 * S(now * 1.58 + phase) + 0.023 * C(now * 0.73 + 0.4 * phase)
+      c.globalAlpha = amount * (0.92 + air)
+      c.drawImage(lampWash, x - r, y - r * 1.06, 2 * r, 2.12 * r)
+    }
+    illuminate(-6.85, 193.6, 55, 0)
+    illuminate(180.55, 204.72, 52, 1.96)
+    c.restore()
   }
 
   // The eaves share the courtyard's perspective, even during the first
@@ -3034,75 +3111,107 @@
     function wool(x, w, dx, dy, sx = 1, sy = 1) {
       c.drawImage(pelage, 4 * x, 0, w * 4, 148, dx, dy, w * sx, 37 * sy)
     }
-    // Flexible tail. The rise of the root leads the change of curvature at the tip.
-    // Sweep independent guard hairs along the two continuous cubic arcs.
+    // Cross sections of the brush in profile. Each row follows the outside
+    // and inside of the curl at rest, then the same section while bounding.
+    // Interpolate girth separately so a quick flick never pinches the fur.
+    const brushProfile = [
+      [2, 4, 2, -7, 2, 4, 2, -7],
+      [-11, 5, -4, -10, -10, 4, -4, -12],
+      [-23, 2, -6, -13, -19, 3, -6, -18],
+      [-33, -7, -7, -17, -26, 3, -12, -24],
+      [-40, -20, -7, -23, -32, 4, -19, -29],
+      [-41, -36, -6, -28, -39, 4, -28, -32],
+      [-34, -49, -5, -32, -46, 3, -38, -32],
+      [-25, -55, -4, -35, -55, -1, -48, -29],
+      [-13, -56, -1, -37, -63, -5, -55, -26],
+      [-4, -53, 1, -38, -69, -11, -62, -25],
+      [2, -48, 3, -39, -71, -17, -66, -23],
+      [4, -42, 4, -42, -70, -21, -70, -21],
+    ].map((row) =>
+      [0, 4].map((i) => {
+        const [a, b, x, y] = row.slice(i, i + 4)
+        return [(a + x) / 2, (b + y) / 2, Math.hypot(x - a, y - b) / 2, Math.atan2(y - b, x - a)]
+      }),
+    )
     function plume(u, x, y, yaw, trail, pulse) {
-      const wag = 3 * S(u * 3.3) + 1.5 * S(u * 7.1) + 9 * pulse
-      const bend = mix(-17, -31, trail),
-        high = mix(-22, -10, trail)
-      const guide = [
-        [0, 0],
-        [-14, mix(4, -2, trail)],
-        [bend - 4 + 8 * trail, high + 13 - 16 * trail],
-        [bend, high],
-        [bend + 4 - 16 * trail, high - 13 + 16 * trail],
-        [mix(-26, -54, trail) + wag * 0.55, mix(-47, -2, trail) - wag * 0.46],
-        [mix(-39, -65, trail) + wag, mix(-32, -15, trail) - wag],
-      ]
-      const pts = []
-      for (let i = 0; i <= 24; i++) {
-        const h = i < 12 ? 0 : 3,
-          v = (i - h * 4) / 12,
-          b = 1 - v
-        const coord = (k) =>
-          b * b * b * guide[h][k] +
-          3 * b * b * v * guide[h + 1][k] +
-          3 * b * v * v * guide[h + 2][k] +
-          v * v * v * guide[h + 3][k]
-        const r = 2.86 + 7.52 * S(P * (i / 24) ** 1.47) ** 0.76
-        pts.push([
-          yaw * coord(0) + 4 * (1 - yaw * yaw) * S(i * 0.24),
-          coord(1),
-          r * (1 - 0.2 * trail) * (1 - ramp(i, 19, 25)),
-        ])
+      const turn = 1 - yaw * yaw
+      const axis = brushProfile.map(([rest, bound], i) => {
+        const f = i / (brushProfile.length - 1)
+        // The tip follows the hips with a short delay, and curls back in
+        // when the forefeet meet the tiles. Foreshorten only the spine.
+        const t = cl(trail * (1 - turn * 0.96) + 0.038 * f * S(5 * u - 3 * f))
+        const wag = (2.75 * S(3 * u - 2 * f) + 1.6 * S(5.6 * u - 1.4 * f) + 6.4 * pulse) * f * f
+        const a = mix(rest[3], bound[3], t)
+        const r = mix(rest[2], bound[2], t) * (1 + 0.034 * S(u * 4 - 3 * f))
+        const px = mix(rest[0], bound[0], t) + wag
+        const py = mix(rest[1], bound[1], t) - 54 * f * f * t * (1 - t) + wag * (0.45 - t)
+        return [
+          yaw * px + turn * 4.4 * S(f * 4),
+          py + turn * f * 12,
+          r * C(a * yaw) * (1 - 0.19 * turn),
+          r * S(a * yaw),
+        ]
+      })
+      const n = axis.length - 1
+      function point(i, k, extra = 0) {
+        const p = axis[i]
+        return [p[0] + k * p[2], p[1] + k * p[3] + extra]
+      }
+      function smooth(points) {
+        for (let i = 1; i < points.length - 1; i++) {
+          const [a, b] = points[i],
+            [x, y] = points[i + 1]
+          c.quadraticCurveTo(a, b, (a + x) / 2, (b + y) / 2)
+        }
+        c.lineTo(...points[points.length - 1])
       }
       c.save()
       c.translate(x, y)
-      function deviate(i, k) {
-        const a = pts[max(0, i - 1)],
-          b = pts[min(24, i + 1)],
-          m = pts[i],
-          dx = b[0] - a[0],
-          dy = b[1] - a[1]
-        const w = (k * m[2]) / (Math.hypot(dx, dy) || 1)
-        return [m[0] - w * dy, m[1] + w * dx]
-      }
-      for (const [r, col] of [
-        [1, '#d9d9d9ba'],
-        [0.92, '#595959'],
-        [0.77, '#333'],
-        [0.52, '#202020'],
+      // Soft silver guard hairs frame a deep ink undercoat.
+      for (const [lo, hi, col] of [
+        [-1.04, 1.04, '#e8e8e855'],
+        [-0.99, 1, '#8e8e8e'],
+        [-0.92, 0.94, '#707070'],
+        [-0.8, 0.85, '#555'],
+        [-0.62, 0.67, '#404040'],
+        [-0.33, 0.46, '#313131'],
       ]) {
         c.beginPath()
-        for (let i = 0; i <= 24; i++) c.lineTo(...deviate(i, r))
-        for (let i = 24; i >= 0; i--) c.lineTo(...deviate(i, -r))
+        c.moveTo(...point(0, lo))
+        smooth(axis.map((_, i) => point(i, lo)))
+        smooth(axis.map((_, i) => point(n - i, hi)))
         c.closePath()
         c.fillStyle = col
         c.fill()
       }
+      // Keep individual locks attached to the same sections as the spine flexes.
       c.lineCap = 'round'
-      for (let layer = 0; layer < 5; layer++) {
-        c.strokeStyle = ['#1414148c', '#eaeaea80', '#2222229c', '#ffffff39', '#eeeeee56'][layer]
-        c.lineWidth = layer === 0 ? 0.74 : 0.46
+      for (const [layer, col, width] of [
+        [0, '#24242469', 1.13],
+        [1, '#c5c5c530', 0.87],
+        [2, '#22222291', 0.67],
+        [3, '#f4f4f440', 0.47],
+        [4, '#eee7', 0.56],
+      ]) {
+        c.strokeStyle = col
+        c.lineWidth = width
         c.beginPath()
-        for (let j = 0; j < 45; j++) {
-          const i = (j * 13 + layer * 5) % 22
-          const k = (j % 2 ? 1 : -1) * (0.55 + 0.43 * C(j * 22.4 + layer * 6.1))
-          const p = deviate(i, k * 0.63),
-            q = deviate(i + 1, k * 0.99),
-            z = deviate(min(24, i + 3), k * 1.23)
-          c.moveTo(...p)
-          c.quadraticCurveTo(...q, z[0] + 1.83 * C(j * 25 + layer), z[1] + 1.8 * S(9 * j + layer))
+        for (let j = 0; j < 52; j++) {
+          const i = (7 * j + 3 * layer) % 10
+          const side = (j + Math.floor(j / 10)) % 2 ? 1 : -1
+          const f = 0.5 + 0.5 * C(j * 4.92 + layer * 7.9)
+          const k = side * (layer === 4 ? 0.84 + 0.19 * f : 0.13 + 0.85 * f)
+          const start = point(i, k * (0.61 + 0.22 * f))
+          const middle = point(i + 1, k * 0.95)
+          const end = point(i + 2, k * 1.12)
+          const next = point(min(n, i + 3), k * 1.09)
+          const drift = 0.27 + 0.59 * (0.5 + 0.5 * S(j * 78.2 + layer))
+          c.moveTo(...start)
+          c.quadraticCurveTo(
+            ...middle,
+            mix(end[0], next[0], drift) + 1.45 * S(j + layer),
+            mix(end[1], next[1], drift) + 1.91 * C(j * 7 + layer),
+          )
         }
         c.stroke()
       }
@@ -3127,67 +3236,124 @@
     function squirrelHead(u, x, y, look, pitch, chew) {
       c.save()
       c.translate(x, y)
-      c.rotate(look * pitch)
       const front = Math.sqrt(max(0, 1 - look * look))
-      const blink = [1.57, 3.24, 7.03, 9.33, 13.36, 15.7, 16.96].some((a) => abs(u - a) < 0.056)
-      function ear(side) {
-        const base = -4.5 * look + 5.7 * side * front
+      c.rotate(look * pitch + 0.143 * front * S(3.83 * u + 0.5))
+      const shut = [1.57, 3.24, 7.03, 9.33, 13.36, 15.7, 16.96].reduce(
+        (v, t) => max(v, ease(1 - abs(u - t) / 0.105)),
+        0,
+      )
+      const side = look < 0 ? -1 : 1
+      function ear(k) {
+        const far = k !== side
+        const base = (far ? -1.55 : -5.33) * look + 6.02 * k * front
         c.save()
-        c.translate(base, -5 + 1.1 * look * side)
-        const earFlick =
-          0.45 * Math.exp(-(((u - 1.29) / 0.11) ** 2)) +
-          0.47 * Math.exp(-(((u - 6.93) / 0.089) ** 2)) +
-          0.35 * Math.exp(-(((u - 16.81) / 0.09) ** 2))
-        c.rotate(-0.24 * look + side * (0.2 + earFlick) + 0.072 * S(5 * u))
+        c.translate(base, -6.83 + 0.69 * k * look)
+        const flick =
+          0.42 * Math.exp(-(((u - 1.29) / 0.11) ** 2)) +
+          0.43 * Math.exp(-(((u - 6.93) / 0.089) ** 2)) +
+          0.33 * Math.exp(-(((u - 16.81) / 0.09) ** 2))
+        c.rotate(-0.31 * look + k * (0.21 + flick) + 0.06 * S(5 * u))
         c.beginPath()
-        c.moveTo(-2.6, 1)
-        c.bezierCurveTo(-3.84, -4, -1.9, -8.23, -1, -9.13)
-        c.bezierCurveTo(0.21, -9, 4.63, -6.62, 2.54, 0.4)
-        c.fillStyle = gradient(c, -3, -6, 2, 0, ['#999', '#282828', '#232323', '#585858'])
+        c.moveTo(-3.07, 0.69)
+        c.bezierCurveTo(-4.6, -3.24, -3.4, -8.61, -1.06, -8.84)
+        c.bezierCurveTo(1.49, -9.09, 5, -4.75, 3.28, 0.41)
+        c.quadraticCurveTo(0.11, 2.18, -3.07, 0.69)
+        c.fillStyle = gradient(c, -3, -7, 2, 1, ['#949494', '#393939', '#404040', '#676767'])
         c.fill()
-        oval(0.62, -3.83, 1.48, 3.34, '#adadad9e')
-        for (let j = 0; j < 3; j++)
-          stroke(-2 + j * 0.6, -6, -1.76 + j * 0.6, -8.6, -2 + j * 0.83, -10.45 + S(j), 0.46, '#373737ce')
+        oval(0.19, -3.56, 2.17, 3.26, gradient(c, 0.1, -6, 1, -0.54, ['#262626', '#7e7e7e', '#bfbfbf']))
+        for (let j = 0; j < 8; j++) {
+          const a = -2.64 + j * 0.63
+          stroke(
+            a,
+            -5.9,
+            a - 0.16,
+            -8,
+            a - 1.35 * look + 0.61 * k,
+            -12.54 + 0.95 * S(2 * j + 1) + 0.47 * abs(j - 2),
+            0.71,
+            '#383838c3',
+          )
+        }
         c.restore()
       }
-      const side = look < 0 ? -1 : 1
       ear(-side)
-      wool(72, 24, -12, -18)
       ear(side)
-      const nose = 11.7 * look,
-        ny = 2.6 + 0.79 * chew + 0.18 * S(u * 26)
-      oval(5.73 * look, 4.32, 5.9, 3.6, gradient(c, 0, 1, 0, 7, ['#747474', '#bcbcbc', '#e8e8e8']))
-      c.beginPath()
-      c.moveTo(2 * look, -5.5)
-      c.quadraticCurveTo(7 * look + 1, -6.2, nose + 1, ny)
-      c.quadraticCurveTo(nose, ny + 3, 3 * look, 5)
-      c.fillStyle = gradient(c, 3 * look, -4, 8 * look, 5, ['#424242', '#707070', '#999', '#c2c2c2'])
-      c.fill()
-      oval(nose, ny, 1.6, 1.19, '#161616')
+      wool(72, 24, -14.4, -21.24, 1.2, 1.18)
+      // Round the cheeks into the pale bib. The nose stays close to the eyes
+      // in profile, and the two muzzle pads come into view as the head turns.
+      const nose = 9.56 * look,
+        ny = 2.43 + 0.48 * chew + 0.17 * S(25 * u)
+      const chin = 3.67 * look
+      oval(
+        chin,
+        5.19 + 0.32 * chew,
+        6.26,
+        4.35,
+        gradient(c, 0, 1.63, 0.45, 9.73, ['#8e8e8e', '#dadada', '#f5f5f5', '#c6c6c6']),
+      )
       for (const k of [-1, 1]) {
-        const vis = cl((0.84 + look * k) * 3)
+        const vis = cl((0.88 + look * k) * 3.18)
         if (vis <= 0) continue
-        const ex = 2.85 * look + k * 4.49 * front
         c.save()
         c.globalAlpha *= vis
-        const h = blink ? 0.23 : 1
-        oval(ex, -1.28, 2.22, 2.11 * h, '#dcdcdcd6')
-        oval(ex, -1.35, 1.74, 1.82 * h, '#090909')
-        if (!blink) oval(ex - 0.49, -1.93, 0.52, 0.54, '#fff')
-        stroke(ex - 2.2, -3.5, ex - 0.86, -5.1, ex + 1.4, -4.3, 0.65, '#ddd9')
-        for (let j = -1; j <= 1; j++)
+        const cheek = look * 0.31 + k * 5.16 * front
+        oval(
+          cheek,
+          3.18,
+          5.71,
+          5.21,
+          gradient(c, cheek, -1.82, cheek + 0.75, 8.27, ['#515151', '#878787', '#d1d1d1', '#eaeaea']),
+        )
+        const ex = 3.27 * look + k * 4.85 * front,
+          ey = -1.39 + 0.36 * front
+        for (let i = 0; i < 6; i++) {
+          const v = i * 0.47
           stroke(
-            nose * 0.72,
-            ny + 1.5,
-            nose * 0.73 + k * 6,
-            ny + 1.4 + 2 * j,
-            nose * 0.81 + k * 12,
-            ny + 3.7 * j + 2,
+            cheek + 0.9 * k,
+            3.6 + v,
+            cheek + 3.5 * k,
+            5 + v,
+            cheek + (5.58 + 0.49 * S(i * 4)) * k,
+            4.43 + v,
             0.36,
-            '#191919af',
+            '#eee9',
           )
+        }
+        const h = 1 - 0.92 * shut
+        oval(ex, ey, 2.88, 2.85 * h, '#cacacabc')
+        oval(ex, ey - 0.11, 2.44, 2.6 * h, '#101010')
+        if (shut < 0.64) {
+          oval(ex - 0.7, ey - 1.03 * h, 0.79, 0.78 * h, '#fff')
+          oval(ex + 0.99, ey + 0.94 * h, 0.32, 0.39 * h, '#aaa')
+        }
+        stroke(ex - 2.75, ey - 2.55, ex - 0.98, ey - 4.02, ex + 1.69, ey - 3.18, 0.59, '#ccc9')
         c.restore()
       }
+      for (const k of [-1, 1]) {
+        const mx = nose * 0.77 + 1.82 * k * front
+        oval(
+          mx,
+          ny + 1.31,
+          3.25,
+          2.63,
+          gradient(c, 0, ny - 0.91, 0, ny + 3.79, ['#989898', '#dedede', '#f0f0f0']),
+        )
+        for (let j = -1; j <= 1; j++) {
+          const dir = front * k - look
+          stroke(
+            mx - 0.88 * dir,
+            ny + 1.23,
+            mx + 4.63 * dir,
+            ny + 1.09 + 1.3 * j,
+            mx + dir * (8.3 + 0.56 * j),
+            ny + 1.98 + 2.69 * j,
+            0.33,
+            '#3e3e3ea8',
+          )
+        }
+      }
+      oval(nose, ny, 1.71, 0.99, '#252525')
+      oval(nose - 0.44, ny - 0.38, 0.54, 0.19, '#a9a9a9')
       c.restore()
     }
     function stroke(x, y, bx, by, ex, ey, width, colour) {
@@ -3265,11 +3431,11 @@
       const sniff = hold(8.77, 8.96, 9.28, 9.55) + hold(12.53, 12.94, 13.34, 13.74)
       const low = 1 - onTop + sniff * 0.49
       const hipY = -10.6 + 8.56 * (1 - onTop) + 2 * low + 0.6 * S(u * 5.3) - 1.6 * stretch
-      const dx = 21 - 11.7 * sit + 2.85 * stretch - 5.7 * (1 - abs(yaw))
+      const dx = 20.55 - 11.24 * sit + 2.5 * stretch - 5.7 * (1 - abs(yaw))
       const dy = -2 - 16.3 * sit + 2.48 * low + run * 1.45 * C(gait) + 3.3 * gnaw + 4.5 * S(drop * P)
       const sx = dx * yaw,
         sy = hipY + dy
-      const headX = sx + (7.13 - 2.35 * sit + sniff * 1.57) * yaw
+      const headX = sx + (6.76 - 1.97 * sit + sniff * 2.32) * yaw
       const headY =
         sy -
         5.19 -
@@ -3298,7 +3464,7 @@
         pulse(16.71, 0.22)
       const holdCone = u >= 13.27 && eat < 1
       const shrinking = (1 - (Math.floor(13 * eat) + ease((eat * 13) % 1)) / 13) ** 0.68
-      const cx = mix(-x, headX - 10.3, lift)
+      const cx = mix(-x, headX - 9.68, lift)
       const cy = mix(tile(0) - y, headY + 6.46 + 14.4 * shrinking - 0.66 * bite, lift)
       c.save()
       c.globalAlpha *= 1 - ramp(late, 0.84, 1)
@@ -3319,8 +3485,8 @@
           u,
           -4 * yaw,
           hipY + 2 + 34 * (1 - onTop),
-          yaw,
-          cl(0.19 + 0.66 * run - 0.22 * sit + (0.43 * leap) / 21 + 0.52 * (1 - drop)),
+          C(P * R(11.98, 12.49)),
+          cl(0.14 + 0.76 * run - 0.14 * sit + 0.065 * stretch + (0.32 * leap) / 21 + 0.48 * (1 - drop)),
           flick,
         )
         c.restore()
@@ -3337,7 +3503,7 @@
           c.translate(0.3 * yaw, hipY)
           c.rotate(0.29 * stretch * yaw)
           c.scale(yaw < 0 ? -1 : 1, 1)
-          wool(45, 26, -13, -18)
+          wool(45, 26, -14.3, -20.16, 1.1, 1.12)
           c.restore()
           for (let k = -1; k <= 1; k++)
             stroke(
@@ -3372,9 +3538,19 @@
             mix(paw[1], cy - 7.1 * shrinking + 1.1 * bite, grab),
           ]
         }
-        const elbow = [sx - yaw * (3.2 + 1.1 * sit), sy + 6.74]
-        limb([sx, sy], elbow, 3.5, 2.32, near ? '#484848' : '#242424')
-        limb(elbow, paw, 2.32, 1.26, near ? '#555' : '#222')
+        const elbow = [sx - yaw * (2.7 + 0.91 * sit), sy + 6.74]
+        const arm = near
+          ? gradient(c, sx - 3 * yaw, sy, sx + 3 * yaw, sy + 2, ['#393939', '#5b5b5b', '#737373'])
+          : '#252525'
+        oval(sx, sy, 3.56, 3.56, arm)
+        limb([sx, sy], elbow, 3.55, 2.28, arm)
+        limb(
+          elbow,
+          paw,
+          2.24,
+          1.48,
+          near ? gradient(c, ...elbow, ...paw, ['#525252', '#676767', '#424242']) : '#292929',
+        )
         for (let k = -1; k <= 1; k++)
           stroke(
             ...paw,
@@ -3394,12 +3570,13 @@
       c.rotate(Math.atan2(dy, abs(sx)))
       const length = Math.hypot(sx, dy) / 21
       c.scale(max(0.63, length), 1)
-      wool(0, 44, -13, -18)
+      wool(0, 44, -13, -20.7, 1, 1.15)
       c.restore()
       c.save()
       c.translate(sx, sy)
-      c.rotate(-0.59 * yaw)
-      wool(96, 23, -9, -15, 0.95, 0.92)
+      c.scale(yaw < 0 ? -1 : 1, 1)
+      c.rotate(-0.59)
+      wool(96, 23, -10.35, -18.5, 1.18, 1.17)
       c.restore()
       hind(true)
       if (onTop < 1) {
@@ -3447,7 +3624,252 @@
       c.restore()
     }
   })()
+  // A small grey penguin chick at the far side of the pool. Only allocate
+  // this little film on visit four. The water sample uses the very same pose.
+  let bathStart = null,
+    bathFilm
+  function hotSpring(cx, top, size) {
+    if (bathStart === null || sceneDay !== taipeiDay()) return
+    const t = reduced.matches ? 5.46 : (clock - bathStart) / 1000
+    const rise = ease((t - 0.31) / 1.84)
+    if (rise <= 0) return
+    const view = 980 / size
+    const depth = (600 - 300) * view - 279
+    const scale = min(0.98, depth / 109)
+    const water = 769 + min(132, depth * 0.46 + 23)
+    const drift = 3.16 * S(0.81 * t) + 1.64 * S(1.41 * t)
+    const px = cx + min(W * 0.152, 0.141 * size) + drift / view
+    const py = top + (water + 1.28 * S(t * 1.62)) / view
+    const bob = 77 * (1 - rise) + 2.1 * S(1.74 * t) + 0.91 * S(2.41 * t) + 3.44 * S(1.08 * t) ** 6
+    const turn = 0.12 * S(0.67 * t) + 0.048 * C(1.43 * t)
+    const gaze = -0.33 + 0.41 * S(0.8 * t - 0.7)
+    const sigh = (1 - C(1.14 * t)) * 0.5
+    const rest = ease((sigh - 0.46) / 0.29)
+    const blink = 1 - ease((abs(((t + 1.38) % 4.34) - 2.17) - 0.026) / 0.09)
+    const closed = max(rest, blink)
+    if (!bathFilm) bathFilm = sheet(384, 312)
+    const m = bathFilm
+    function patch(shape, fill) {
+      m.fillStyle = fill
+      m.fill(new Path2D(shape))
+    }
+    function dot(x, y, rx, ry, ink) {
+      m.beginPath()
+      m.ellipse(x, y, rx, ry, 0, 0, 2 * P)
+      m.fillStyle = ink
+      m.fill()
+    }
+    function seam(x, y, bx, by, X, Y, w, col) {
+      m.beginPath()
+      m.moveTo(x, y)
+      m.quadraticCurveTo(bx, by, X, Y)
+      m.strokeStyle = col
+      m.lineWidth = w
+      m.stroke()
+    }
+    m.clearRect(0, 0, 384, 312)
+    m.save()
+    m.translate(192, 300)
+    m.scale(3, 3)
+    m.lineCap = 'round'
+    m.translate(0, bob)
+    m.rotate(0.036 * S(1.55 * t))
+    for (const s of [-1, 1]) {
+      m.save()
+      m.translate(22 * s, -18)
+      m.scale(s, 1)
+      m.rotate(0.22 + 0.18 * S(1.76 * t + s) + 0.13 * rest)
+      patch(
+        'M-9 -4Q0 -15 10 -3C16 4 19 7 25 9Q31 14 21 17Q5 20 -9 8Z',
+        gradient(m, 1, -10, 14, 16, ['#adadad', '#464646', '#232323', '#5e5e5e']),
+      )
+      seam(7, -3, 19, 11, 24, 10, 1.12, '#cecece87')
+      m.restore()
+    }
+    dot(0, 0, 32, 35, gradient(m, -27, -16, 22, 12, ['#c8c8c8', '#707070', '#616161', '#404040']))
+    dot(gaze * 8, 1, 23.6, 27, gradient(m, -8, -24, 9, 8, ['#6c6c6c', '#d2d2d2', '#eee', '#a1a1a1']))
+    m.save()
+    m.translate(1.24 * gaze, -37 - 1.65 * sigh)
+    m.rotate(turn)
+    const cap = m.createRadialGradient(-9, -22, 0, 0, 0, 30)
+    ;['#757575', '#414141', '#232323', '#141414'].forEach((col, i) => cap.addColorStop(i / 3, col))
+    patch('M-27 1C-28 -16 -16 -28 0 -27C18 -27 28 -14 27 3Q27 21 .4 23Q-27 22 -27 1', cap)
+    // A broken edge of down over the dark cap.
+    for (let j = 0; j < 49; j++) {
+      const a = (P * j) / 48,
+        v = 26.51 + 1.19 * S(62.41 * j)
+      seam(-24 * C(a), -24 * S(a), -26 * C(a), -25 * S(a), -v * C(a) + S(j), -v * S(a), 0.72, '#353535ad')
+    }
+    m.translate(6.86 * gaze, -2.39 * rest)
+    const cheeks = gradient(m, -14, -12, 9, 21, ['#c6c6c6', '#f5f5f5', '#eee', '#a9a9a9'])
+    patch(
+      'M0 -4C-4 -9 -6 -14 -12 -13C-20 -13 -24 -5 -22 5C-20 15 -9 19 0 18Q17 19 22 5C24 -5 20 -14 12 -13C6 -13 4 -9 0 -4Z',
+      cheeks,
+    )
+    for (const s of [-1, 1]) {
+      const x = s * 10.35,
+        y = 0.13 + 0.54 * closed
+      m.save()
+      m.translate(x, y)
+      m.scale(s, 1)
+      if (closed < 0.94) {
+        dot(0, 0, 2.88, 3 * (1 - closed), '#181818')
+        dot(-s * 0.82, -0.93 * (1 - closed), 0.85, 0.94 * (1 - closed), '#fff')
+      }
+      seam(-3.18, -0.44, 0, 3.38 * closed - 1.18, 3.19, -0.76, 1.33, '#181818')
+      m.restore()
+    }
+    m.translate(gaze * 2.65, 4.7 - 2.78 * rest)
+    patch(
+      'M-6.54 0 Q-5.6 -4.68 0 -4.41 Q5.9 -4.56 6.54 0 Q3.51 5.3 0 5.84 Q-4.01 5.4 -6.54 0',
+      gradient(m, -3, -4, 1, 5, ['#565656', '#242424', '#141414']),
+    )
+    seam(-5.6, 1.09, 0, 0.04, 5.4, 1.04, 0.7, '#9d9d9d')
+    m.restore()
+    // Three folds of a damp white hand towel, following the crown.
+    m.save()
+    m.translate(6.86 * gaze - 24 * S(-turn), -62 - 1.65 * sigh)
+    m.rotate(-0.095 + turn)
+    dot(0, 0.5, 19.5, 3.52, '#17171783')
+    const linen = gradient(m, 0, -11, 0, 1, ['#fff', '#f2f2f2', '#b8b8b8', '#fcfcfc', '#b5b5b5'])
+    patch('M-18 1Q-21 -3 -17 -6L-15 -11Q-9 -15 11 -12L15 -8Q21 -7 18 1Q1 -2 -18 1', linen)
+    patch(
+      'M-17 -6Q-18 -11 -10 -12Q4 -14 13 -11L14 -7Q-1 -9 -17 -6',
+      gradient(m, -12, -13, 14, -5, ['#e1e1e1', '#fff', '#dedede']),
+    )
+    patch(
+      'M-17 -8 Q-14 -13 -8 -13 L10 -14 Q14 -14 14 -9 L-10 -8 Q-12 -7 -13 3 L-21 2 Q-21 -5 -17 -8',
+      gradient(m, -21, -2, -7, -7, ['#bababa', '#f8f8f8', '#fcfcfc', '#dddddd', '#fff']),
+    )
+    seam(-20, 0.24, -17, -0.3, -13.21, 0.74, 0.69, '#aeaeae')
+    seam(-15.8, -8.4, -13.4, -10.2, 11, -11.2, 0.63, '#ababab87')
+    seam(-12.12, -5.68, -1.3, -9, 14.5, -6.59, 0.9, '#898989')
+    seam(14.6, -7, 19, -4, 13.3, -2.2, 1.25, '#a7a7a7')
+    for (let j = 0; j < 16; j++)
+      seam(-14 + j * 1.8, -9, -13 + j * 1.8, -8.41, -13 + j * 1.8, -7.88, 0.61, '#a2a2a248')
+    m.restore()
+    m.restore()
+    c.save()
+    c.translate(px, py)
+    c.scale(scale / view, scale / view)
+    const alpha = c.globalAlpha
+    const wet = alpha * ease(rise / 0.72)
+    // Separate reflected strips pick up the surface current and fade with depth.
+    for (let i = 0; i < 15; i++) {
+      const wave = 1.5 * S(1.5 * i - t * 2.42) + 0.91 * S(i * 0.39 + t * 1.2)
+      c.save()
+      c.globalAlpha = wet * 0.29 * (1 - i / 15) ** 1.5
+      c.translate(wave, 2 + 2.15 * i)
+      c.scale(1, -1)
+      c.drawImage(m.canvas, 0, 283 - 15 * i + 2 * wave, 384, 15, -64, 0, 128, 2.44)
+      c.restore()
+    }
+    c.globalAlpha = wet
+    const under = c.createRadialGradient(0, 0, 1, 0, 0, 53)
+    under.addColorStop(0, '#14141494')
+    under.addColorStop(1, '#14141400')
+    c.save()
+    c.scale(1, 0.16)
+    oval(0, 0, 53, 53, under)
+    c.restore()
+    c.save()
+    c.beginPath()
+    c.moveTo(-66, -102)
+    c.lineTo(66, -102)
+    for (let x = 66; x >= -66; x -= 2)
+      c.lineTo(x, 0.84 * S(0.23 * x + 2.66 * t) + 0.62 * C(0.52 * x - 1.64 * t) - 0.0023 * x * x)
+    c.closePath()
+    c.clip()
+    c.drawImage(m.canvas, -64, -100, 128, 104)
+    c.restore()
+    // Broken, low-contrast horizontal ripples wrap the partly submerged chest.
+    for (let j = 0; j < 4; j++) {
+      const p = (0.29 * t + j * 0.25) % 1
+      const r = 17 + 61 * p
+      c.globalAlpha = wet * 0.52 * S(P * p) ** 1.6
+      for (const side of [-1, 1]) {
+        c.save()
+        c.scale(side, 1)
+        c.beginPath()
+        c.ellipse(0, -2, r, 1.2 + 8 * p, 0, -0.59 + 0.14 * S(t + j), 1.41 + 0.26 * S(1.6 * t + j + side))
+        c.strokeStyle = '#232323'
+        c.lineWidth = 1.56
+        c.stroke()
+        c.translate(0, -0.99)
+        c.beginPath()
+        c.ellipse(0, -2, r, 1.2 + 8 * p, 0, -0.23, 1.48 + 0.44 * C(1.3 * t + j + side))
+        c.strokeStyle = '#fff'
+        c.lineWidth = 1.23
+        c.stroke()
+        c.restore()
+      }
+    }
+    c.restore()
+  }
+  // On the last visit of a cycle the same cut-paper figure is seated
+  // on the front tiles, with both palms fixed and the feet over the lip.
+  function seatedDoll(cx, top, size, opacity = 1) {
+    if (opacity < 0.001) return
+    const t = reduced.matches ? 2 : (clock - launch) / 1000
+    const breathe = S(t * 1.61),
+      sway = 0.86 * S(t * 0.87) + 0.33 * S(1.62 * t)
+    const nod = 0.18 + 0.076 * breathe + 0.16 * S(t * 0.7) ** 8
+    const j = {
+      hip: [0, -3, 0],
+      sh: [sway, -18.88 - 0.47 * breathe, -1.1],
+      head: [sway * 1.72, -30.46 - 0.57 * breathe, 1.83],
+    }
+    c.save()
+    c.translate(cx, top + (size * 325) / 980)
+    c.scale(size / 980, size / 980)
+    c.globalAlpha *= opacity
+    const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+    shade.addColorStop(0, '#111111c9')
+    shade.addColorStop(1, '#11111100')
+    function contact(x, y, w, h) {
+      c.save()
+      c.translate(x, y)
+      c.scale(w, h)
+      c.fillStyle = shade
+      c.fillRect(-1, -1, 2, 2)
+      c.restore()
+    }
+    contact(1, 0, 18, 3.13)
+    for (const dir of [-1, 1]) {
+      const k = dir < 0 ? 'L' : 'R'
+      const kick = S(t * 2.17 + dir * 1.85)
+      j['sh' + k] = [sway + 6 * dir, j.sh[1], -0.6]
+      j['el' + k] = [dir * 11.04 + 0.4 * sway, -10.1, -1.47]
+      j['ha' + k] = [dir * 14.48, -1.09, 1.52]
+      j['hip' + k] = [dir * 3.6, -3.11, 1]
+      j['kn' + k] = [dir * 4.77, 0.28, 10.24]
+      j['an' + k] = [dir * 5.01 + 1.18 * kick, 10.01 - 0.71 * kick, 11.1 + 3 * kick]
+      j['to' + k] = [dir * 6.33 + 1.17 * kick, 10.27 - 0.84 * kick, 16.7 + 3 * kick]
+      contact(14.87 * dir, 1.17, 5.1, 1.69)
+      contact(dir * 4.52, 6, 4.07, 7.94)
+    }
+    foldedDoll(c, j, -0.04 * sway, nod)
+    for (const d of [-1, 1]) {
+      c.beginPath()
+      c.moveTo(d * 14.15, -1.34)
+      c.quadraticCurveTo(15.18 * d, -0.03, 17.64 * d, 0.1)
+      c.lineCap = 'round'
+      c.strokeStyle = d === 1 ? '#c8c7c1' : '#f6f5f0'
+      c.lineWidth = 2.36
+      c.stroke()
+    }
+    c.translate(j.head[0], j.head[1] + 0.44)
+    c.rotate(0.068 * sway)
+    const blink = reduced.matches ? 1 : 1 - 0.94 * ease(1 - abs(((t + 0.6) % 5.19) - 2.6) / 0.127)
+    for (const d of [-1, 1]) oval(d * 3.34, 0.29, 1.01, 1.38 * blink, '#424242')
+    c.restore()
+  }
   function residents(cx, top, size) {
+    if (scene === 5 && sceneDay === taipeiDay()) {
+      seatedDoll(cx, top, size)
+      return
+    }
+    if (scene === 4) hotSpring(cx, top, size)
     if (roofStart === null) gateDoll(cx, top, size)
     else {
       if (!reduced.matches) gateDoll(cx, top, size, 1 - ease((clock - roofStart) / 300))
@@ -3463,6 +3885,7 @@
     c.drawImage(courtInk, W / 2 - 0.74 * k, 300 - 0.74 * k, 1.48 * k, 1.48 * k)
     breezeTrees(W / 2, 300 - 0.5 * k, k)
     current(W / 2, 300 - 0.5 * k, k)
+    lanterns(W / 2, 300 - 0.5 * k, k)
     residents(W / 2, 300 - 0.5 * k, k)
     vapor(W / 2, 300 - 0.5 * k, k)
   }
@@ -4111,8 +4534,10 @@
       c.restore()
     }
     if (align) breezeTrees(cx, top, size, align)
+    lanterns(mix(sx, cx, clear), mix(sy, top, clear), mix(far, size, clear))
     // Follow the same projection as the far temple, then the assembled courtyard.
-    gateDoll(mix(sx, cx, clear), mix(sy, top, clear), mix(far, size, clear), ease((t - 9.32) / 1.96))
+    if (scene === 5) seatedDoll(cx, top, size, gate * ease((t - 11.57) / 2.18))
+    else gateDoll(mix(sx, cx, clear), mix(sy, top, clear), mix(far, size, clear), ease((t - 9.32) / 1.96))
     current(cx, top, size, clear)
     vapor(cx, top, size, clear)
     if (gate) {
@@ -4423,9 +4848,10 @@
   function ringBell() {
     if (stage !== 0 || birth === null) return
     refreshBoard()
-    roofStart = null
     ringAge = now - birth
     launch = clock
+    selectScene(boardDay, sceneFor(todayVisits(boardDay)))
+    lightFrom = clock + 12580
     stage = 1
     bellSound()
     enterWing()
@@ -5419,7 +5845,10 @@
       perched(0)
       return
     }
-    if ((stage === 1 || stage === 2) && taipeiDay() !== boardDay) refreshBoard()
+    if ((stage === 1 || stage === 2) && taipeiDay() !== boardDay) {
+      refreshBoard()
+      selectScene(boardDay, 1)
+    }
     if (stage === 1) {
       let t = (ms - launch) / 1000
       if (reduced.matches || t >= 14.95) {
