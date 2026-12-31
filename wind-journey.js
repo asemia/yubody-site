@@ -5,6 +5,7 @@
     c = cv.getContext('2d'),
     btn = q('.wind-entry'),
     group = q('[role=group]')
+  cv.style.webkitTapHighlightColor = 'transparent'
   const html = document.documentElement,
     reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let pageW = 0,
@@ -564,25 +565,6 @@
     c.globalCompositeOperation = 'source-over'
     c.globalAlpha = intensity * (0.27 + 0.28 * cam)
     c.drawImage(p.canvas, 0, 0)
-    for (let [start, x, z, power] of hits) {
-      let u = (t - start) / 3.85
-      if (u < 0 || u > 0.98) continue
-      let r = 0.027 + 2.36 * (1.42 * u - 0.42 * u * u)
-      let [a, b] = proj(x, 0, z),
-        [x1, b1] = proj(x + r, 0, z),
-        [x2, b2] = proj(x, 0, z + r)
-      let rx = abs(x1 - a),
-        ry = min(abs(b2 - b), rx * 1.1)
-      if (rx < 5 || ry < 2) continue
-      c.save()
-      c.beginPath()
-      c.ellipse(a, b, rx + 8, ry + 6, 0, 0, P * 2)
-      c.ellipse(a, b, max(0.6, rx - 8), max(0.6, ry - 6), 0, 0, P * 2)
-      c.clip('evenodd')
-      c.globalAlpha = intensity * 0.17 * power * (1 - u)
-      c.drawImage(p.canvas, 2, 8)
-      c.restore()
-    }
     c.restore()
   }
   function paperGlints(edges) {
@@ -617,36 +599,69 @@
 
   let hits = [],
     variation = 0
-  function ring(x, z, u, power, span) {
-    if (u < 0 || u > 1) return
-    let r = 0.027 + span * (1.42 * u - 0.42 * u * u),
-      vis = power * (1 - u) ** 1.6 * ease(u / 0.026)
-    let path = new Path2D()
-    for (let i = 0; i <= 144; i++) {
-      let a = (i * P) / 72,
-        rr = r * (1 + 0.006 * S(6 * a + u * 9) + 0.004 * S(11 * a - u * 7))
-      path.lineTo(...proj(x + rr * C(a), 0, z + rr * S(a)))
+  // A crest is a set of glints. Break up the reflection and attenuate its
+  // contrast in projected space, before the descending camera magnifies it.
+  function glints(cx, cy, rx, ry, phase, energy) {
+    if (energy < 0.005 || rx < 1 || ry < 0.72) return
+    // Modulate a continuous band instead of drawing equally spaced strokes.
+    // Bright and dark slopes are paired, as in the moving cloud reflections.
+    const bands = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
+    const count = 88
+    const point = (i) => {
+      const a = (2 * P * i) / count
+      const r = 1 + 0.012 * S(a * 5 + phase * 0.76) + 0.009 * C(a * 8 - phase * 0.86)
+      const v =
+        0.48 +
+        0.25 * S(3 * a + phase * 0.51) +
+        0.19 * C(7 * a - phase * 0.84) +
+        0.095 * S(13 * a + phase * 0.92)
+      return [cx + rx * r * C(a), cy + ry * r * S(a), cl(v)]
     }
-    path.closePath()
+    let prev = point(0)
+    for (let i = 1; i <= count; i++) {
+      const next = point(i),
+        L = (prev[2] + next[2]) * 0.5
+      const path = bands[min(3, Math.floor(4 * L))]
+      path.moveTo(prev[0], prev[1])
+      path.lineTo(next[0], next[1])
+      prev = next
+    }
     c.save()
-    for (let [off, wid, col, strength] of [
-      [2, 7, '#052f30', 0.22],
-      [1, 1.7, '#163c36', 0.68],
-      [-1, 1.6, '#fff6cb', 1],
-      [-3, 0.7, '#fffdea', 0.57],
-    ]) {
+    c.lineJoin = 'round'
+    c.lineCap = 'butt'
+    for (let i = 0; i < 4; i++) {
+      const v = [0.1, 0.33, 0.67, 1][i] * energy
+      c.globalAlpha = 0.38 * v
+      c.strokeStyle = '#252829'
+      c.lineWidth = 3.25
+      c.stroke(bands[i])
       c.save()
-      c.translate(0, off)
-      c.lineWidth = wid
-      let shine = c.createLinearGradient(0, 0, W, 0)
-      for (let n = 0; n <= 22; n++)
-        shine.addColorStop(n / 22, col + (n % 4 === 0 ? '35' : n % 3 === 0 ? '9a' : 'ff'))
-      c.strokeStyle = shine
-      c.globalAlpha = vis * strength
-      c.stroke(path)
+      c.translate(-0.21, -1.29)
+      c.globalAlpha = 0.35 * v
+      c.strokeStyle = '#e1e1e1'
+      c.lineWidth = 2.65
+      c.stroke(bands[i])
+      c.translate(0, -0.29)
+      c.globalAlpha = 0.39 * v
+      c.strokeStyle = '#fff'
+      c.lineWidth = 1.01
+      c.stroke(bands[i])
       c.restore()
     }
     c.restore()
+  }
+  function ring(x, z, u, power, span) {
+    if (u < 0 || u > 1) return
+    const r = 0.016 + span * (1.42 * u - 0.42 * u * u)
+    const [a, b] = proj(x, 0, z),
+      [right] = proj(x + r, 0, z),
+      [, low] = proj(x, 0, z + r)
+    const rx = abs(right - a),
+      ry = min(abs(low - b), rx * 1.05)
+    const limit = min(W * 0.32, 128)
+    const dissolve = 1 - ease((rx / limit - 0.38) / 0.62)
+    const energy = power * (1 - u) ** 2.4 * ease(u / 0.042) * dissolve
+    glints(a, b, rx, ry, u * 11 + x * 3 + z * 7 + power * 4, energy)
   }
   const mask = sheet(180, 330),
     bloom = sheet(540, 990),
@@ -755,23 +770,9 @@
       const age = dt - (j === 3 ? pushAt : touchAt + 0.07 + 0.155 * j)
       const u = age / 1.74
       if (u <= 0 || u >= 1) continue
-      const r = s * distantSheet.width * 0.5 + 67 * (1 - (1 - u) ** 1.86)
-      c.save()
-      c.translate(W / 2 + move.x + 4, 300 + move.y - 11 * s)
-      const path = new Path2D()
-      for (let i = 0; i <= 96; i++) {
-        const theta = (i * P) / 48,
-          rr = r * (1 + 0.014 * S(theta * 6 + now * 2) + 0.01 * S(theta * 9 - now))
-        path.lineTo(rr * C(theta), 0.939 * rr * S(theta))
-      }
-      c.globalAlpha = 0.34 * (1 - u) ** 2 * ease(u / 0.09) * fade * (j === 3 ? 0.67 : 1 - j * 0.24)
-      c.lineWidth = 1.28
-      c.strokeStyle = '#333'
-      c.stroke(path)
-      c.translate(-0.36, -1.35)
-      c.strokeStyle = '#fff'
-      c.stroke(path)
-      c.restore()
+      const r = s * distantSheet.width * 0.31 + 39 * (1 - (1 - u) ** 1.78)
+      const energy = 0.41 * (1 - u) ** 2 * ease(u / 0.15) * fade * (j === 3 ? 0.65 : 1 - j * 0.25)
+      glints(W / 2 + move.x + 4, 300 + move.y - 11 * s, r, r * 0.94, now * 1.6 + j, energy)
     }
   }
   function revealWater(seconds) {
@@ -907,6 +908,7 @@
     c.fill()
     c.restore()
     if (stage === 4 && elapsed < 4.17) samplePerch(grid, stride)
+    if (stage === 4 && elapsed >= 0 && elapsed <= pushAt) landingShadow(elapsed)
     paperGlints(edges)
     paintMesh(grid, stride, nx, ny, zoom, ox, oy, false)
     c.save()
@@ -2200,67 +2202,7 @@
       j.toR = P(j.anR, q.lR[2], LEN.ft)
       return j
     }
-    function ribbon(pts, w0, w1, cap, open) {
-      var c = [],
-        i,
-        k,
-        n
-      for (i = 0; i < pts.length - 1; i++) {
-        var p0 = pts[i - 1] || pts[i],
-          p1 = pts[i],
-          p2 = pts[i + 1],
-          p3 = pts[i + 2] || p2
-        for (k = 0; k < 7; k++) {
-          var t = k / 7,
-            t2 = t * t,
-            t3 = t2 * t
-          c.push([
-            0.5 *
-              (2 * p1[0] +
-                (p2[0] - p0[0]) * t +
-                (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
-                (3 * p1[0] - p0[0] - 3 * p2[0] + p3[0]) * t3),
-            0.5 *
-              (2 * p1[1] +
-                (p2[1] - p0[1]) * t +
-                (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
-                (3 * p1[1] - p0[1] - 3 * p2[1] + p3[1]) * t3),
-          ])
-        }
-      }
-      c.push(pts[pts.length - 1])
-      // Tight bends keep the paper close to the ankle instead of bowing out.
-      if (pts.length === 4) {
-        for (i = 1; i < c.length - 1; i++) {
-          var seg = Math.floor(i / 7),
-            part = (i % 7) / 7
-          for (k = 0; k < 2; k++) c[i][k] = mix(c[i][k], mix(pts[seg][k], pts[seg + 1][k], part), 0.48)
-        }
-      }
-      n = c.length
-      var A = [],
-        B = []
-      for (i = 0; i < n; i++) {
-        var a = c[Math.max(0, i - 1)],
-          b = c[Math.min(n - 1, i + 1)],
-          dx = b[0] - a[0],
-          dy = b[1] - a[1],
-          m = Math.sqrt(dx * dx + dy * dy) || 1
-        var frac = i / (n - 1)
-        var w = mix(w0, w1, frac) / 2
-        if (pts.length === 4) w += 0.9 * Math.sin(frac * 6.28) - 0.48 * Math.cos(frac * 18.85)
-        A.push((c[i][0] - (dy / m) * w).toFixed(1) + ' ' + (c[i][1] + (dx / m) * w).toFixed(1))
-        B.unshift((c[i][0] + (dy / m) * w).toFixed(1) + ' ' + (c[i][1] - (dx / m) * w).toFixed(1))
-      }
-      var r1 = ((w1 / 2) * cap).toFixed(1),
-        r0 = (w0 / 2).toFixed(1)
-      var d = 'M' + A.join('L') + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + B.join('L')
-      // open: the band just starts, uncapped, so an arm grows out of the body
-      return open ? d : d + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + A[0] + 'Z'
-    }
-
     const body = sheet(432, 420)
-    const paper = gradient(body, 66, 52, 139, 83, ['#fffef9', '#fffdf7', '#f8f5eb', '#ebe8dc', '#d4d2c3'])
     // Keep the opening move independent from the one-a-day fortune.
     const moves = ['side', 'sky', 'lunge', 'quad', 'hinge', 'open']
     const memoryKey = 'yu.wing.stretches.v1'
@@ -2405,53 +2347,17 @@
         }
       }
       const j = solve(q)
-      const chest = [
-        0.25 * j.hip[0] + 0.5 * j.mid[0] + 0.25 * j.sh[0],
-        0.25 * j.hip[1] + 0.5 * j.mid[1] + 0.25 * j.sh[1],
-      ]
-      const parts = [
-        ribbon([j.hipL, j.knL, j.anL, j.toL], 12.5, 7.5, 1),
-        ribbon([j.hipR, j.knR, j.anR, j.toR], 12.5, 7.5, 1),
-        ribbon([j.sh, j.head], 8.5, 7, 1),
-        ribbon([j.hip, chest, j.sh], 28, 38, 1),
-        ribbon([j.shL, j.elL, j.haL], 12.5, 9.6, 1),
-        ribbon([j.shR, j.elR, j.haR], 12.5, 9.6, 1),
-      ].map((d) => new Path2D(d))
-      const [x, y] = j.head,
-        head = new Path2D()
-      head.arc(x, y, 18.4, 0, 2 * Math.PI)
-      parts.push(head)
-      const m = body
-      m.clearRect(0, 0, 432, 420)
-      m.save()
-      m.translate(216, 8)
-      m.scale(2 * side, 2)
-      m.translate(-100, 0)
-      m.strokeStyle = '#383d36'
-      m.lineJoin = 'round'
-      m.lineWidth = 5.35
-      for (const part of parts) m.stroke(part)
-      m.fillStyle = paper
-      for (const part of parts) m.fill(part)
-      const face = m.createRadialGradient(x - 5, y - 7, 0, x - 3, y - 4, 22)
-      face.addColorStop(0, '#fff')
-      face.addColorStop(0.63, '#f8f5eb')
-      face.addColorStop(1, '#d4d2c3')
-      m.fillStyle = face
-      m.fill(head)
-      m.translate(x, y)
-      m.rotate(((180 - q.h) * Math.PI) / 180)
-      for (const s of [-1, 1]) {
-        m.fillStyle = '#343932'
-        m.beginPath()
-        m.ellipse(6.85 * s, 1.5, 2.68, 2.86, 0, 0, 2 * Math.PI)
-        m.fill()
-        m.fillStyle = '#b879464d'
-        m.beginPath()
-        m.ellipse(8 * s, 5.1, 2.65, 1.3, 0, 0, 2 * Math.PI)
-        m.fill()
+      // Use the same facets at the distant doorway, keeping the six stretches.
+      body.clearRect(0, 0, 432, 420)
+      body.save()
+      body.translate(216, 246)
+      body.scale(5.46 * side, 5.46)
+      for (const [key, [x, y]] of Object.entries(j)) {
+        const z = (key.endsWith('L') ? 1 : key.endsWith('R') ? -1 : 0) * (1.7 + 0.48 * breathe)
+        j[key] = [(x - 100) / 2.73, (y - 119) / 2.73, z]
       }
-      m.restore()
+      foldedDoll(body, j, 0.18 + 0.1 * breathe, 0.17)
+      body.restore()
     }
     return function pilgrim(cx, top, size, visibility = 1) {
       if (visibility <= 0.001 || size < 100) return
@@ -2788,34 +2694,501 @@
 
   // The eaves share the courtyard's perspective, even during the first
   // moments of a draw. All coordinates below are on the 980-unit painting.
+  // Every piece is a single cut sheet. Project the turning paper, then paint
+  // far limbs, body, carried object and near limbs in their camera-depth order.
+  function foldedDoll(g, j, yaw, nod, prop) {
+    const layers = []
+    const screen = ([x, y, z]) => [x, y + 0.14 * z]
+    const depth = (v) => v[2] - 0.14 * v[1]
+    const midpoint = (a, b) => [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5]
+    function strip(a, b, d, w, end, z, near, leg) {
+      const A = screen(a),
+        B = screen(b),
+        E = screen(d)
+      const X = B[0] - A[0],
+        Y = B[1] - A[1],
+        L = Math.hypot(X, Y) || 1
+      const s = [Y / L, -X / L],
+        v = [E[0] - B[0], E[1] - B[1]],
+        r = Math.hypot(...v) || 1
+      const q = [v[1] / r, -v[0] / r]
+      const around = (p, n, k) => [p[0] + k * n[0], p[1] + k * n[1]]
+      const A1 = around(A, s, w),
+        A2 = around(A, s, -w)
+      const B1 = around(B, s, w * 0.91),
+        B2 = around(B, s, -w * 0.91)
+      const C1 = around(B, q, w * 0.87),
+        C2 = around(B, q, -w * 0.87)
+      const E1 = around(E, q, end),
+        E2 = around(E, q, -end)
+      layers.push([
+        z,
+        () => {
+          const fill = gradient(
+            g,
+            ...A,
+            ...E,
+            near
+              ? ['#f4f3ef', '#eeeee9', '#cfcec8', '#e6e6e0', '#fffefa']
+              : ['#b7b6b2', '#9e9d9a', '#d3d2ce'],
+          )
+          g.fillStyle = fill
+          g.beginPath()
+          g.moveTo(...A1)
+          g.lineTo(...midpoint(A1, B1))
+          g.quadraticCurveTo(...B1, ...midpoint(B1, C1))
+          g.quadraticCurveTo(...C1, ...midpoint(C1, E1))
+          g.lineTo(...E1)
+          g.quadraticCurveTo(E[0] + (v[0] * end * 1.57) / r, E[1] + (v[1] * end * 1.57) / r, ...E2)
+          g.lineTo(...midpoint(E2, C2))
+          g.quadraticCurveTo(...C2, ...midpoint(C2, B2))
+          g.quadraticCurveTo(...B2, ...midpoint(B2, A2))
+          g.lineTo(...A2)
+          g.quadraticCurveTo(A[0] - (1.64 * w * X) / L, A[1] - (1.64 * w * Y) / L, ...A1)
+          g.fill()
+          if (leg) {
+            const to = screen(leg)
+            g.strokeStyle = near ? '#e3e2de' : '#a6a5a1'
+            g.lineWidth = 3.55
+            g.lineCap = 'round'
+            g.beginPath()
+            g.moveTo(...E)
+            g.lineTo(...to)
+            g.stroke()
+          }
+        },
+      ])
+    }
+    for (const s of ['L', 'R']) {
+      const foot = j['an' + s],
+        shoulder = j['sh' + s],
+        hand = j['ha' + s]
+      const z = 0.68 * depth(shoulder) + 0.32 * depth(hand)
+      const near = shoulder[2] > 0
+      strip(j['hip' + s], j['kn' + s], foot, 2.89, 1.99, depth(foot) - 5, near, j['to' + s])
+      strip(shoulder, j['el' + s], hand, 2.65, 1.96, z + (near ? 2.1 : -2), near)
+    }
+    const [x, y] = screen(j.hip),
+      [sx, sy] = screen(j.sh),
+      [hx, hy] = screen(j.head)
+    const w = 7.8 * C(0.764 * yaw)
+    layers.push([
+      depth(j.sh),
+      () => {
+        g.fillStyle = '#d2d1cd'
+        g.beginPath()
+        g.moveTo(sx - 2.5, sy + 2)
+        g.lineTo(hx - 1.9, hy)
+        g.lineTo(hx + 1.9, hy)
+        g.lineTo(sx + 2.5, sy + 2)
+        g.fill()
+        g.save()
+        g.translate(x, y)
+        g.rotate(Math.atan2(sx - x, y - sy))
+        const height = Math.hypot(sx - x, y - sy)
+        g.beginPath()
+        g.moveTo(-w * 0.97, -height + 0.29)
+        g.quadraticCurveTo(-w * 0.69, -0.54 * height, -w * 1.22, 2.87)
+        g.quadraticCurveTo(0, 4.08, w * 1.26, 2.2)
+        g.quadraticCurveTo(w * 0.67, -height * 0.58, w, -height + 0.29)
+        g.quadraticCurveTo(0, -height - 3.6, -w * 0.97, -height + 0.29)
+        g.fillStyle = gradient(g, -w, -height * 0.38, w, -height * 0.52, [
+          '#faf9f6',
+          '#f0efeb',
+          '#dadad5',
+          '#d6d5d1',
+        ])
+        g.fill()
+        g.clip()
+        g.beginPath()
+        g.moveTo(-w, -height)
+        g.quadraticCurveTo(0, -height * 0.4, w, 1)
+        g.strokeStyle = '#94948f38'
+        g.lineWidth = 0.63
+        g.stroke()
+        g.restore()
+      },
+    ])
+    layers.push([
+      depth(j.head) + 0.5,
+      () => {
+        g.save()
+        g.translate(hx, hy)
+        g.rotate(nod * S(yaw) * 0.71)
+        // A second, slightly delayed turn of the neck makes the silhouette narrow.
+        g.transform(C(yaw * 0.79), -0.14 * S(yaw * 0.65), 0.08 * S(yaw) * nod, C(nod * 0.68), 0, 0)
+        g.beginPath()
+        g.moveTo(-9.55, -0.25)
+        g.bezierCurveTo(-9.8, -12.6, 9.36, -12.87, 9.51, -0.22)
+        g.bezierCurveTo(9.62, 11.61, -9.29, 12.67, -9.55, -0.25)
+        g.fillStyle = gradient(g, -4, -9, 3, 9, ['#fffefb', '#f6f6f3', '#edede9', '#d7d7d3'])
+        g.fill()
+        g.restore()
+      },
+    ])
+    if (prop) layers.push([prop.depth, prop.draw])
+    g.save()
+    for (const [, draw] of layers.sort((a, b) => a[0] - b[0])) draw()
+    g.restore()
+  }
   const roofScene = (() => {
-    const ink = '#393939',
-      ivory = '#f5f5f5'
-    // Pinecone and Lucide squirrel contours from the original schedule in
-    // index.html (lucide-static 0.460.0, ISC, https://lucide.dev/license).
-    const coneBody = new Path2D(
-      'M12 4.6C9 6.1 6.4 9.4 6.4 13.5c0 4.5 2.5 8 5.6 8s5.6-3.5 5.6-8c0-4.1-2.6-7.4-5.6-8.9Z',
-    )
-    const scales = new Path2D(
-      'M4 8l14 14M4 12.5l10 10M8 4l14 14M11.5 2.5l10 10M20 8 6 22M20 12.5l-10 10M16 4 2 18M12.5 2.5l-10 10',
-    )
-    const stem = new Path2D('M12 4.6c-.2-1.3.3-2.4 1.4-3')
-    const tail = new Path2D(
-      'M7 17c0-5 4-5 4-10.5a4.5 4.5 0 1 0-9 0 2.5 2.5 0 0 0 5 0C7 10 3 11 3 17c0 2.8 2.2 5 5 5h2',
-    )
-    const fur = new Path2D(
-      'M6.7 17Q7 10 14 10a4 4 0 0 1 4-4V9a4 4 0 0 1 4 4v2a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3L15 22H8',
-    )
-    const leg = new Path2D('M15.236 22a3 3 0 0 0-2.2-5M8 22h10M18 9V4')
     const ramp = (s, a, b) => ease((s - a) / (b - a))
-    function brush(path, width, fill, line = ink) {
-      if (fill) {
-        c.fillStyle = fill
-        c.fill(path)
+    const tile = (x) => 311 - 9 * (abs(x) / 392) ** 6
+    function shadow(x, y, r, a = 1, h = 2.7) {
+      c.save()
+      c.translate(x, y)
+      c.scale(r, h)
+      c.globalAlpha *= cl(a)
+      const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+      shade.addColorStop(0, '#161616db')
+      shade.addColorStop(0.53, '#22222272')
+      shade.addColorStop(1, '#22222200')
+      c.fillStyle = shade
+      c.fillRect(-1, -1, 2, 2)
+      c.restore()
+    }
+    function cone(x, y, scale = 1, tilt = 0) {
+      if (scale <= 0.025) return
+      c.save()
+      c.translate(x, y)
+      c.rotate(tilt)
+      c.scale(scale, scale)
+      c.strokeStyle = '#373737'
+      c.lineWidth = 1.8
+      c.beginPath()
+      c.moveTo(0, -17)
+      c.quadraticCurveTo(-1, -20, 2, -22)
+      c.stroke()
+      oval(
+        0,
+        -9.45,
+        6.82,
+        9.6,
+        gradient(c, -6.8, -10, 6.8, -10, ['#6d6d6d', '#8e8e8e', '#3d3d3d', '#282828']),
+      )
+      // Staggered scales catch light on their upturned edges.
+      for (let j = 0; j < 6; j++) {
+        const y = -1.1 - 3 * j,
+          w = 6.8 * Math.sqrt(1 - ((y + 9) / 10.5) ** 2)
+        for (let i = -2; i <= 2; i++) {
+          const x = (i + 0.5 * (j % 2)) * 0.55 * w
+          if (abs(x) > w) continue
+          const k = 1 - 0.32 * abs(x / w)
+          c.save()
+          c.translate(x, y - 1.35 * (x / w) ** 2)
+          c.rotate(x * 0.055)
+          c.scale(k, 1)
+          c.fillStyle = gradient(c, -0.7, -3, 0.8, 1, [x > 1 ? '#858585' : '#c2c2c2', '#585858', '#222'])
+          c.beginPath()
+          c.moveTo(0, 1)
+          c.quadraticCurveTo(-2.6, -1, -1.86, -2.78)
+          c.lineTo(0.1, -3.4)
+          c.lineTo(2.1, -2.51)
+          c.quadraticCurveTo(2, -0.66, 0, 1)
+          c.fill()
+          c.restore()
+        }
       }
-      c.lineWidth = width
-      c.strokeStyle = line
-      c.stroke(path)
+      c.restore()
+    }
+    function messenger(t, edge) {
+      const walk = cl(t / 2.82),
+        put = ramp(t, 2.84, 3.59),
+        rise = ramp(t, 3.81, 4.37)
+      const crouch = put - rise,
+        turn = ramp(t, 4.26, 4.84),
+        run = cl((t - 4.79) / 1.33)
+      const x = 24 + (edge - 24) * ((1 - walk) ** 1.16 + run ** 1.21)
+      const sprint = t >= 4.79
+      const stride = sprint ? 14 : 10
+      const speed = sprint ? ramp(run, 0, 0.13) : 1 - ramp(walk, 0.91, 1)
+      const phase = (((x - 24) * P) / (2 * stride)) * (sprint ? 1 : -1)
+      const bounce = speed * (sprint ? 3.4 : 1.35) * S(phase) ** 2
+      const yaw = mix(-1.21, -P * 0.5, put) + turn * 2.91 + 0.054 * speed * S(phase)
+      const pitch = 0.12 + 0.59 * crouch + speed * (sprint ? 0.28 : 0.015) + 0.034 * S(t * 3)
+      const grip = 1 - ramp(t, 3.69, 4.19)
+      const y = tile(x)
+      const fade = ramp(t, 0, 0.18) * (1 - ramp(run, 0.87, 1))
+      const at = (f, h, side = 0) => [S(yaw) * f + C(yaw) * side, h, C(yaw) * f - S(yaw) * side]
+      const hipY = -19.2 - bounce + 7.6 * crouch
+      const lean = 16 * S(pitch),
+        shoulder = hipY - 16 * C(pitch)
+      const nod = 0.19 + 0.49 * crouch + 0.1 * S(2 * t) + 0.32 * ramp(t, 2.16, 2.84) * (1 - put)
+      const j = {
+        hip: at(0, hipY),
+        sh: at(lean, shoulder),
+        head: at(lean + 10 * S(nod), shoulder - 11.42 * C(nod)),
+      }
+      const dist = 15.1 + 8.9 * put
+      const carry = mix(hipY - 10, -10, put)
+      const nut = at(dist, carry)
+      c.save()
+      c.globalAlpha *= fade
+      shadow(x + 3, y, 22, 0.66, 4.3)
+      c.translate(x, y)
+      for (const dir of [-1, 1]) {
+        const w = dir < 0 ? 'L' : 'R'
+        const reach = stride * speed * dir * S(phase)
+        const lift = max(0, C(phase) * dir) * speed * (sprint ? 9 : 5.8)
+        const ankle = dir * 2 + reach
+        const ay = -1.68 - lift
+        const bend = Math.sqrt(max(0.25, 10.55 ** 2 - ((ay - hipY) ** 2 + ankle ** 2) / 4))
+        j['hip' + w] = at(0, hipY, 3.6 * dir)
+        j['kn' + w] = at(ankle * 0.5 + bend, (ay + hipY) * 0.5 - 0.27 * ankle, 4.1 * dir)
+        j['an' + w] = at(ankle, ay, 3.9 * dir)
+        j['to' + w] = at(ankle + 5.7, ay + 0.61 + lift * 0.25, 3.9 * dir)
+        const foot = j['an' + w]
+        shadow(foot[0] + 2 * S(yaw), 0.14 * foot[2], 7.4, 1 - lift * 0.15, 1.46)
+        j['sh' + w] = at(lean, shoulder, 6 * dir)
+        j['el' + w] = at(mix(lean - 3 - 0.66 * reach, lean + 1.8, grip), shoulder + 9.6, dir * 8)
+        j['ha' + w] = at(
+          mix(lean + 3.8 - reach, dist + 1, grip),
+          mix(hipY - 1 - 0.49 * abs(reach), carry + 1, grip),
+          dir * 6.2,
+        )
+      }
+      const held =
+        t < 3.59
+          ? {
+              depth: nut[2] - 0.14 * carry,
+              draw: () => cone(nut[0], carry + 10 + 0.14 * nut[2], 1, -0.16 * (1 - put)),
+            }
+          : null
+      foldedDoll(c, j, yaw, nod, held)
+      c.restore()
+    }
+    // Hand-painted pelage on a small reusable atlas. The grain follows the limbs;
+    // it never re-randomises as the animal moves. Created on the third visit only.
+    let pelage
+    function paintCoat() {
+      const m = sheet(480, 148)
+      m.scale(4, 4)
+      let seed = 37291
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      function patch(x, y, outline, col, n, reach, angle) {
+        m.save()
+        m.translate(x, y)
+        const path = new Path2D(outline)
+        m.fillStyle = col
+        m.fill(path)
+        m.clip(path)
+        for (let i = 0; i < n; i++) {
+          const a = rand() * 47 - 13,
+            b = rand() * 25 - 13
+          const dir = angle + 0.47 * (rand() - 0.5) + b * 0.023
+          const length = reach * (0.4 + rand())
+          m.strokeStyle = rand() > 0.52 ? '#ffffff2d' : '#0808082a'
+          m.lineWidth = 0.15 + rand() * 0.48
+          m.beginPath()
+          m.moveTo(a, b)
+          m.quadraticCurveTo(
+            a + length * C(dir) * 0.6,
+            b + length * S(dir) * 0.7,
+            a + length * C(dir + 0.14),
+            b + length * S(dir + 0.14),
+          )
+          m.stroke()
+        }
+        m.restore()
+      }
+      patch(
+        13,
+        18,
+        'M-9 2 Q-11 -7 -3 -10 C6 -14 14 -9 20 -8 Q31 -7 27 2 C23 10 13 11 4 10 Q-8 9 -9 2',
+        gradient(m, 0, -12, 0, 11, [
+          '#9d9d9d',
+          '#565656',
+          '#2e2e2e',
+          '#353535',
+          '#787878',
+          '#dfdfdf',
+          '#a3a3a3',
+        ]),
+        1100,
+        3.6,
+        2.84,
+      )
+      const haunch = m.createRadialGradient(-2, -5, 0.1, 0, 0, 12)
+      ;['#878787', '#484848', '#2c2c2c', '#1c1c1c'].forEach((s, i) => haunch.addColorStop(i / 3, s))
+      patch(58, 18, 'M-5 9Q-11 5 -9 -3C-6 -14 8 -10 10 -1Q12 5 5 6L2 3Z', haunch, 850, 2.8, 2.45)
+      patch(
+        84,
+        18,
+        'M-8 2 Q-11 -7 -1 -8.4Q6 -9 8 -3 Q10 5 4 7 Q-6 10 -8 2',
+        gradient(m, -1, -9, 4, 8, ['#949494', '#414141', '#373737', '#666', '#ccc']),
+        650,
+        2,
+        2.95,
+      )
+      patch(
+        106,
+        18,
+        'M-5 4 Q-6 -2 -1 -7 Q4 -8 6 0 L4 6 Q-2 8 -5 4',
+        gradient(m, -5, -2, 6, 2, ['#6a6a6a', '#dedede', '#f6f6f6', '#bbb']),
+        400,
+        1.9,
+        1.82,
+      )
+      return m.canvas
+    }
+    function wool(x, w, dx, dy, sx = 1, sy = 1) {
+      c.drawImage(pelage, 4 * x, 0, w * 4, 148, dx, dy, w * sx, 37 * sy)
+    }
+    // Flexible tail. The rise of the root leads the change of curvature at the tip.
+    // Sweep independent guard hairs along the two continuous cubic arcs.
+    function plume(u, x, y, yaw, trail, pulse) {
+      const wag = 3 * S(u * 3.3) + 1.5 * S(u * 7.1) + 9 * pulse
+      const bend = mix(-17, -31, trail),
+        high = mix(-22, -10, trail)
+      const guide = [
+        [0, 0],
+        [-14, mix(4, -2, trail)],
+        [bend - 4 + 8 * trail, high + 13 - 16 * trail],
+        [bend, high],
+        [bend + 4 - 16 * trail, high - 13 + 16 * trail],
+        [mix(-26, -54, trail) + wag * 0.55, mix(-47, -2, trail) - wag * 0.46],
+        [mix(-39, -65, trail) + wag, mix(-32, -15, trail) - wag],
+      ]
+      const pts = []
+      for (let i = 0; i <= 24; i++) {
+        const h = i < 12 ? 0 : 3,
+          v = (i - h * 4) / 12,
+          b = 1 - v
+        const coord = (k) =>
+          b * b * b * guide[h][k] +
+          3 * b * b * v * guide[h + 1][k] +
+          3 * b * v * v * guide[h + 2][k] +
+          v * v * v * guide[h + 3][k]
+        const r = 2.86 + 7.52 * S(P * (i / 24) ** 1.47) ** 0.76
+        pts.push([
+          yaw * coord(0) + 4 * (1 - yaw * yaw) * S(i * 0.24),
+          coord(1),
+          r * (1 - 0.2 * trail) * (1 - ramp(i, 19, 25)),
+        ])
+      }
+      c.save()
+      c.translate(x, y)
+      function deviate(i, k) {
+        const a = pts[max(0, i - 1)],
+          b = pts[min(24, i + 1)],
+          m = pts[i],
+          dx = b[0] - a[0],
+          dy = b[1] - a[1]
+        const w = (k * m[2]) / (Math.hypot(dx, dy) || 1)
+        return [m[0] - w * dy, m[1] + w * dx]
+      }
+      for (const [r, col] of [
+        [1, '#d9d9d9ba'],
+        [0.92, '#595959'],
+        [0.77, '#333'],
+        [0.52, '#202020'],
+      ]) {
+        c.beginPath()
+        for (let i = 0; i <= 24; i++) c.lineTo(...deviate(i, r))
+        for (let i = 24; i >= 0; i--) c.lineTo(...deviate(i, -r))
+        c.closePath()
+        c.fillStyle = col
+        c.fill()
+      }
+      c.lineCap = 'round'
+      for (let layer = 0; layer < 5; layer++) {
+        c.strokeStyle = ['#1414148c', '#eaeaea80', '#2222229c', '#ffffff39', '#eeeeee56'][layer]
+        c.lineWidth = layer === 0 ? 0.74 : 0.46
+        c.beginPath()
+        for (let j = 0; j < 45; j++) {
+          const i = (j * 13 + layer * 5) % 22
+          const k = (j % 2 ? 1 : -1) * (0.55 + 0.43 * C(j * 22.4 + layer * 6.1))
+          const p = deviate(i, k * 0.63),
+            q = deviate(i + 1, k * 0.99),
+            z = deviate(min(24, i + 3), k * 1.23)
+          c.moveTo(...p)
+          c.quadraticCurveTo(...q, z[0] + 1.83 * C(j * 25 + layer), z[1] + 1.8 * S(9 * j + layer))
+        }
+        c.stroke()
+      }
+      c.restore()
+    }
+    function limb(a, b, w, d, col) {
+      const x = b[0] - a[0],
+        y = b[1] - a[1],
+        k = Math.hypot(x, y) || 1
+      c.beginPath()
+      for (const [v, r] of [
+        [a, w],
+        [b, d],
+        [b, -d],
+        [a, -w],
+      ])
+        c.lineTo(v[0] - (y * r) / k, v[1] + (x * r) / k)
+      c.fillStyle = col
+      c.fill()
+      oval(b[0], b[1], d, d, col)
+    }
+    function squirrelHead(u, x, y, look, pitch, chew) {
+      c.save()
+      c.translate(x, y)
+      c.rotate(look * pitch)
+      const front = Math.sqrt(max(0, 1 - look * look))
+      const blink = [1.57, 3.24, 7.03, 9.33, 13.36, 15.7, 16.96].some((a) => abs(u - a) < 0.056)
+      function ear(side) {
+        const base = -4.5 * look + 5.7 * side * front
+        c.save()
+        c.translate(base, -5 + 1.1 * look * side)
+        const earFlick =
+          0.45 * Math.exp(-(((u - 1.29) / 0.11) ** 2)) +
+          0.47 * Math.exp(-(((u - 6.93) / 0.089) ** 2)) +
+          0.35 * Math.exp(-(((u - 16.81) / 0.09) ** 2))
+        c.rotate(-0.24 * look + side * (0.2 + earFlick) + 0.072 * S(5 * u))
+        c.beginPath()
+        c.moveTo(-2.6, 1)
+        c.bezierCurveTo(-3.84, -4, -1.9, -8.23, -1, -9.13)
+        c.bezierCurveTo(0.21, -9, 4.63, -6.62, 2.54, 0.4)
+        c.fillStyle = gradient(c, -3, -6, 2, 0, ['#999', '#282828', '#232323', '#585858'])
+        c.fill()
+        oval(0.62, -3.83, 1.48, 3.34, '#adadad9e')
+        for (let j = 0; j < 3; j++)
+          stroke(-2 + j * 0.6, -6, -1.76 + j * 0.6, -8.6, -2 + j * 0.83, -10.45 + S(j), 0.46, '#373737ce')
+        c.restore()
+      }
+      const side = look < 0 ? -1 : 1
+      ear(-side)
+      wool(72, 24, -12, -18)
+      ear(side)
+      const nose = 11.7 * look,
+        ny = 2.6 + 0.79 * chew + 0.18 * S(u * 26)
+      oval(5.73 * look, 4.32, 5.9, 3.6, gradient(c, 0, 1, 0, 7, ['#747474', '#bcbcbc', '#e8e8e8']))
+      c.beginPath()
+      c.moveTo(2 * look, -5.5)
+      c.quadraticCurveTo(7 * look + 1, -6.2, nose + 1, ny)
+      c.quadraticCurveTo(nose, ny + 3, 3 * look, 5)
+      c.fillStyle = gradient(c, 3 * look, -4, 8 * look, 5, ['#424242', '#707070', '#999', '#c2c2c2'])
+      c.fill()
+      oval(nose, ny, 1.6, 1.19, '#161616')
+      for (const k of [-1, 1]) {
+        const vis = cl((0.84 + look * k) * 3)
+        if (vis <= 0) continue
+        const ex = 2.85 * look + k * 4.49 * front
+        c.save()
+        c.globalAlpha *= vis
+        const h = blink ? 0.23 : 1
+        oval(ex, -1.28, 2.22, 2.11 * h, '#dcdcdcd6')
+        oval(ex, -1.35, 1.74, 1.82 * h, '#090909')
+        if (!blink) oval(ex - 0.49, -1.93, 0.52, 0.54, '#fff')
+        stroke(ex - 2.2, -3.5, ex - 0.86, -5.1, ex + 1.4, -4.3, 0.65, '#ddd9')
+        for (let j = -1; j <= 1; j++)
+          stroke(
+            nose * 0.72,
+            ny + 1.5,
+            nose * 0.73 + k * 6,
+            ny + 1.4 + 2 * j,
+            nose * 0.81 + k * 12,
+            ny + 3.7 * j + 2,
+            0.36,
+            '#191919af',
+          )
+        c.restore()
+      }
+      c.restore()
     }
     function stroke(x, y, bx, by, ex, ey, width, colour) {
       c.beginPath()
@@ -2825,241 +3198,252 @@
       c.strokeStyle = colour
       c.stroke()
     }
-    function paperArm(...pts) {
-      stroke(...pts, 7.2, ink)
-      stroke(...pts, 4.4, ivory)
-    }
-    function shadow(x, y, r, a = 1) {
+    // Time here starts only once the courier is completely off the roof.
+    function squirrel(u, span) {
+      if (u < 0 || u >= 18.54) return
+      if (!pelage) pelage = paintCoat()
+      const R = (a, b) => ramp(u, a, b),
+        hold = (a, b, d, e) => R(a, b) * (1 - R(d, e))
+      const pulse = (t, w) => Math.exp(-(((u - t) / w) ** 2))
+      const edge = min(352, span),
+        start = -edge * 0.77,
+        ridge = 271 - 5 * (edge / 352) ** 4
+      const watch = hold(0, 0.81, 1.74, 2.23)
+      const climb = R(2.53, 3.41)
+      const onTop = R(3.91, 4.45),
+        drop = R(4.53, 5.12)
+      const lookAside =
+        hold(0.72, 0.97, 1.29, 1.54) +
+        hold(3.32, 3.6, 3.87, 4.14) +
+        hold(6.43, 6.78, 7.12, 7.51) +
+        hold(16.54, 16.79, 16.92, 17.12)
+      const raise = hold(6.28, 6.77, 7.42, 7.86) + hold(9.31, 9.67, 10.08, 10.44)
+      const gather = R(13.24, 13.94) * (1 - R(16.94, 17.35))
+      const lift = R(13.28, 13.88)
+      const eat = cl((u - 13.86) / 2.49)
+      const bite = S(eat * P * 13) ** 2 * hold(13.86, 14, 16.27, 16.38)
+      const gnaw = hold(13.7, 13.98, 16.37, 16.65)
+      const handover = R(10.48, 11.02)
+      const pivot = R(11.92, 12.42)
+      const yaw = C(P * pivot)
+      const perch = handover * (1 - pivot)
+      const listen = hold(16.38, 16.73, 16.91, 17.22)
+      const sit = cl(raise + 0.82 * gather + 0.45 * listen + 0.23 * perch)
+      const pause = -0.46 * edge
+      const peek = watch + climb
+      const late = cl((u - 17.14) / 1.4) ** 1.21
+      const step = (a, b) => {
+        const p = cl((u - a) / (b - a))
+        return p - 0.1 * S(2 * P * p)
+      }
+      const bound1 = step(5.39, 6.31),
+        bound2 = step(7.81, 8.83)
+      const travel = 3 * bound1 + 3 * bound2 + 7 * late
+      const gait = travel * P * 2
+      const run = cl(hold(5.28, 5.6, 6.09, 6.4) + hold(7.69, 7.97, 8.61, 8.92) + R(17.08, 17.38))
+      const flight = run * (0.5 - 0.5 * C(gait))
+      const stretch = run * S(gait - 0.64)
+      const leap =
+        4 * handover * (1 - handover) * 17 +
+        4 * pivot * (1 - pivot) * 21 +
+        3.8 * (pulse(11.23, 0.091) + pulse(11.61, 0.097))
+      const x =
+        start -
+        12 +
+        10 * peek +
+        14 * onTop +
+        11 * drop +
+        (pause - start - 23) * bound1 +
+        (-39 - pause) * bound2 +
+        19 * handover +
+        57 * pivot -
+        10 * gather -
+        (min(span, 391) + 151) * late
+      const ground = mix(ridge, tile(x), drop)
+      const hide = (42 - 31 * watch - 33.2 * climb) * (1 - onTop)
+      const y = ground + hide - 9 * S(P * onTop) - 8 * S(P * drop) - flight * 6.5 - leap - perch * 8.2
+      const sniff = hold(8.77, 8.96, 9.28, 9.55) + hold(12.53, 12.94, 13.34, 13.74)
+      const low = 1 - onTop + sniff * 0.49
+      const hipY = -10.6 + 8.56 * (1 - onTop) + 2 * low + 0.6 * S(u * 5.3) - 1.6 * stretch
+      const dx = 21 - 11.7 * sit + 2.85 * stretch - 5.7 * (1 - abs(yaw))
+      const dy = -2 - 16.3 * sit + 2.48 * low + run * 1.45 * C(gait) + 3.3 * gnaw + 4.5 * S(drop * P)
+      const sx = dx * yaw,
+        sy = hipY + dy
+      const headX = sx + (7.13 - 2.35 * sit + sniff * 1.57) * yaw
+      const headY =
+        sy -
+        5.19 -
+        9.6 * (1 - onTop) +
+        sniff * 1.86 +
+        1.2 * bite -
+        0.78 * raise -
+        0.94 * climb +
+        1.02 * S(4.4 * u)
+      const look = C(P * R(11.82, 12.35)) * (1 - 1.19 * lookAside)
+      const tilt =
+        0.045 -
+        0.4 * lookAside +
+        0.35 * sniff +
+        0.18 * gnaw +
+        0.14 * bite -
+        0.19 * raise +
+        0.09 * S(5 * u) +
+        0.13 * S(drop * P)
+      const flick =
+        pulse(1.36, 0.16) -
+        pulse(3.42, 0.19) +
+        pulse(6.7, 0.17) -
+        pulse(7.36, 0.13) +
+        pulse(9.74, 0.16) +
+        pulse(16.71, 0.22)
+      const holdCone = u >= 13.27 && eat < 1
+      const shrinking = (1 - (Math.floor(13 * eat) + ease((eat * 13) % 1)) / 13) ** 0.68
+      const cx = mix(-x, headX - 10.3, lift)
+      const cy = mix(tile(0) - y, headY + 6.46 + 14.4 * shrinking - 0.66 * bite, lift)
       c.save()
+      c.globalAlpha *= 1 - ramp(late, 0.84, 1)
+      // First reveal only the ears and crown. Forefeet wrap around the ridge
+      // before the hindquarters follow onto the near slope.
+      if (u < 4.46) {
+        c.beginPath()
+        c.rect(-520, 70, 1040, ridge - 70 + 15 * onTop ** 3)
+        c.clip()
+      }
+      if (onTop > 0)
+        shadow(x + 4, ground + 1, 31, (0.91 - 0.49 * flight - 0.56 * cl(leap / 18)) * onTop, 4.23)
       c.translate(x, y)
-      c.globalAlpha *= a
-      c.scale(r, 2.3)
-      const shade = c.createRadialGradient(0, 0, 0.1, 0, 0, 1)
-      shade.addColorStop(0, '#191a19ce')
-      shade.addColorStop(1, '#191a1900')
-      c.fillStyle = shade
-      c.fillRect(-1, -1, 2, 2)
-      c.restore()
-    }
-    function cone(x, y, scale, tilt) {
-      if (scale <= 0) return
+      if (onTop > 0) {
+        c.save()
+        c.globalAlpha *= ramp(onTop, 0, 0.75)
+        plume(
+          u,
+          -4 * yaw,
+          hipY + 2 + 34 * (1 - onTop),
+          yaw,
+          cl(0.19 + 0.66 * run - 0.22 * sit + (0.43 * leap) / 21 + 0.52 * (1 - drop)),
+          flick,
+        )
+        c.restore()
+      }
+      function hind(near) {
+        const phase = gait + (near ? 0 : 0.51)
+        const heel = -2.4 + 6 * run * C(phase + 0.4) - 3 * stretch
+        const pad = [yaw * heel, -1.58 - 5.61 * run * max(0, S(phase + 0.73)) - perch * 0.3]
+        const toe = [pad[0] + yaw * (9 + 2 * run), pad[1] + 0.42]
+        limb([4 * yaw, hipY + 1], pad, 3.45, 1.87, near ? '#3c3c3c' : '#212121')
+        limb(pad, toe, 1.84, 1.2, near ? '#454545' : '#282828')
+        if (near) {
+          c.save()
+          c.translate(0.3 * yaw, hipY)
+          c.rotate(0.29 * stretch * yaw)
+          c.scale(yaw < 0 ? -1 : 1, 1)
+          wool(45, 26, -13, -18)
+          c.restore()
+          for (let k = -1; k <= 1; k++)
+            stroke(
+              toe[0] - 2 * yaw,
+              toe[1],
+              toe[0] + 1.3 * yaw,
+              toe[1] + k * 0.55,
+              toe[0] + (2.2 - k * k) * yaw,
+              toe[1] + 1 + k * 0.53,
+              0.61,
+              '#262626',
+            )
+        }
+      }
+      function fore(near) {
+        const phase = gait + (near ? 0.45 : -0.3)
+        const reach = hold(4.18, 4.57, 4.75, 5.02)
+        const groundX = sx + yaw * (5.5 + 9 * run * S(phase) + reach * 3)
+        const arch = cl(raise + gather + listen + cl(leap / 9) * 0.46)
+        let paw = [
+          mix(groundX, sx + yaw * (7.15 + (near ? 1 : 3.12)), arch),
+          mix(
+            -1.48 - 4.4 * run * max(0, C(phase)) + reach * 5,
+            -10 - 5.62 * arch + (near ? 1.6 : -0.45),
+            arch,
+          ),
+        ]
+        if (u >= 13.07 && u < 16.53) {
+          const grab = hold(13.07, 13.38, 16.24, 16.53)
+          paw = [
+            mix(paw[0], cx + (near ? 3.2 : -2.8) * shrinking, grab),
+            mix(paw[1], cy - 7.1 * shrinking + 1.1 * bite, grab),
+          ]
+        }
+        const elbow = [sx - yaw * (3.2 + 1.1 * sit), sy + 6.74]
+        limb([sx, sy], elbow, 3.5, 2.32, near ? '#484848' : '#242424')
+        limb(elbow, paw, 2.32, 1.26, near ? '#555' : '#222')
+        for (let k = -1; k <= 1; k++)
+          stroke(
+            ...paw,
+            paw[0] + 2.05 * yaw,
+            paw[1] + k * 0.58,
+            paw[0] + yaw * (3.4 - k * k * 0.61),
+            paw[1] + 0.99 + k * 0.53,
+            0.71,
+            '#252525',
+          )
+      }
+      hind(false)
+      fore(false)
       c.save()
-      c.translate(x, y)
-      c.rotate(tilt)
-      c.scale(1.2 * scale, 1.2 * scale)
-      c.translate(-12, -21.5)
-      brush(stem, 1.7)
-      brush(coneBody, 1.55, gradient(c, 6, 10, 18, 12, ['#a2a2a2', '#e6e6e6', '#b8b8b8', '#878787']))
-      c.clip(coneBody)
-      brush(scales, 1.03, null, '#4c4c4c')
+      c.translate(0, hipY)
+      c.scale(yaw < 0 ? -1 : 1, 1)
+      c.rotate(Math.atan2(dy, abs(sx)))
+      const length = Math.hypot(sx, dy) / 21
+      c.scale(max(0.63, length), 1)
+      wool(0, 44, -13, -18)
       c.restore()
-    }
-    // Carry the cone close to the chest. Bend the knees and lower both hands
-    // before releasing it, then push off on alternating feet.
-    function messenger(t, edge) {
-      const walk = cl(t / 2.56),
-        put = ramp(t, 2.58, 3.16),
-        stand = ramp(t, 3.29, 3.78)
-      const crouch = put - stand,
-        turn = ramp(t, 3.65, 3.9),
-        run = cl((t - 3.91) / 1.17)
-      const dx = edge - 25
-      const x = edge - dx * (1 - (1 - walk) ** 1.18) + dx * run ** 1.16
-      const running = t >= 3.91
-      const stride = running ? 15 : 10.5
-      const speed = running ? ramp(run, 0, 0.14) : 1 - ramp(walk, 0.88, 1)
-      const phase = ((x - 25) / stride) * 1.56
-      const bounce = speed * (running ? 5.6 : 2.9) * S(phase) ** 2
-      const y = tile(x)
-      const hip = -18 - bounce + 7.4 * crouch
-      const sx = 1.2 + 6.6 * crouch + speed * (running ? 5 : 1.1),
-        sy = hip - 14 + 2 * crouch
-      const reach = 1 - ramp(t, 3.21, 3.55)
-      const hx = 16 + 9 * put,
-        hy = hip - 12 + 11.6 * put
-      const fade = ramp(t, 0, 0.23) * (1 - ramp(run, 0.83, 1))
       c.save()
-      c.globalAlpha *= fade
-      shadow(x, y, 17, 1 - bounce * 0.08)
-      c.translate(x, y)
-      c.scale(-C(P * turn), 1)
-      for (const dir of [-1, 1]) {
-        const foot = 3.4 * dir + stride * speed * dir * S(phase)
-        const lift = max(0, C(phase) * dir * (running ? 1 : -1)) * speed * (running ? 9 : 6)
-        paperArm(dir * 2.5, hip, foot * 0.6 + 5.4 * crouch + 1.8 + lift * 0.3, hip * 0.48, foot, -2.1 - lift)
-      }
-      paperArm(sx, sy, mix(4, 16, reach), sy + 8, mix(1, hx + 4, reach), mix(hip, hy + 1, reach))
-      stroke(0, hip, sx * 0.43, hip - 7, sx, sy, 15.4, ink)
-      stroke(
-        0,
-        hip,
-        sx * 0.43,
-        hip - 7,
-        sx,
-        sy,
-        12.6,
-        gradient(c, -7, 0, 9, 0, ['#c5c5c5', '#f4f4f4', '#fefefe']),
-      )
-      const headX = sx + 1.8 * crouch,
-        headY = sy - 13.5
-      oval(headX, headY, 10.1, 10.1, ink)
-      oval(
-        headX,
-        headY,
-        8.75,
-        8.75,
-        gradient(c, headX - 4, headY - 5, headX + 4, headY + 7, ['#fefefe', '#eaeaea', '#d8d8d8']),
-      )
-      const close = 1 - 0.86 * ramp(t, 3.16, 3.23) * (1 - ramp(t, 3.23, 3.34))
-      for (const dir of [-1, 1])
-        oval(headX + 2.3 + dir * 3.24, headY + 1.4 + 2.2 * crouch, 1.28, 1.52 * close, ink)
-      if (t < 3.16) cone(hx, hy + 11, 1, -0.16 * (1 - put) + 0.04 * S(phase) * speed)
-      const swing = speed * 10 * S(phase)
-      paperArm(
-        sx - 4,
-        sy + 1,
-        mix(-6 + swing * 0.42, 5, reach),
-        sy + 11,
-        mix(-2 + swing, hx - 3, reach),
-        mix(hip + 1 - abs(swing) * 0.42, hy + 3, reach),
-      )
+      c.translate(sx, sy)
+      c.rotate(-0.59 * yaw)
+      wool(96, 23, -9, -15, 0.95, 0.92)
       c.restore()
-    }
-    const tile = (x) => 311 - 9 * (abs(x) / 392) ** 6
-    // Same 560 ms leaps, 360 ms bounces, 520 ms mid-air turn, and 170 ms
-    // nibble rhythm as the squirrel that used to live on the schedule.
-    function squirrel(t, edge) {
-      const u = t - 5.24
-      const leave = cl((u - 8.46) / 1.06)
-      if (u < 0 || leave >= 1) return
-      let x = -edge,
-        height = 0,
-        run = 0,
-        squash = 0,
-        stretch = 0,
-        face = 1
-      const stop = -27
-      function direction(a, b) {
-        return C(P * ramp(u, a, b))
+      hind(true)
+      if (onTop < 1) {
+        limb(
+          [sx, sy],
+          [headX - 2, headY + 3.1],
+          6.6,
+          5.42,
+          gradient(c, sx - 4, sy, sx + 6, sy - 4, ['#3c3c3c', '#505050', '#8f8f8f', '#ddd']),
+        )
       }
-      function bound(from, to, start, end) {
-        const p = cl((u - start) / (end - start))
-        return mix(from, to, p - 0.065 * S(2 * P * p))
-      }
-      function sneak(from, to, start, end, n, h) {
-        if (u < start || u >= end) return
-        const p = (u - start) / (end - start)
-        x = bound(from, to, start, end)
-        run = abs(S(P * p * n))
-        height = run * h
-        squash = 0.045 * C(2 * P * p * n)
-      }
-      function jump(x0, x1, y0, y1, arc, start, length) {
-        if (u < start || u >= start + length) return
-        const f = (u - start) / length
-        const p = ramp(f, 0.12, 0.88)
-        x = mix(x0, x1, p)
-        height = mix(y0, y1, p) + 4 * p * (1 - p) * arc
-        squash =
-          0.1 * ramp(f, 0, 0.12) * (1 - ramp(f, 0.12, 0.31)) +
-          0.08 * ramp(f, 0.78, 0.9) * (1 - ramp(f, 0.9, 1)) -
-          0.06 * S(P * p)
-      }
-      const halfway = -edge * 0.57,
-        approach = -edge * 0.22
-      if (u >= 0.85) x = halfway
-      if (u >= 2.2) x = approach
-      if (u >= 3.12) x = stop
-      sneak(-edge, halfway, 0, 0.85, 4, 4)
-      sneak(halfway, approach, 1.38, 2.2, 4, 4.2)
-      sneak(approach, stop, 2.68, 3.12, 2, 2.5)
-      // Freeze mid-approach, lift the head, glance back, then edge closer.
-      stretch = ramp(u, 0.8, 0.96) * (1 - ramp(u, 1.22, 1.41))
-      if (u >= 0.91 && u < 1.42) face = direction(0.91, 1.09) * direction(1.22, 1.42)
-      if (u >= 3.12 && u < 4.32) stretch = ramp(u, 3.12, 3.42) * (1 - ramp(u, 4.05, 4.32))
-      const perch = 22
-      jump(stop, 0, 0, perch, 12, 4.32, 0.56)
-      for (let i = 0; i < 2; i++) jump(0, 0, perch, perch, 7, 4.88 + 0.36 * i, 0.36)
-      jump(0, 0, perch, perch, 11, 5.6, 0.52)
-      if (u > 5.6) face = direction(5.75, 5.95)
-      jump(0, stop, perch, 0, 11, 6.12, 0.56)
-      if (u >= 6.68) face = -direction(6.68, 6.88)
-      const chew = cl((u - 6.88) / 1.36)
-      const bite = S(chew * P * 8) ** 2
-      const tuck = ramp(u, 6.84, 7.12) * (1 - ramp(u, 8.19, 8.4))
-      const look = ramp(u, 2.19, 2.38) * (1 - ramp(u, 2.48, 2.7))
-      if (u >= 8.28) face = direction(8.28, 8.5)
-      if (leave > 0) {
-        x = mix(stop, -edge, leave ** 1.23)
-        run = abs(S(P * leave * 6))
-        height = run * 5.8
-      }
-      const y = tile(x)
-      c.save()
-      c.globalAlpha *= ramp(u, 0, 0.16) * (1 - ramp(leave, 0.84, 1))
-      shadow(x, y, 19, 1 - 0.56 * cl(height / 26))
-      c.translate(x, y - height - 1.6 * bite)
-      c.scale(
-        face * (1 + 0.8 * squash - 0.06 * stretch + 0.12 * run),
-        1 - squash + 0.12 * stretch - 0.11 * run,
-      )
-      c.rotate(0.16 * look + 0.23 * tuck - 0.087 * bite + 0.14 * run)
-      c.scale(1.92, 1.92)
-      c.translate(-12, -22)
-      const furWash = gradient(c, 8, 11, 19, 20, ['#b8b8b8', '#eaeaea', '#fdfdfd'])
-      c.save()
-      c.translate(7.6, 19.6)
-      c.rotate(-0.08 * S(u * 5.6) - 0.11 * stretch - 0.22 * run - 0.12 * tuck)
-      c.translate(-7.6, -19.6)
-      brush(tail, 1.4, gradient(c, 1, 7, 11, 15, ['#959595', '#ececec', '#bbbbbb']))
-      c.restore()
-      brush(fur, 1.4, furWash)
-      brush(leg, 1.3)
-      if (abs(u - 1.16) < 0.08 || abs(u - 3.97) < 0.08 || bite > 0.82)
-        stroke(17, 13, 18, 13.9, 19, 13, 0.85, ink)
-      else oval(18, 13, 1.06, 1.08, ink)
-      if (tuck > 0) {
-        stroke(15, 18, 16, 20, 21 + bite, 17.3 + 1.4 * bite, 2.5, ink)
-        stroke(15, 18, 16, 20, 21 + bite, 17.3 + 1.4 * bite, 1.25, ivory)
-      }
+      squirrelHead(u, headX, headY, look, tilt, bite)
+      if (holdCone) cone(cx, cy, shrinking, 0.16 * lift + 0.05 * bite)
+      fore(true)
+      if (eat > 0)
+        for (let j = 0; j < 13; j++) {
+          const a = (u - 13.93 - 0.19 * j) / 0.38
+          if (a <= 0 || a >= 1) continue
+          oval(
+            cx - 3 + (7 * S(j * 8) - 5) * a,
+            headY + 7 + (abs(headY) - 7) * a * a - 7 * a * (1 - a),
+            1.31 * (1 - a),
+            0.88,
+            '#303030',
+          )
+        }
       c.restore()
     }
     return function roof(cx, top, size) {
       if (roofStart === null) return
-      const t = reduced.matches ? 8.7 : (clock - roofStart) / 1000 - 0.32
-      if (t < 0 || t > 14.77) return
-      const edge = min(383, (490 * W) / size + 33)
+      const t = reduced.matches ? 15.83 : (clock - roofStart) / 1000 - 0.32
+      if (t < 0 || t > 25.1) return
+      const span = (490 * W) / size
+      const u = t - 6.14
       c.save()
       c.translate(cx, top)
       c.scale(size / 980, size / 980)
       c.lineJoin = c.lineCap = 'round'
-      if (t < 5.08) messenger(t, edge)
-      // Keep the cone fixed to the same tile throughout the hand-off.
-      const eat = cl((t - 12.12) / 1.36)
-      if (t >= 3.16 && eat < 1) {
-        const nibble = 1 - (Math.floor(eat * 8) + ease((eat * 8) % 1)) / 8
-        const amount = nibble ** 0.68
-        const bite = S(8 * P * eat) ** 2
-        shadow(0, tile(0), 11 * amount)
-        cone(-4 * eat, tile(0) + 0.5 * eat, amount, 0.09 * S(13 * t) * bite - 0.2 * eat)
+      if (t < 6.12) messenger(t, min(383, span + 35))
+      if (t >= 3.59 && u < 13.27) {
+        shadow(0, tile(0), 10)
+        cone(0, tile(0))
       }
-      squirrel(t, edge)
-      for (let j = 0; j < 8; j++) {
-        const a = (t - 12.21 - 0.17 * j) / 0.39
-        if (a <= 0 || a >= 1) continue
-        c.fillStyle = 'rgba(55,52,44,' + (1 - a) + ')'
-        c.beginPath()
-        c.ellipse(
-          -6 + 5 * S(8 * j) + a * (7 + 11 * C(7 * j)),
-          tile(0) - 14 * (1 - a) - 24 * a * (1 - a),
-          1.8,
-          1.03,
-          5 * a + j,
-          0,
-          2 * P,
-        )
-        c.fill()
-      }
+      squirrel(u, span)
       c.restore()
     }
   })()
@@ -4447,6 +4831,82 @@
     const scale = restPose(0).scale * (1 + height / 415 - 0.014 * impact)
     return { x, y, heading, bank, pitch, scale, alt, feet, fly: lift, height }
   }
+  // Project the exact four moving wings onto the water. In the overhead view the
+  // shadow points away from the light and narrows as its caster rises. Do this
+  // under the paper mesh, retaining a much shorter contact shade on the fibre.
+  let shadeFilm,
+    wingStamp = -1
+  function pondShadow(pos, elapsed) {
+    const fade = 1 - ease((elapsed - pushAt - 0.1) / 0.68)
+    const h = max(0, pos.height)
+    if (fade <= 0 || pos.x > W + 110) return
+    if (!shadeFilm) shadeFilm = sheet(270, 242)
+    const m = shadeFilm
+    m.clearRect(0, 0, 270, 242)
+    m.drawImage(wf, 0, 0, 270, 242)
+    m.globalAlpha = 0.62
+    m.drawImage(wf, 0, 0, 270, 242)
+    m.globalAlpha = 1
+    m.globalCompositeOperation = 'source-in'
+    m.fillStyle = '#131616'
+    m.fillRect(0, 0, 270, 242)
+    m.globalCompositeOperation = 'source-over'
+    const size = pos.scale / (2.35 * (1 + h / 415))
+    const w = size * 960,
+      length = size * 860
+    const drift = 7.1 * cl(pos.scale / 0.24)
+    const x = pos.x + drift * 0.74 + h * 0.26,
+      y = pos.y + drift + h * 0.48
+    const blur = 1.14 + 0.041 * h
+    c.save()
+    c.translate(x, y)
+    const strength = fade * (0.205 + 0.31 * Math.exp(-h / 49))
+    // Small jitter on the water, never on the insect itself.
+    const pixels = cv.height / 600
+    const top = y - (length * 360) / 860
+    const rows = Math.ceil(length * pixels)
+    const stride = max(2, Math.round(1.36 * pixels))
+    c.translate(0, Math.round(top * pixels) / pixels - y)
+    for (let i = 0; i < rows; i += stride) {
+      const z = i / pixels,
+        v = top + z
+      const a = 0.74 * S(0.28 * v - 2.2 * now) + 0.43 * C(0.54 * v + now * 2.57)
+      const b = 0.48 * C(v * 0.49 + now * 3.7) + 0.31 * S(v * 0.82 - now * 0.5)
+      c.globalAlpha = strength * (0.59 + 0.038 * b)
+      c.drawImage(
+        m.canvas,
+        0,
+        ((z + b) * 242) / length,
+        270,
+        (stride * 242) / rows,
+        -w * 0.5 + a,
+        z,
+        w,
+        stride / pixels,
+      )
+    }
+    c.restore()
+    c.save()
+    c.translate(x, y)
+    // A soft penumbra also works where the canvas filter property is absent.
+    c.globalAlpha = 0.112 * strength
+    for (let j = 0; j < 6; j++) {
+      const a = (j * P) / 3
+      c.drawImage(m.canvas, -w / 2 + blur * C(a), (-length * 360) / 860 + blur * S(a), w, length)
+    }
+    c.restore()
+  }
+  function landingShadow(elapsed) {
+    const pos = landing(elapsed, P / 2)
+    if (pos.x > W + 110) return
+    dragonfly(now, pos.alt, pos.feet, pos.fly, pos.bank, pos.heading, pos.pitch, elapsed)
+    wingStamp = clock
+    c.save()
+    c.setTransform(cv.width / W, 0, 0, cv.height / 600, 0, 0)
+    pondShadow(pos, elapsed)
+    c.restore()
+  }
+
   function insect(t, alt, elapsed) {
     const a = t - 5.7,
       near = min(1, W / 331),
@@ -4498,7 +4958,9 @@
     }
 
     const { x, y, scale, height } = pos
-    dragonfly(now, pos.alt, pos.feet, pos.fly, pos.bank, pos.heading, pos.pitch, elapsed)
+    if (wingStamp !== clock)
+      dragonfly(now, pos.alt, pos.feet, pos.fly, pos.bank, pos.heading, pos.pitch, elapsed)
+    if (elapsed > pushAt && elapsed < pushAt + 0.78) pondShadow(pos, elapsed)
     function print(k) {
       c.drawImage(wf, -480 * k, -360 * k, 960 * k, 860 * k)
     }
@@ -4507,7 +4969,7 @@
         fade = 1 - ease((elapsed - 4.41) / 0.71)
       c.save()
       c.translate(x + 1.6 + 0.18 * h, y + 2.2 + 0.34 * h)
-      c.globalAlpha = (0.13 + 0.22 * Math.exp(-h / 33)) * fade
+      c.globalAlpha = 0.26 * Math.exp(-h / 9) * fade
       c.filter = 'brightness(0) blur(' + max(0.6, (1.23 + 0.062 * h) * D) + 'px)'
       print(scale / 2.35 / (1 + h / 415))
       c.restore()
@@ -4536,7 +4998,7 @@
         y + 9 + lower * (28 + 8 * S(airTime * 3.6) + 12 * (1 - C(airTime * 1.2))),
       )
       c.scale(0.97, 1 - 1.71 * ease((airTime - 0.49) / 1.4))
-      c.globalAlpha = 0.2 * shadow
+      c.globalAlpha = 0.2 * shadow * ease((airTime - 0.25) / 0.49)
       c.filter = 'brightness(.55) blur(' + max(1, 1.42 * D) + 'px)'
       print(scale / 2.35)
       c.restore()
