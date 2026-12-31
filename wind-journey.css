@@ -1,3 +1,12 @@
+/* Yuji Boku subset, including a composed 盼. See wind-brush-OFL.txt. */
+@font-face {
+  font-family: "YU Pond Brush";
+  src: url("wind-brush.woff2?v=20261231") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 水映心籤。平時只讓鈴身與風尾接收操作。 */
 #yuWing {
   position: absolute;
@@ -93,14 +102,19 @@ html.yu-flying .forest-view,
 html.yu-flying .valley-trail img {
   opacity: var(--wing-trail, 1);
 }
+/* During the takeoff the full photograph gives way to a hand-free valley.
+   Stop above the path painted into the bottom of the valley asset. */
 html.yu-flying .scene-photo.open-valley {
-  mask-image:
-    linear-gradient(black 52%, transparent 74%),
-    radial-gradient(ellipse 24% 36% at 50% 64%, black 54%, transparent),
-    radial-gradient(ellipse 23% 39% at 61% 37%, black 54%, transparent);
-  mask-composite: intersect, add;
+  left: -23%;
+  top: 15%;
+  width: 146%;
+  height: 79%;
+  mask-image: linear-gradient(transparent 0%, black 26% 59%, transparent 73%);
+  mask-composite: add;
+  filter: sepia(0.06) saturate(0.78) brightness(1.04) contrast(0.9);
 }
 html.yu-flying .valley-far > picture > .scene-photo {
+  opacity: var(--wing-base, 1);
   mask-image: linear-gradient(black 65%, rgba(0, 0, 0, var(--wing-trail, 1)) 85%);
 }
 

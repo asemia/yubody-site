@@ -129,6 +129,9 @@
     cv.setAttribute('aria-hidden', 'true')
   }
 
+  // Start the small, self-hosted subset before drawing the bell. System
+  // calligraphy fonts remain usable if the network is unavailable.
+  const brushReady = document.fonts?.load('22px "YU Pond Brush"', '平安').catch(() => {})
   const poems = [
     '花信 大吉 春風先到小庭東 一樹繁花映日紅 久盼佳期今已至 喜隨雙燕入簾中 時來花發 所求皆遂',
     '知音 上吉 隔岸誰家一曲琴 扁舟載月過溪尋 相逢未及通名姓 已有清音契兩心 良朋有約 知己相逢',
@@ -187,8 +190,12 @@
   g.strokeRect(27, 27, 486, 936)
   g.fillStyle = '#aa834d'
   g.textAlign = 'center'
-  g.font = '30px DFKai-SB,serif'
-  g.fillText('水 映 心 籤', 270, 930)
+  g.save()
+  g.font = '32px Georgia, "Times New Roman", serif'
+  g.fillStyle = '#836743'
+  if ('letterSpacing' in g) g.letterSpacing = '5px'
+  g.fillText('YU 2027', 270, 930)
+  g.restore()
   for (let j = 0; j < 6; j++) {
     g.beginPath()
     for (let i = 30; i <= 510; i++) g.lineTo(i, 842 + j * 6 + 12 * S(i * 0.029 + j * 0.22))
@@ -305,8 +312,22 @@
       seal = '#733721'
     function print(text, x, y, px, dx, dy, color = ink) {
       a.fillStyle = color
-      a.font = px + 'px DFKai-SB, "Kaiti TC", "Songti TC",serif'
-      ;[...text].forEach((ch, i) => a.fillText(ch, x + i * dx, y + i * dy))
+      a.font = px + 'px "YU Pond Brush", DFKai-SB, "Kaiti TC", "Songti TC",serif'
+      ;[...text].forEach((ch, i) => {
+        // Slight variation of the brush axis in the four vertical verses.
+        const flow = dy && text.length === 7
+        if (!flow) {
+          a.fillText(ch, x + i * dx, y + i * dy)
+          return
+        }
+        const phase = ch.codePointAt(0) * 0.371 + i * 2.75 + x
+        a.save()
+        a.translate(x + 1.25 * S(phase), y + i * dy + 0.92 * C(phase * 0.6))
+        a.rotate(0.027 * S(phase * 0.89))
+        a.globalAlpha = 0.95 + 0.05 * C(phase)
+        a.fillText(ch, 0, 0)
+        a.restore()
+      })
     }
     a.strokeStyle = '#71573a9a'
     a.lineWidth = 2
@@ -428,6 +449,7 @@
         c.drawImage(courtFlat, xx, yy, ww, ww)
         current(W / 2, 300 - 0.5 * w, w)
         c.restore()
+        breezeTrees(W / 2, 300 - 0.5 * w, w)
         gateDoll(W / 2, 300 - 0.5 * w, w)
         vapor(W / 2, 300 - 0.5 * w, w, 1 - blur)
       }
@@ -663,8 +685,9 @@
   const cloth = sheet(680, 1040),
     buf = cloth.createImageData(680, 1040),
     out = buf.data
-  // Do not change the reading view. As the lens retreats, match the dimensions
-  // of the actual paper hanging under the chime at the current viewport size.
+  // Preserve the lens and pond motion. Only the floating sheet takes on
+  // the shorter, wider proportions of a paper slip as we pull away.
+  const distantSheet = { field: 130, width: 32, length: 100 }
   function retreat() {
     return stage === 4 ? ease(((clock - back) / 1000 - 0.035) / 1.46) : 0
   }
@@ -676,13 +699,15 @@
     }
     const pixel = min(706, W * 2.29) / 3.1
     const s = bs(),
-      z = ((s * 130) / (pixel * 1.86)) ** k
-    const squeeze = mix(1, 32 / 130 / (0.882 / 1.86), ease((k - 0.22) / 0.78))
+      z = ((s * distantSheet.field) / (pixel * 1.86)) ** k
+    const shape = ease((k - 0.22) / 0.78)
+    const width = mix(1, distantSheet.width / distantSheet.field / (0.882 / 1.86), shape)
+    const length = mix(1, distantSheet.length / distantSheet.field, shape)
     const move = waterDrift()
     c.save()
     c.translate(W * 0.5 + move.x, 300 + move.y)
     c.rotate(k * (-0.081 + 0.032 * S(now * 0.84)))
-    c.scale(z * squeeze, z)
+    c.scale(z * width, z * length)
     c.translate(-W * 0.5, -300)
     paperMesh(age, cam, cx, cz, rot)
     c.restore()
@@ -699,7 +724,7 @@
     // Render through progressively wider fields of view. Distant sky, pond
     // bottom, leaves on the surface and paper move at different rates.
     const d = min(706, W * 2.29) / 3.1
-    const range = ((s * 130) / (d * 1.86)) ** k
+    const range = ((s * distantSheet.field) / (d * 1.86)) ** k
     const a = max(W, 600) * (1.12 + 1.5 * range)
     c.fillStyle = '#797a73'
     c.fillRect(0, 0, W, 600)
@@ -727,7 +752,7 @@
       const age = dt - (j === 3 ? pushAt : touchAt + 0.07 + 0.155 * j)
       const u = age / 1.74
       if (u <= 0 || u >= 1) continue
-      const r = s * 16 + 67 * (1 - (1 - u) ** 1.86)
+      const r = s * distantSheet.width * 0.5 + 67 * (1 - (1 - u) ** 1.86)
       c.save()
       c.translate(W / 2 + move.x + 4, 300 + move.y - 11 * s)
       const path = new Path2D()
@@ -925,14 +950,33 @@
             q = ((y - ay) * bx - (x - ax) * by) / det,
             r = 1 - p - q
           if (p < -0.0001 || q < -0.0001 || r < -0.0001) continue
-          let u = Math.round(A[2] * r + B[2] * p + E[2] * q),
-            v = Math.round(A[3] * r + B[3] * p + E[3] * q),
-            idx = ((inflight && det < 0 ? 989 - v : v) * 540 + u) * 4,
+          const u = A[2] * r + B[2] * p + E[2] * q,
+            v = A[3] * r + B[3] * p + E[3] * q,
             k = (y * 680 + x) * 4,
             L = A[4] * r + B[4] * p + E[4] * q
-          out[k] = image[idx] * L
-          out[k + 1] = image[idx + 1] * L
-          out[k + 2] = image[idx + 2] * L
+          if (inflight) {
+            const row = Math.round(v)
+            const idx = ((det < 0 ? 989 - row : row) * 540 + Math.round(u)) * 4
+            out[k] = image[idx] * L
+            out[k + 1] = image[idx + 1] * L
+            out[k + 2] = image[idx + 2] * L
+          } else {
+            // Interpolate the ink as the paper flexes, preserving fine brush tips.
+            const ix = min(538, u | 0),
+              iy = min(988, v | 0)
+            const dx = u - ix,
+              dy = v - iy,
+              src = (iy * 540 + ix) * 4
+            const tl = L * (1 - dx) * (1 - dy),
+              tr = L * dx * (1 - dy),
+              bl = L * (1 - dx) * dy,
+              br = L * dx * dy
+            for (let channel = 0; channel < 3; channel++) {
+              const j = src + channel
+              out[k + channel] =
+                image[j] * tl + image[j + 4] * tr + image[j + 2160] * bl + image[j + 2164] * br
+            }
+          }
           out[k + 3] = A[5] * r + B[5] * p + E[5] * q
         }
     }
@@ -1450,17 +1494,17 @@
     }
     c.fillStyle = shade
     c.fill(shape)
-    c.font = '18.5px DFKai-SB, "Noto Serif TC",serif'
+    c.font = '22.5px "YU Pond Brush", DFKai-SB, "Noto Serif TC",serif'
     c.textAlign = 'center'
     c.fillStyle = '#252521'
-    ;[...'水映心籤'].forEach((ch, i) => {
-      const v = (29 + i * 24 - 6.4 - 6.9) / step,
+    ;[...'平安'].forEach((ch, i) => {
+      const v = (44 + i * 34 - 6.4) / step,
         j = Math.floor(v),
         r = rows[j],
         n = rows[j + 1]
       c.save()
       c.transform(r.a, r.b, r.dx, r.dy, mix(r.x, n.x, v - j), mix(r.y, n.y, v - j))
-      c.fillText(ch, 0.41 * S(i * 4), 6.9)
+      c.fillText(ch, 0.41 * S(i * 4), 8.5)
       c.restore()
     })
     oval(0.27, 0, 2.5, 2.24, '#463e34')
@@ -2358,12 +2402,246 @@
     }
   })()
 
+  // Wind reaches the distant cedars first. Work in the original courtyard
+  // painting's coordinates so roots stay fixed as the camera comes to rest.
+  const cedars = [],
+    sprays = [],
+    mapleTwigs = [],
+    mapleLeaves = []
+  let treeLine
+  function initGrove() {
+    if (cedars.length) return
+    let n = 9287
+    const r = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
+    // Whorls of uneven dry-brush needles, in a few densities for atmospheric depth.
+    for (let j = 0; j < 10; j++) {
+      const m = sheet(120, 86)
+      m.translate(6, 47)
+      m.lineCap = 'round'
+      m.lineWidth = 3
+      m.strokeStyle = '#343733c4'
+      m.beginPath()
+      m.moveTo(0, 0)
+      m.quadraticCurveTo(40, 13, 103, -4)
+      m.stroke()
+      for (let k = 0; k < 18; k++) {
+        const x = 7 + 92 * r(),
+          y = 9 * S(x * 0.035) - 3
+        const h = (7 + 18 * r()) * (1 - x * 0.005)
+        const v = y - h * 0.85 + r() * 7
+        m.fillStyle = '#50554b36'
+        m.beginPath()
+        m.ellipse(x, v + 8, 9 + r() * 7, h * 0.65, -0.28, 0, 2 * P)
+        m.fill()
+        for (let a = 0; a < 21; a++) {
+          const xx = x + 17 * r() - 8,
+            yy = v + h * (r() - 0.3)
+          m.lineWidth = 1.2 + 2.9 * r()
+          m.strokeStyle = 'rgba(38,46,37,' + (0.2 + 0.5 * r()) + ')'
+          m.beginPath()
+          m.moveTo(xx, yy + 4)
+          m.lineTo(xx + 10 * r() - 4, yy - 11 * r())
+          m.stroke()
+        }
+      }
+      sprays.push(m.canvas)
+    }
+    for (let k = 0; k < 5; k++) {
+      const m = sheet(80, 82)
+      m.translate(40, 15)
+      m.strokeStyle = '#302e2377'
+      m.lineWidth = 1.8
+      m.beginPath()
+      m.moveTo(0, -14)
+      m.lineTo(0, 5)
+      m.stroke()
+      for (let j = -3; j <= 3; j++) {
+        m.save()
+        m.rotate(j * 0.51 + (r() - 0.5) * 0.2)
+        const l = (55 - Math.abs(j) * 10) * (0.89 + r() * 0.2)
+        m.fillStyle = gradient(m, -4, 0, 6, 0, ['#414539d2', '#171b17ef', '#5e6356be'])
+        m.beginPath()
+        m.moveTo(0, 0)
+        m.quadraticCurveTo(-9, l * 0.42, -4.1, l * 0.58)
+        m.lineTo(-5.2, l * 0.53)
+        m.quadraticCurveTo(-2.2, l * 0.79, 1.5, l)
+        m.quadraticCurveTo(2.4, l * 0.72, 5.7, l * 0.46)
+        m.lineTo(4.6, l * 0.5)
+        m.quadraticCurveTo(7.4, l * 0.35, 0, 0)
+        m.fill()
+        m.restore()
+      }
+      mapleLeaves.push(m.canvas)
+    }
+    // Negative space along the tiled roofs. No strokes may bleed onto the hall.
+    treeLine = new Path2D(
+      'M-15 -38 H625 L621 111 L579 103 L577 86 Q513 103 444 8 Q387 95 294 71 L287 114 L313 151 L318 194 L295 206 L259 188 L255 168 L204 141 L157 111 L119 131 L106 173 L109 214 L5 182 Z M562 192 L566 139 L615 122 L669 114 L721 118 L719 166 L670 187 L668 157 L615 142 L584 184 Z',
+    )
+    function copse(x, y, count, step, h, ink) {
+      for (let j = 0; j < count; j++) {
+        const x0 = x + j * step + (r() - 0.5) * step * 0.94
+        const height = h * (0.54 + 0.55 * r()),
+          base = y + 5 * r()
+        const arms = []
+        for (let u = 0.24; u < 1; u += 0.018 + r() * 0.032) {
+          const side = arms.length % 2 ? -1 : 1
+          arms.push({
+            u,
+            side,
+            spread: (0.046 + 0.18 * (1 - u)) * (0.65 + r() * 0.83),
+            dy: 0.21 + r() * 0.44,
+            shadow: (0.54 + r() * 0.45) * ease((u - 0.23) * 3),
+            tuft: Math.floor(r() * 10),
+          })
+        }
+        cedars.push({
+          x: x0,
+          y: base,
+          h: height,
+          tilt: (r() - 0.5) * 0.105,
+          phase: r() * 6,
+          ink: ink * (0.65 + 0.42 * r()),
+          arms,
+        })
+      }
+    }
+    copse(274, 91, 9, 12, 76, 0.2)
+    copse(480, 104, 11, 12, 62, 0.21)
+    copse(129, 124, 8, 17, 107, 0.19)
+    copse(575, 175, 8, 15, 70, 0.18)
+    copse(98, 169, 7, 15, 101, 0.3)
+    copse(214, 180, 8, 13, 94, 0.3)
+    copse(316, 91, 5, 13, 59, 0.33)
+    copse(516, 113, 6, 14, 64, 0.29)
+    copse(572, 192, 5, 16, 52, 0.28)
+    copse(251, 212, 5, 12, 57, 0.26)
+    // Small flexible extensions anchored inside the painted branches. Every
+    // leaf has its own pitch and drag, but adjacent twigs share the same gust.
+    function twig(x, y, dx, dy, width, ink) {
+      const leaves = []
+      for (let i = 0; i < 8; i++) {
+        const u = 0.16 + 0.114 * i + 0.078 * r()
+        leaves.push({
+          u,
+          size: width * (0.51 + 0.71 * r()),
+          turn: (i % 2 ? 1 : -1) * (0.2 + r() * 0.98),
+          phase: r() * 6,
+          pitch: (r() - 0.5) * 1.45,
+          leaf: Math.floor(r() * 5),
+        })
+      }
+      mapleTwigs.push({ x, y, dx, dy, ink, phase: r() * 6, leaves })
+    }
+    twig(160, 67, 77, 54, 17, 0.69)
+    twig(201, 78, 48, 7, 14, 0.61)
+    twig(248, 105, 39, 22, 12, 0.5)
+    twig(29, 217, 56, 56, 15, 0.77)
+    twig(63, 283, 43, 52, 16, 0.6)
+    twig(81, 315, 53, 30, 13, 0.52)
+    twig(738, 146, -47, 57, 17, 0.65)
+    twig(704, 158, -65, 26, 14, 0.69)
+    twig(773, 333, -43, 48, 15, 0.72)
+    twig(721, 383, -51, 42, 13, 0.76)
+  }
+  function breezeTrees(cx, top, span, opacity = 1) {
+    if (opacity <= 0 || !cedars.length) return
+    const t = reduced.matches ? 0 : now
+    const scale = (span * 1.48) / 1450
+    c.save()
+    c.translate(cx - (725 - 235 - 1) * scale, top + span * 0.5 - (725 - 235 - 1) * scale)
+    c.scale((scale * 980) / 786, (scale * 980) / 786)
+    const strength = opacity * c.globalAlpha
+    // Skip entire crowns that fall outside the current crop on tall or wide screens.
+    const bounds = c.getTransform()
+    const left = -bounds.e / bounds.a,
+      right = left + cv.width / bounds.a,
+      high = -bounds.f / bounds.d
+
+    const gust = (x, z) => {
+      const time = t - x * 0.0023 + z
+      const pulse = 0.75 + 0.25 * S(0.89 * time + 0.51 * S(0.58 * time))
+      return pulse * (0.75 * S(time * 1.31) + 0.29 * S(2.16 * time + 0.82) + 0.12 * S(3.6 * time + 0.26))
+    }
+    c.save()
+    c.clip(treeLine)
+    c.lineCap = 'round'
+    c.strokeStyle = '#393f36'
+    for (const tree of cedars) {
+      const { x, y, h, tilt, phase, ink } = tree
+      if (y + 12 < high || x + h * 0.5 < left || x - h * 0.5 > right) continue
+      const wind = gust(x, 0.008 * h) * 0.101 + 0.019 * S(2.1 * t + phase)
+      const bend = wind * h
+      c.lineWidth = Math.max(0.55, h * 0.012)
+      c.globalAlpha = strength * ink * 0.62
+      c.beginPath()
+      c.moveTo(x + tilt * h * 0.28 + bend * 0.0784, y - h * 0.28)
+      c.quadraticCurveTo(x + 0.64 * tilt * h + bend * 0.28, y - h * 0.64, x + tilt * h + bend, y - h)
+      c.stroke()
+      for (const arm of tree.arms) {
+        const { u, spread, side, dy, shadow, tuft } = arm
+        const a = spread * h
+        const flutter = 0.068 * S(2.14 * t + phase + u * 5) + 0.04 * S(3.6 * t + tuft)
+        c.globalAlpha = strength * ink * shadow
+        c.save()
+        c.translate(x + h * tilt * u + bend * u * u, y - h * u)
+        c.rotate(tilt + wind * (1.5 * u) + flutter)
+        c.scale(side, 1)
+        c.rotate(dy - 0.71 * u)
+        c.drawImage(sprays[tuft], -a * 0.055, -a * 0.47, a * 1.12, a * 1.27)
+        c.restore()
+      }
+    }
+    c.restore()
+    c.lineCap = 'round'
+    for (const twig of mapleTwigs) {
+      const { x, y, dx, dy, ink, phase } = twig
+      if (y + dy + 36 < high || Math.max(x, x + dx) + 24 < left || Math.min(x, x + dx) - 24 > right) continue
+      const side = Math.sign(dx)
+      const wind = gust(x, -0.31)
+      const swing = 0.145 * wind + 0.023 * S(t * 2.3 + phase)
+      const endX = dx * C(swing) - dy * S(swing)
+      const endY = dy * C(swing) + dx * S(swing)
+      c.save()
+      c.translate(x, y)
+      c.globalAlpha = strength * ink * 0.79
+      c.lineWidth = 1.05
+      c.strokeStyle = '#37352c'
+      c.beginPath()
+      c.moveTo(0, 0)
+      c.quadraticCurveTo(0.56 * dx, 0.29 * dy, endX, endY)
+      c.stroke()
+      for (const leaf of twig.leaves) {
+        const { u, turn, size } = leaf
+        const lag = t * 2.77 - u * 1.53 + leaf.phase
+        const a = u * (1 - u)
+        c.save()
+        c.translate(a * 1.12 * dx + u * u * endX, a * 0.58 * dy + u * u * endY)
+        const reach = turn * size * 0.44
+        c.lineWidth = 0.62
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.lineTo(-side * reach, reach * 0.72)
+        c.stroke()
+        c.translate(-side * reach, reach * 0.72)
+        const tilt = 0.24 * S(lag) + 0.34 * wind + 0.09 * S(t * 4.28 + phase)
+        c.rotate(side * (turn - 0.43) + tilt)
+        const w = size * C(leaf.pitch + 0.45 * S(lag * 0.84) + 0.19 * wind)
+        c.globalAlpha = strength * ink * (0.84 + 0.12 * C(lag))
+        c.drawImage(mapleLeaves[leaf.leaf], -0.5 * w, 0, w, size * 1.12)
+        c.restore()
+      }
+      c.restore()
+    }
+    c.restore()
+  }
+
   function temple() {
     if (!ready) buildTemple()
     let k = gateSize()
     c.fillStyle = '#ededea'
     c.fillRect(0, 0, W, 600)
     c.drawImage(courtFlat, W / 2 - 0.74 * k, 300 - 0.74 * k, 1.48 * k, 1.48 * k)
+    breezeTrees(W / 2, 300 - 0.5 * k, k)
     current(W / 2, 300 - 0.5 * k, k)
     gateDoll(W / 2, 300 - 0.5 * k, k)
     vapor(W / 2, 300 - 0.5 * k, k)
@@ -2767,6 +3045,7 @@
   function buildTemple() {
     canopy()
     prepareLeaf()
+    initGrove()
     for (let [m, mode] of [
       [skyline, 0],
       [courtyard, 1],
@@ -3007,6 +3286,7 @@
       c.drawImage(courtFlat, mx - size * 0.24, top - size * 0.24, size * 1.48, size * 1.48)
       c.restore()
     }
+    if (align) breezeTrees(cx, top, size, align)
     // Follow the same projection as the far temple, then the assembled courtyard.
     gateDoll(mix(sx, cx, clear), mix(sy, top, clear), mix(far, size, clear), ease((t - 9.32) / 1.96))
     current(cx, top, size, clear)
@@ -3058,10 +3338,27 @@
   )
   let savedHands = null
   function openHands(t) {
-    if (t < 0.65 || t > 5.3 || reduced.matches || hands.some((el) => !el)) return
-    if (!savedHands)
-      savedHands = hands.map((el) => [el.style.opacity, el.style.visibility, el.style.transform])
-    const reveal = ease((t - 0.65) / 0.94)
+    if (t > 5.3 || reduced.matches || hands.some((el) => !el)) return
+    if (!savedHands) {
+      savedHands = hands.map((el, i) => {
+        const { opacity, visibility, transform } = el.style
+        // The page may already be part-way through its own scroll animation.
+        const m =
+          i && Number(opacity) > 0 && transform ? new DOMMatrixReadOnly(getComputedStyle(el).transform) : null
+        return [
+          opacity,
+          visibility,
+          transform,
+          m ? (100 * m.e) / el.offsetWidth : 0,
+          m ? (100 * m.f) / el.offsetHeight : 0,
+        ]
+      })
+    }
+    // Finish the background change before either cutout separates from the
+    // other. The hand-free layer is the only landscape behind them in flight.
+    const partial = savedHands.slice(1).some((s) => Math.abs(s[3]) > 0.01)
+    const reveal = partial ? 1 : ease((t - 0.43) / 0.76)
+    html.style.setProperty('--wing-base', String(1 - reveal))
     const remove = ease((t - 2.35) / 1.65)
     for (let i = 0; i < 3; i++) {
       const el = hands[i],
@@ -3070,13 +3367,14 @@
       el.style.visibility = 'visible'
       el.style.opacity = mix(Number(start[0]) || 0, i ? 1 - remove : 1, reveal)
       if (i) {
-        const x = opening * (i === 1 ? 39 : -36),
-          y = opening * (i === 1 ? -3.5 : 2)
+        const x = mix(start[3], i === 1 ? 39 : -36, opening)
+        const y = mix(start[4], i === 1 ? -3.5 : 2, opening)
         el.style.transform = 'translate3d(' + x + '%,' + y + '%,0)'
       }
     }
   }
   function restoreHands() {
+    html.style.removeProperty('--wing-base')
     if (!savedHands) return
     hands.forEach((el, i) => {
       const [opacity, visibility, transform] = savedHands[i]
@@ -3224,6 +3522,7 @@
       cv.focus({ preventScroll: true })
     }
     try {
+      if (brushReady) await Promise.race([brushReady, new Promise((resolve) => setTimeout(resolve, 240))])
       if (navigator.locks?.request) await navigator.locks.request(fortuneKey, draw)
       else draw()
     } catch (e) {
