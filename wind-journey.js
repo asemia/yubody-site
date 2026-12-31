@@ -190,15 +190,21 @@
     cl = (x) => min(1, max(0, x)),
     ease = (x) => cl(x) ** 2 * (3 - 2 * cl(x)),
     mix = (a, b, t) => a + (b - a) * t
-  function sheet(w, h) {
+  // Chromium takes a canvas off the GPU when getImageData reads it, puts it back when a GPU canvas
+  // is drawn into it, and counts every such fall. After a hundred of them it starts every later
+  // canvas of the page on the CPU, the main one included the next time it is resized, and each
+  // frame then reads all the cached prints back from the GPU. The sheets that are read back say
+  // so up front, which keeps them out of that count.
+  const readBack = 'userAgentData' in navigator ? { willReadFrequently: true } : undefined
+  function sheet(w, h, read) {
     let a = document.createElement('canvas')
     a.width = w
     a.height = h
-    return a.getContext('2d')
+    return a.getContext('2d', read ? readBack : undefined)
   }
-  let slip = sheet(540, 990),
+  let slip = sheet(540, 990, true),
     letters = sheet(540, 990),
-    wet = sheet(540, 990)
+    wet = sheet(540, 990, true)
   function gradient(g, x, y, X, Y, colors) {
     let f = g.createLinearGradient(x, y, X, Y)
     colors.forEach((s, i) => f.addColorStop(i / (colors.length - 1), s))
@@ -1019,7 +1025,7 @@
     cloth.putImageData(buf, 0, 0)
     c.drawImage(cloth.canvas, ox, oy, 680 / zoom, 1040 / zoom)
   }
-  const face = sheet(540, 990)
+  const face = sheet(540, 990, true)
   let facePixels, backPixels
   let breeze
   function draft() {

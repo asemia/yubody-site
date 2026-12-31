@@ -2332,9 +2332,40 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 <div class="lens-rain" aria-hidden="true"></div>
 <script>
+  // The effects that go with the music (birds, rain, rainbow, sun, snow, the
+  // dragon) listen to it through YuMusicFx, not to the <audio> itself. From the
+  // moment the wind bell is rung until the view is back on the bell
+  // (html.yu-flying) they are told the music has stopped, and nothing the music
+  // does is passed on: it plays on and changes track, with no effect started.
+  // Back on the bell, they are told it plays again and follow the current track.
+  document.addEventListener('DOMContentLoaded', function(){
+    var audio = document.getElementById('bgm'), root = document.documentElement;
+    if(!audio) return;
+    var heard = { play: [], pause: [], ended: [] }, held = root.classList.contains('yu-flying');
+    function tell(type){
+      heard[type].slice().forEach(function(fn){
+        try{ fn(); }catch(err){ setTimeout(function(){ throw err; }); }
+      });
+    }
+    ['play', 'pause', 'ended'].forEach(function(type){
+      audio.addEventListener(type, function(){ if(!held) tell(type); });
+    });
+    window.YuMusicFx = {
+      get paused(){ return held || audio.paused; },
+      get held(){ return held; },
+      addEventListener: function(type, fn){ if(heard[type]) heard[type].push(fn); }
+    };
+    new MutationObserver(function(){
+      var flying = root.classList.contains('yu-flying');
+      if(flying === held) return;
+      held = flying;
+      if(!audio.paused) tell(held ? 'pause' : 'play');
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  });
   document.addEventListener('DOMContentLoaded', function(){
     var layer = document.querySelector('.birds-layer');
-    var audio = document.getElementById('bgm');
+    // not the <audio>: see YuMusicFx above
+    var audio = window.YuMusicFx;
     if(!layer || !audio) return;
     // ★ fix — this used to `return` out of the ENTIRE setup block below
     // (rain, sun-glow, rainbow, lens droplets included) whenever the
@@ -2617,6 +2648,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     // Only the seasonal edition needs the additional canvas and snow layers.
     if(!winter) return;
+    // The snow, the sky and the dragon follow the music through this (see YuMusicFx).
+    var fx = window.YuMusicFx || audio;
     var bg = document.querySelector('.site-bg');
     if(!bg) return;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2657,7 +2690,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         showRegular(rain);
       }
       if(track === 0 || rain) stop();
-      else if(!audio.paused) start();
+      else if(!fx.paused) start();
     }
 
     var sky = make('xmas-sky');
@@ -3188,19 +3221,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function fly(){
       if(flying || !canDraw) return;
       flying = true;
-      var d = dragonOn('xmas-dragon', route, Math.random() < 0.5), c = flight.lastChild, last = 0;
+      var d = dragonOn('xmas-dragon', route, Math.random() < 0.5), c = flight.lastChild, last = 0, leaving = false, gone = false;
       route = (route + 1 + Math.floor(Math.random() * 5)) % 6;   // any other one next time
+      function land(){
+        gone = true;
+        if(c.parentNode) c.parentNode.removeChild(c);
+        flying = false;
+      }
       function frame(now){
+        if(gone) return;
         var dt = last ? (now - last) / 1000 : 0;
         last = now;
         d.advance(dt);
         d.draw();
         if(d.done){
-          if(c.parentNode) c.parentNode.removeChild(c);
-          flying = false;
+          land();
           // out again from somewhere else before long, for as long as the music plays
-          if(!audio.paused && track !== 0 && !raining) scheduleFlight(7000 + Math.random() * 7000);
+          if(!fx.paused && track !== 0 && !raining) scheduleFlight(7000 + Math.random() * 7000);
           return;
+        }
+        // the wind bell was rung in mid-flight: it fades out rather than flying on
+        if(fx.held && !leaving){
+          leaving = true;
+          c.style.transition = 'opacity .5s ease';
+          c.style.opacity = '0';
+          setTimeout(land, 520);
         }
         requestAnimationFrame(frame);
       }
@@ -3209,7 +3254,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     function scheduleFlight(delay){
       nextFlight = setTimeout(function(){
         nextFlight = null;
-        if(!audio.paused && track !== 0 && !raining) fly();
+        if(!fx.paused && track !== 0 && !raining) fly();
       }, delay);
     }
 
@@ -3242,10 +3287,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(still) still.classList.remove('is-on');
       // a dragon already in the sky finishes its flight
     }
-    audio.addEventListener('play', start);
-    audio.addEventListener('pause', stop);
-    audio.addEventListener('ended', stop);
-    if(!audio.paused) start();
+    fx.addEventListener('play', start);
+    fx.addEventListener('pause', stop);
+    fx.addEventListener('ended', stop);
+    if(!fx.paused) start();
   });
 </script>
 <!-- /YU xmas -->
@@ -5674,7 +5719,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button type="button" aria-label="湧泉圖記"></button>
   </div>
 </div>
-<script src="wind-journey.js?v=20261231-15" defer></script>
+<script src="wind-journey.js?v=20270101-1" defer></script>
 <!-- /YU 水映心籤 -->
 <script src="music-ink.js?v=20261231-3"></script>
 </body>
