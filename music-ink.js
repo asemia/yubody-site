@@ -312,16 +312,28 @@
       if (s.shine > 0.78) dot(xx - 0.6, yy + 0.84, s.width * 2.37, s.tip, a * 0.17)
     }
   }
+  // 每 31 毫秒畫一張。畫完先等一下再排下一格，中間那一格不讓頁面白跑一趟。
+  let pause = 0
+  function again() {
+    pause = 0
+    if (id) id = requestAnimationFrame(loop)
+  }
   function loop(ms) {
-    id = requestAnimationFrame(loop)
-    if (ms - when < 31) return
-    age += when ? Math.min(0.08, (ms - when) / 1000) : 0
-    when = ms
-    if (age >= next) shoot()
-    c.clearRect(0, 0, w, h)
-    while (blooms.length && age - blooms[0].start > 4.9) blooms.shift()
-    for (const b of blooms) bloom(b)
-    c.globalAlpha = 1
+    if (ms - when < 31) {
+      id = requestAnimationFrame(loop)
+      return
+    }
+    try {
+      age += when ? Math.min(0.08, (ms - when) / 1000) : 0
+      when = ms
+      if (age >= next) shoot()
+      c.clearRect(0, 0, w, h)
+      while (blooms.length && age - blooms[0].start > 4.9) blooms.shift()
+      for (const b of blooms) bloom(b)
+      c.globalAlpha = 1
+    } finally {
+      pause = setTimeout(again, 18)
+    }
   }
   function sync() {
     const on =
@@ -338,7 +350,8 @@
       id = requestAnimationFrame(loop)
     } else if (!on && id) {
       cancelAnimationFrame(id)
-      id = 0
+      clearTimeout(pause)
+      id = pause = 0
       blooms.length = 0
       c.clearRect(0, 0, w, h)
     }

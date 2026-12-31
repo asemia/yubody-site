@@ -868,18 +868,13 @@ function gtag_report_conversion(url) {
        the button sits on a light background, so the glow is the dark
        accent green and the sheen is bright white */
     position:relative;
-    overflow:hidden;
-    animation:mapGlow 2.5s ease-in-out infinite;
+    contain:layout;   /* see .cta-btn */
   }
-  .map-link::after{
-    content:"";
-    position:absolute;
-    top:0; bottom:0; left:0;
-    width:35%;
+  /* glow and sheen: see "Breathing glow" beside .cta-btn */
+  .map-link::before{ box-shadow:0 0 6px rgba(63,69,61,0.18); }
+  .map-link::after{ box-shadow:0 0 0 3px rgba(63,69,61,0.10), 0 0 20px rgba(63,69,61,0.40); }
+  .map-link .btn-sheen::after{
     background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
-    transform:translateX(-150%) skewX(-18deg);
-    animation:ctaSheen 3.5s ease-in-out infinite;
-    pointer-events:none;
   }
   /* hover looks only where there's a real hover: on a touch screen they
      stay on after a tap (the button came back from Maps still faded) */
@@ -892,16 +887,10 @@ function gtag_report_conversion(url) {
   @media (max-width:400px){
     .map-link{padding:11px 14px; letter-spacing:0.06em;}
   }
-  @keyframes mapGlow{
-    0%,100%{ box-shadow:0 0 0 0 rgba(63,69,61,0), 0 0 6px rgba(63,69,61,0.18); }
-    50%{     box-shadow:0 0 0 3px rgba(63,69,61,0.10), 0 0 20px rgba(63,69,61,0.40); }
-  }
   @media (prefers-reduced-motion: reduce){
     .map-link{
-      animation:none;
       box-shadow:0 0 0 2px rgba(63,69,61,0.10), 0 0 12px rgba(63,69,61,0.30);
     }
-    .map-link::after{ animation:none; opacity:0; }
   }
   /* Directions button sits right under the title so people who just want
      to navigate don't have to read the route list first */
@@ -1529,7 +1518,6 @@ function gtag_report_conversion(url) {
     height:48px;
     padding:0 18px 0 14px;
     border-radius:24px;
-    overflow:hidden;
     /* frosted ink glass, like the music button's frosted paper */
     border:1px solid rgba(246,244,238,0.38);
     background:
@@ -1545,34 +1533,33 @@ function gtag_report_conversion(url) {
     white-space:nowrap;
     text-decoration:none;
     transition:opacity .3s, transform .3s, visibility .3s;
-    animation:fabGlow 2.8s ease-in-out infinite;
+    /* the drop shadow stays put; the glow that breathes is on ::before/::after */
+    box-shadow:0 4px 14px rgba(43,48,43,0.16);
   }
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .sched-fab{background:rgba(63,69,61,0.88);}
   }
   .sched-fab[hidden]{display:none;}
   .sched-fab svg{width:18px; height:18px; flex:0 0 auto;}
+  /* The calendar is drawn as stacked SVGs of the same size: the frame, then
+     one per mark. A mark that is its own <svg> can fade on the compositor;
+     as a <path> inside the icon it had the whole icon repainted every frame. */
+  .fab-ico{position:relative; display:block; width:18px; height:18px; flex:0 0 auto;}
+  .fab-ico svg{position:absolute; inset:0; display:block;}
   /* visibility too, so the Tab key doesn't stop on a button nobody can see */
   .sched-fab.is-away{opacity:0; transform:translateY(14px); pointer-events:none; visibility:hidden;}
   @media (hover:hover){
     .sched-fab:hover{transform:translateY(-2px);}
   }
   /* white sheen, same sweep as the LINE button */
-  .sched-fab::after{
-    content:"";
-    position:absolute;
-    top:0; bottom:0; left:0;
-    width:35%;
+  .sched-fab .btn-sheen{border-radius:23px;}
+  .sched-fab .btn-sheen::after{
     background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.38) 50%, rgba(255,255,255,0) 100%);
-    transform:translateX(-150%) skewX(-18deg);
     animation:ctaSheen 4.2s ease-in-out 1s infinite;
-    pointer-events:none;
   }
   /* white halo ring for dark backdrops, soft ink glow for the paper ones */
-  @keyframes fabGlow{
-    0%,100%{ box-shadow:0 0 0 0 rgba(255,255,255,0), 0 0 6px rgba(63,69,61,0.18), 0 4px 14px rgba(43,48,43,0.16); }
-    50%{     box-shadow:0 0 0 4px rgba(255,255,255,0.50), 0 0 20px rgba(63,69,61,0.38), 0 4px 14px rgba(43,48,43,0.16); }
-  }
+  .sched-fab::before{ box-shadow:0 0 6px rgba(63,69,61,0.18); }
+  .sched-fab::after{ box-shadow:0 0 0 4px rgba(255,255,255,0.50), 0 0 20px rgba(63,69,61,0.38); }
   /* the calendar's three marks light up one after another, like slots appearing */
   .sched-fab .fab-mark{animation:fabMark 2.8s ease-in-out infinite;}
   .sched-fab .fab-mark + .fab-mark{animation-delay:.35s;}
@@ -1584,11 +1571,9 @@ function gtag_report_conversion(url) {
   @media (prefers-reduced-motion: reduce){
     .sched-fab{
       transition:none;
-      animation:none;
       box-shadow:0 0 0 3px rgba(255,255,255,0.45), 0 0 14px rgba(63,69,61,0.30), 0 4px 14px rgba(43,48,43,0.16);
     }
     .sched-fab:hover{transform:none;}
-    .sched-fab::after{animation:none; opacity:0;}
     .sched-fab .fab-mark{animation:none;}
   }
 
@@ -1653,10 +1638,42 @@ function gtag_report_conversion(url) {
     /* soft breathing glow on the white frame, plus a light sheen that
        sweeps across every few seconds — draws the eye to LINE first */
     position:relative;
-    overflow:hidden;
-    animation:ctaGlow 2.5s ease-in-out infinite;
+    /* keeps the button sitting on the text line by its bottom edge, as
+       overflow:hidden used to, without cutting off the glow around it */
+    contain:layout;
   }
-  .cta-btn::after{
+  @supports not (contain:layout){
+    /* older browsers: same layout as before, the glow is simply not shown */
+    .cta-btn, .map-link{overflow:hidden;}
+  }
+  /* Breathing glow (LINE button, map button, floating schedule button).
+     The resting shadow sits on ::before and the full one on ::after, each
+     painted once; only their opacity moves, which the compositor does on
+     its own. Animating box-shadow itself had the browser restyle and
+     repaint the button on every frame, on or off screen. Both boxes match
+     the button's border box, so the shadows fall where they always did. */
+  .cta-btn::before, .cta-btn::after,
+  .map-link::before, .map-link::after,
+  .sched-fab::before, .sched-fab::after{
+    content:"";
+    position:absolute;
+    inset:-1px;
+    border-radius:inherit;
+    pointer-events:none;
+  }
+  .cta-btn::before, .map-link::before, .sched-fab::before{ animation:glowRest 2.5s ease-in-out infinite; }
+  .cta-btn::after, .map-link::after, .sched-fab::after{ opacity:0; animation:glowFull 2.5s ease-in-out infinite; }
+  @keyframes glowRest{ 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+  @keyframes glowFull{ 0%,100%{ opacity:0; } 50%{ opacity:1; } }
+  .sched-fab::before, .sched-fab::after{ animation-duration:2.8s; }
+  .cta-btn::before{ box-shadow:0 0 6px rgba(246,244,238,0.25); }
+  .cta-btn::after{ box-shadow:0 0 0 3px rgba(246,244,238,0.12), 0 0 22px rgba(246,244,238,0.55); }
+  /* The sheen used to be the button's own ::after, clipped by the button.
+     The glow has to spill outside the button, so the clipping moved to this
+     empty span (the last child of each button): same box as the button's
+     padding box, same rounded corners. */
+  .btn-sheen{position:absolute; inset:0; border-radius:13px; overflow:hidden; pointer-events:none;}
+  .btn-sheen::after{
     content:"";
     position:absolute;
     top:0; bottom:0; left:0;
@@ -1664,13 +1681,8 @@ function gtag_report_conversion(url) {
     background:linear-gradient(100deg, rgba(246,244,238,0) 0%, rgba(246,244,238,0.32) 50%, rgba(246,244,238,0) 100%);
     transform:translateX(-150%) skewX(-18deg);
     animation:ctaSheen 3.5s ease-in-out infinite;
-    pointer-events:none;
   }
   @media (hover:hover){ .cta-btn:hover{opacity:0.7;} }
-  @keyframes ctaGlow{
-    0%,100%{ box-shadow:0 0 0 0 rgba(246,244,238,0), 0 0 6px rgba(246,244,238,0.25); }
-    50%{     box-shadow:0 0 0 3px rgba(246,244,238,0.12), 0 0 22px rgba(246,244,238,0.55); }
-  }
   /* skewX has to live in every frame — the keyframe transform replaces the
      base rule's transform entirely */
   @keyframes ctaSheen{
@@ -1680,10 +1692,13 @@ function gtag_report_conversion(url) {
   }
   @media (prefers-reduced-motion: reduce){
     .cta-btn{
-      animation:none;
       box-shadow:0 0 0 2px rgba(246,244,238,0.12), 0 0 14px rgba(246,244,238,0.4);
     }
-    .cta-btn::after{ animation:none; opacity:0; }
+    /* still glow on the button itself (here and on the other two), no sheen */
+    .cta-btn::before, .cta-btn::after,
+    .map-link::before, .map-link::after,
+    .sched-fab::before, .sched-fab::after{ content:none; }
+    .btn-sheen{display:none;}
   }
   /* Two-line button: small English label on top, the coupon perk as the
      main line so people see what they get for adding the LINE friend */
@@ -2235,7 +2250,7 @@ function gtag_report_conversion(url) {
 
 </style>
 <link rel="stylesheet" href="ink-valley.css">
-<link rel="stylesheet" href="wind-journey.css?v=20261231-6">
+<link rel="stylesheet" href="wind-journey.css?v=20261231-7">
 <link rel="stylesheet" href="music-ink.css?v=20261231-2">
 </head>
 <body>
@@ -3284,7 +3299,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     function draw(){
       frame=0;
-      var page=Math.min(1.39,Math.max(0,scrollY/innerHeight)), calm=reduced.matches;
+      // Read the viewport before any style is written: a read after the writes below
+      // would make the browser recalculate style in the middle of every scroll frame.
+      var vw=innerWidth, vh=innerHeight;
+      var page=Math.min(1.39,Math.max(0,scrollY/vh)), calm=reduced.matches;
       var moved=previousPage!==page || previousReduced!==calm;
       if(!moved && x===dx && y===dy) return;
       previousPage=page; previousReduced=calm;
@@ -3313,7 +3331,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       x+=(dx-x)*.12; y+=(dy-y)*.12;
       if(Math.abs(dx-x)+Math.abs(dy-y)<.005){x=dx;y=dy;}
       else requestDraw();
-      var tx=x*Math.min(innerWidth*.025,28), ty=-y*Math.min(innerHeight*.01,8);
+      var tx=x*Math.min(vw*.025,28), ty=-y*Math.min(vh*.01,8);
       var z=t*390+Math.abs(x)*21;
       project(far,1500,z,tx*.26,ty);
       if(t<.91) project(near,570,z*.72,tx*.26,ty);
@@ -3718,6 +3736,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </svg>
         加入好友，獲得優惠券訊息
       </span>
+      <span class="btn-sheen" aria-hidden="true"></span>
     </a>
     <div class="cta-sub">掃描 QR Code 或點擊上方按鈕，立即預約</div>
     <div class="cta-phone">
@@ -3732,7 +3751,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2 class="section-title">交通方式</h2>
     <div class="section-title-en" lang="en">Getting Here</div>
     <div class="access-map">
-      <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%9C%A8%E6%9F%B5%E6%8C%89%E6%91%A9%EF%BD%9CYU%20Body%20Studio&amp;destination_place_id=ChIJ40BlnL2rQjQRe56yrwmgKEg" target="_blank" rel="noopener"><svg class="map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Google 地圖・規劃路線 · <span lang="en">Directions</span><!-- Lucide "search" (lucide-static 0.460.0), ISC, https://lucide.dev/license --><svg class="map-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
+      <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%9C%A8%E6%9F%B5%E6%8C%89%E6%91%A9%EF%BD%9CYU%20Body%20Studio&amp;destination_place_id=ChIJ40BlnL2rQjQRe56yrwmgKEg" target="_blank" rel="noopener"><svg class="map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Google 地圖・規劃路線 · <span lang="en">Directions</span><!-- Lucide "search" (lucide-static 0.460.0), ISC, https://lucide.dev/license --><svg class="map-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="btn-sheen" aria-hidden="true"></span></a>
     </div>
     <ul class="transit" role="list">
       <li class="transit-row">
@@ -3849,14 +3868,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </span>
 </button>
 <a href="#schedule" id="schedFab" class="sched-fab" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="3.5" y="5" width="17" height="15.5" rx="2"/>
-    <path d="M3.5 9.5h17M8 3v4M16 3v4"/>
-    <path class="fab-mark" d="M8 13.5h2"/>
-    <path class="fab-mark" d="M14 13.5h2"/>
-    <path class="fab-mark" d="M8 17h2"/>
-  </svg>
+  <span class="fab-ico" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2"/>
+      <path d="M3.5 9.5h17M8 3v4M16 3v4"/>
+    </svg>
+    <svg class="fab-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5h2"/></svg>
+    <svg class="fab-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 13.5h2"/></svg>
+    <svg class="fab-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17h2"/></svg>
+  </span>
   預約按摩時段
+  <span class="btn-sheen" aria-hidden="true"></span>
 </a>
 <script>
   (function(){
@@ -5502,8 +5524,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         }
       }
       ctx.globalAlpha = 1;
-      if(shown || any || (going && g < 5)){ requestAnimationFrame(frame); } else { running = false; last = 0; }
+      // held in the breeze, nothing moves a fifth of a pixel between frames: every other
+      // frame looks the same and leaves the page room to breathe. Blown, every frame.
+      if(shown || any || (going && g < 5)){ if(going) requestAnimationFrame(frame); else setTimeout(nextFrame, 18); } else { running = false; last = 0; }
     }
+    function nextFrame(){ requestAnimationFrame(frame); }
     var pace = 1, drift = 1;
     function start(){ if(!running && ctx){ running = true; requestAnimationFrame(frame); } }
     if(ctx && link && spot){
@@ -5649,8 +5674,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button type="button" aria-label="湧泉圖記"></button>
   </div>
 </div>
-<script src="wind-journey.js?v=20261231-13" defer></script>
+<script src="wind-journey.js?v=20261231-14" defer></script>
 <!-- /YU 水映心籤 -->
-<script src="music-ink.js?v=20261231-2"></script>
+<script src="music-ink.js?v=20261231-3"></script>
 </body>
 </html>

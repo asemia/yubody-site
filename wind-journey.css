@@ -87,6 +87,28 @@ html.yu-flying body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* wind-journey.js writes the four flight values on the elements below. They are
+   not inherited, so a new value restyles those few elements, not the whole page. */
+@property --wing-ink {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --wing-zoom {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --wing-trail {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --wing-base {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
 html.yu-flying :is(main, .site-nav, .member-btn, .member-tip:where(.is-on), .music-btn, .sched-fab) {
   opacity: var(--wing-ink, 1);
 }

@@ -50,10 +50,33 @@
       height: (130 + tailLength) * u + 'px',
     })
   }
+  // The flight values are written on the few elements that use them, where
+  // wind-journey.css registers them as not inherited. Written on <html>, every
+  // frame of the takeoff restyled each element of the page.
+  const wingUse = {
+    '--wing-ink': 'main, .site-nav, .member-btn, .member-tip, .music-btn, .sched-fab',
+    '--wing-zoom': '.site-bg',
+    '--wing-trail': '.forest-view, .valley-trail img, .valley-far > picture > .scene-photo',
+    '--wing-base': '.valley-far > picture > .scene-photo',
+  }
+  const wingVars = {}
+  function wingVar(name, value) {
+    value = String(value)
+    const nodes = document.querySelectorAll(wingUse[name]),
+      last = wingVars[name]
+    // A message added to the page in mid-flight takes the current value too.
+    if (last && last[0] === value && last[1] === nodes.length) return
+    wingVars[name] = [value, nodes.length]
+    nodes.forEach((n) => n.style.setProperty(name, value))
+  }
+  function dropWingVar(name) {
+    delete wingVars[name]
+    document.querySelectorAll(wingUse[name]).forEach((n) => n.style.removeProperty(name))
+  }
   function site(a, z = 1, alpha = 1) {
     if (!stage) return
-    html.style.setProperty('--wing-ink', String(a * alpha))
-    html.style.setProperty('--wing-zoom', String(z))
+    wingVar('--wing-ink', a * alpha)
+    wingVar('--wing-zoom', z)
     if (stage === 4) {
       c.save()
       c.globalCompositeOperation = 'destination-out'
@@ -118,9 +141,9 @@
     root.removeAttribute('role')
     root.removeAttribute('aria-modal')
     html.classList.remove('yu-flying', 'yu-in-valley')
-    html.style.removeProperty('--wing-ink')
-    html.style.removeProperty('--wing-zoom')
-    html.style.removeProperty('--wing-trail')
+    dropWingVar('--wing-ink')
+    dropWingVar('--wing-zoom')
+    dropWingVar('--wing-trail')
     hiddenNodes.forEach((n) => (n.inert = false))
     hiddenNodes = []
     if (scrollStart) window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1385,11 +1408,26 @@
       p.scale *= 1 + 0.27 * S(P * push) - 0.43 * push
     }
     let k = p.scale / 2.35
+    // Twice the printed size keeps the same softened hairlines as the full film.
+    const res = min(1, Math.ceil((2 * k * cv.width * 16) / W) / 16)
+    let src = wf
+    if (res < 1) {
+      if (!perchFilm) perchFilm = sheet(1, 1)
+      src = perchFilm.canvas
+      if (src.width !== Math.ceil(960 * res)) {
+        src.width = Math.ceil(960 * res)
+        src.height = Math.ceil(860 * res)
+      }
+      film = perchFilm
+      filmRes = res
+    }
     dragonfly(now, p.alt, p.feet, p.fly, p.bank, p.heading, p.pitch)
+    film = wingFilm
+    filmRes = 1
     c.save()
     c.translate(p.x, p.y)
     c.imageSmoothingQuality = 'high'
-    c.drawImage(wf, -480 * k, -360 * k, 960 * k, 860 * k)
+    c.drawImage(src, 0, 0, 960 * res, 860 * res, -480 * k, -360 * k, 960 * k, 860 * k)
     c.restore()
   }
   function gust(t) {
@@ -1639,6 +1677,23 @@
     pineLayer = ctx.canvas
     return pineLayer
   }
+  // The wash is about twice the size it is shown. Reduce it once per canvas size
+  // and print that copy each frame. At 1.5 × the printed size a plain bilinear
+  // print keeps the needles as crisp as the mip-mapped original.
+  let pinePrint,
+    pineRes = 0
+  function crownPrint(res) {
+    res = min(1, res)
+    if (pinePrint && abs(res - pineRes) < 1e-4) return pinePrint
+    if (!pinePrint) pinePrint = sheet(1, 1)
+    const a = pinePrint.canvas
+    a.width = Math.ceil(1536 * res)
+    a.height = Math.ceil(1024 * res)
+    pinePrint.imageSmoothingQuality = 'high'
+    pinePrint.drawImage(crown(), 0, 0, 1536 * res, 1024 * res)
+    pineRes = res
+    return pinePrint
+  }
   function mountHeight() {
     return min(114, max(85, pageH * 0.115, pageW * 0.061))
   }
@@ -1706,7 +1761,9 @@
     c.scale(grain, grain)
     const gust = windTime > 0 ? ease(windTime / 0.19) * Math.exp(-windTime * 1.33) * S(windTime * 6.7) : 0
     c.rotate(reduced.matches ? 0 : 0.0021 * S(now * 1.37) + 0.009 * gust)
-    c.drawImage(crown(), -417, -479, 1536, 1024)
+    const print = crownPrint((1.5 * grain * cv.width) / W).canvas
+    if (scale === 1) c.imageSmoothingQuality = 'low'
+    c.drawImage(print, -417, -479, print.width / pineRes, print.height / pineRes)
     c.restore()
     bell(windTime)
     c.restore()
@@ -5310,7 +5367,7 @@
     // other. The hand-free layer is the only landscape behind them in flight.
     const partial = savedHands.slice(1).some((s) => Math.abs(s[3]) > 0.01)
     const reveal = partial ? 1 : ease((t - 0.43) / 0.76)
-    html.style.setProperty('--wing-base', String(1 - reveal))
+    wingVar('--wing-base', 1 - reveal)
     const remove = ease((t - 2.35) / 1.65)
     for (let i = 0; i < 3; i++) {
       const el = hands[i],
@@ -5326,7 +5383,7 @@
     }
   }
   function restoreHands() {
-    html.style.removeProperty('--wing-base')
+    dropWingVar('--wing-base')
     if (!savedHands) return
     hands.forEach((el, i) => {
       const [opacity, visibility, transform] = savedHands[i]
@@ -5336,7 +5393,7 @@
   }
   function fly(windTime) {
     openHands(windTime)
-    if (windTime < 1.6) html.style.setProperty('--wing-trail', 1 - ease((windTime - 0.32) / 0.98))
+    if (windTime < 1.6) wingVar('--wing-trail', 1 - ease((windTime - 0.32) / 0.98))
     let t = max(0, windTime - 1.15)
     let enter = ease((t - 1.44) / 2.46),
       drift = cl((t - 1.44) / 12.36)
@@ -5568,6 +5625,11 @@
 
   const wingFilm = sheet(960, 860),
     wf = wingFilm.canvas
+  // On the bell she is printed at a fraction of the film. Paint her there at the
+  // size she is shown (film, filmRes) instead of reducing 960 × 860 every frame.
+  let film = wingFilm,
+    filmRes = 1,
+    perchFilm
   function dragonfly(t, alt, seat, lift, bank, heading, pitch, landingTime = -1) {
     const closeUp = landingTime >= 0 && landingTime < 5.58
     const brake = closeUp ? Math.exp(-(((landingTime - 1.58) / 0.36) ** 2)) : 0
@@ -5598,7 +5660,7 @@
       if (closed) l.closePath()
       return l
     }
-    let m = wingFilm
+    let m = film
     function stroke3(coords, w, col) {
       let pts = coords.map((v) => view(...v)),
         z = pts.reduce((a, p) => a + p[2], 0) / pts.length
@@ -5833,7 +5895,8 @@
       }
     }
     m.setTransform(1, 0, 0, 1, 0, 0)
-    m.clearRect(0, 0, wf.width, wf.height)
+    m.clearRect(0, 0, m.canvas.width, m.canvas.height)
+    m.scale(filmRes, filmRes)
     m.translate(480, 360)
     m.scale(2.35, 2.35)
     m.lineCap = 'round'
@@ -6421,7 +6484,7 @@
       cloudRun(pathTime, true)
       if (arrive) {
         html.classList.remove('yu-in-valley')
-        html.style.setProperty('--wing-trail', ease((arrive - 0.7) / 0.3))
+        wingVar('--wing-trail', ease((arrive - 0.7) / 0.3))
         tone(1 - arrive)
         site(ease((arrive - 0.52) / 0.48), 1 + 0.2 * (1 - arrive) ** 2, arrive)
       }
@@ -6458,32 +6521,53 @@
   // paint function. Only take over when the normal driver has gone quiet.
   let rafId = 0,
     rescueId = 0,
+    restId = 0,
     lastFrame = 0,
     loaded = false
   function canPaint() {
     return loaded && root.isConnected && document.visibilityState !== 'hidden'
   }
+  // Settled on the bell, she is printed every 46 ms.
+  function resting() {
+    return !stage && birth !== null && now - birth > 3
+  }
   function restartClock() {
     cancelAnimationFrame(rafId)
     clearTimeout(rescueId)
+    clearTimeout(restId)
     if (!canPaint()) return
     prev = lastFrame = performance.now()
     rafId = requestAnimationFrame(frame)
     rescueId = setTimeout(checkFrame, 175)
   }
+  function nextFrame() {
+    if (canPaint()) rafId = requestAnimationFrame(frame)
+  }
   function frame() {
     if (!canPaint()) return
-    rafId = requestAnimationFrame(frame)
+    const painted = prev
     lastFrame = performance.now()
-    paint(lastFrame)
-    lastPaintEnd = performance.now()
+    try {
+      paint(lastFrame)
+    } finally {
+      lastPaintEnd = performance.now()
+      // Out of view at rest there is nothing to paint: the observer below restarts
+      // the clock. The bell at rest (46 ms) and the temple (31 ms) are not printed
+      // at every vsync: ask for a frame only when the next print is due, so the
+      // page does not have to produce an empty frame in between.
+      if (stage || active) {
+        const due = stage === 2 ? 18 : resting() ? 34 : 0
+        if (due && prev !== painted) restId = setTimeout(nextFrame, max(0, due - (lastPaintEnd - lastFrame)))
+        else rafId = requestAnimationFrame(frame)
+      }
+    }
   }
   let lastPaintEnd = 0
   function checkFrame() {
     rescueId = 0
     if (!canPaint()) return
     const ms = performance.now()
-    const stalled = ms - max(lastFrame, lastPaintEnd) >= 170
+    const stalled = (stage || active) && ms - max(lastFrame, lastPaintEnd) >= 170
     if (stalled) paint(ms)
     if (!rescueId && (stage || birth === null)) {
       rescueId = setTimeout(checkFrame, stalled ? 33 : 116)
@@ -6495,7 +6579,7 @@
   function paint(ms) {
     if (!W || !pageH || (!active && !stage)) return
     if (!stage && html.classList.contains('intro-on') && !document.querySelector('#yuIntro.is-out')) return
-    if (ms - prev < (stage === 2 ? 31 : !stage && birth !== null && now - birth > 3 ? 46 : 14)) return
+    if (ms - prev < (stage === 2 ? 31 : resting() ? 46 : 14)) return
     // A delayed frame must not stretch a 15-second flight into minutes.
     // restartClock resets prev on a real visibility change.
     clock += stage ? ms - prev : min(80, ms - prev)
@@ -6563,7 +6647,9 @@
   new ResizeObserver(resize).observe(root)
   resize()
   new IntersectionObserver((entries) => {
+    const seen = active
     active = entries[0].isIntersecting
+    if (active && !seen && !stage) restartClock()
   }).observe(root)
   // Keep the first gesture responsive, even if no idle callback is available.
   // Drain the remaining work only if the camera reaches a scene before it is ready.
