@@ -1080,7 +1080,10 @@
     focal = pxScale * (dist - cy * S(angle))
     look = mix(py - 300, 0, cam) + cy * C(angle) * pxScale
     let corner = d.dir
-    if (seconds >= impact && !hits.length) hits.push([impact, cx + corner * 0.365, -0.86, 0.91])
+    if (seconds >= impact && !hits.length) {
+      hits.push([impact, cx + corner * 0.365, -0.86, 0.91])
+      if (!reduced.matches) slipSound(true)
+    }
     if (seconds > impact + d.touch * 0.95 && hits.length === 1)
       hits.push([impact + d.touch * 0.95, cx - corner * 0.24, 0.79, 0.41 + 0.18 * d.curl])
     if (retreat() < 0.92) surface(seconds, cam, t)
@@ -1206,10 +1209,66 @@
     choice = 0,
     ac
   const choices = [...group.querySelectorAll('button')]
+  // One dry paper flutter followed by a separate water touch in the same file.
+  // Share the bell's context, but leave all of the music player's controls alone.
+  let slipBuffer, slipLoading
+  const playingSlip = new Set()
+  function prepareSlipAudio() {
+    if (!ac) return
+    if (ac.state !== 'running') ac.resume().catch(() => {})
+    if (slipBuffer || slipLoading) return
+    slipLoading = fetch('wind-slip.mp3?v=20261231')
+      .then((r) => {
+        if (!r.ok) throw Error('水籤音效未載入')
+        return r.arrayBuffer()
+      })
+      .then((data) => ac.decodeAudioData(data))
+      .then((data) => {
+        slipBuffer = data
+      })
+      .catch(() => {
+        slipLoading = null
+      })
+  }
+  function stopSlipAudio() {
+    for (const source of playingSlip) source.stop()
+    playingSlip.clear()
+  }
+  function slipSound(water = false) {
+    if (!ac || !slipBuffer || stage !== 3 || document.hidden) return
+    const at = ac.currentTime
+    const node = ac.createBufferSource()
+    const gain = ac.createGain()
+    node.buffer = slipBuffer
+    node.connect(gain)
+    gain.connect(ac.destination)
+    node.onended = () => {
+      playingSlip.delete(node)
+      node.disconnect()
+      gain.disconnect()
+    }
+    playingSlip.add(node)
+    if (water) {
+      node.start(at, 2.1)
+    } else {
+      const short = reduced.matches
+      // Match the flutter to the descent. The first ripple will cue the water.
+      const span = short ? 0.39 : min(1.79, 0.8 * (breeze.duration + breeze.delay - breeze.touch))
+      node.playbackRate.value = short ? 1 : 1.61 / span
+      gain.gain.setValueAtTime(1, at + span - 0.13)
+      gain.gain.linearRampToValueAtTime(0, at + span)
+      node.start(at)
+      node.stop(at + span)
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSlipAudio()
+  })
+
   function bellSound() {
     try {
-      ac = ac || new AudioContext()
-      ac.resume()
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)()
+      prepareSlipAudio()
       for (let hit of [0, 0.61, 1.52])
         for (let n of [1, 2.73, 4.13]) {
           let o = ac.createOscillator(),
@@ -3500,6 +3559,7 @@
   async function take(i) {
     if (stage !== 2 || drawing || choices[i].hidden) return
     drawing = true
+    prepareSlipAudio()
     const draw = () => {
       if (stage !== 2) return
       const day = taipeiDay()
@@ -3518,6 +3578,15 @@
       pick()
       seedInk()
       start = clock
+      // A fast tap with reduced motion can precede the very first decode.
+      if (slipBuffer) slipSound()
+      else if (slipLoading) {
+        const sheet = breeze
+        const tapped = performance.now()
+        slipLoading.then(() => {
+          if (sheet === breeze && performance.now() - tapped < 180) slipSound()
+        })
+      }
       group.hidden = true
       cv.focus({ preventScroll: true })
     }
@@ -3534,6 +3603,7 @@
   }
 
   function reset() {
+    stopSlipAudio()
     hits = []
     done = false
     start = null
