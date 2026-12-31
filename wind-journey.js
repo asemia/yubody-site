@@ -6522,6 +6522,7 @@
   let rafId = 0,
     rescueId = 0,
     restId = 0,
+    turn = 0,
     lastFrame = 0,
     loaded = false
   function canPaint() {
@@ -6532,6 +6533,7 @@
     return !stage && birth !== null && now - birth > 3
   }
   function restartClock() {
+    turn++
     cancelAnimationFrame(rafId)
     clearTimeout(rescueId)
     clearTimeout(restId)
@@ -6545,7 +6547,8 @@
   }
   function frame() {
     if (!canPaint()) return
-    const painted = prev
+    const painted = prev,
+      mine = turn
     lastFrame = performance.now()
     try {
       paint(lastFrame)
@@ -6555,7 +6558,10 @@
       // the clock. The bell at rest (46 ms) and the temple (31 ms) are not printed
       // at every vsync: ask for a frame only when the next print is due, so the
       // page does not have to produce an empty frame in between.
-      if (stage || active) {
+      // The way home ends inside paint: reset() restarts the clock, and that
+      // restart has already asked for the next frame. Asking again here would
+      // leave two loops painting the same frame from then on.
+      if (mine === turn && (stage || active)) {
         const due = stage === 2 ? 18 : resting() ? 34 : 0
         if (due && prev !== painted) restId = setTimeout(nextFrame, max(0, due - (lastPaintEnd - lastFrame)))
         else rafId = requestAnimationFrame(frame)
