@@ -1,4 +1,4 @@
-YU Pond Brush is a subset of Yuji Boku (Google Fonts, ofl/yujiboku) for the YU Body Studio paper slips. The character U+76FC was composed from the left side of U+7729 and the right side of U+7D1B. Distributed under SIL OFL 1.1.
+YU Pond Brush is a subset of Yuji Boku (Google Fonts, ofl/yujiboku) for the YU Body Studio paper slips. The character U+76FC was composed from the left side of U+7729 and the right side of U+7D1B. U+6236 adapts U+6238 with a sloping initial stroke. Distributed under SIL OFL 1.1.
 
 Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
 
