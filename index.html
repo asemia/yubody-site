@@ -179,7 +179,7 @@ function gtag_report_conversion(url) {
       "name": "要怎麼預約？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "在「可預約時段」表點選想要的時間，選好時長和開始時間，再按「用 LINE 傳送預約」送出預約訊息。用電腦瀏覽時，請用手機掃畫面上的 QR Code，LINE 會自動帶入預約訊息。選好時段不代表已經保留，以 LINE 回覆確認為準。"
+        "text": "在「可預約時段」表點選想要的時間，選好時長和開始時間，再按「用 LINE 傳送預約」，核對日期和時間後按「確定」，最後在 LINE 按傳送。用電腦瀏覽時，請用手機掃畫面上的 QR Code，LINE 會自動帶入預約訊息。選好時段不代表已經保留，以 LINE 回覆確認為準。"
       }
     },
     {
@@ -1342,6 +1342,39 @@ function gtag_report_conversion(url) {
     .sched-dove i{animation:none; opacity:0.5;}
     .sched-tap svg{animation:none;}
     .sched-tap i{animation:none; opacity:0;}
+  }
+  /* "Are you sure?" before a booking goes out (see ask() in the schedule) */
+  .sched-ask{
+    width:min(340px, calc(100vw - 32px));
+    margin:auto;
+    padding:22px 18px 18px;
+    border:1.5px solid var(--lit, #fff);
+    border-radius:12px;
+    background:var(--paper-soft);
+    color:var(--ink);
+    font-size:14px;
+    line-height:1.7;
+    text-align:center;
+  }
+  .sched-ask::backdrop{background:rgba(43,48,43,0.55);}
+  .sched-ask h3{font-size:17px; font-weight:600; letter-spacing:0.04em;}
+  .sched-ask-when{margin:12px 0; padding:10px; border-radius:8px; background:rgba(107,114,99,0.12); font-variant-numeric:tabular-nums;}
+  .sched-ask-when strong{display:block; font-size:20px; font-weight:600; letter-spacing:0.04em; color:var(--accent-deep);}
+  .sched-ask-note{font-size:13px; color:var(--ink-soft);}
+  .sched-ask-note .nw{white-space:nowrap;}
+  .sched-ask .sched-send{margin-top:16px; border-radius:8px;}
+  .sched-ask-back{
+    width:100%;
+    margin-top:8px;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:transparent;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:15px;
+    letter-spacing:0.08em;
+    cursor:pointer;
   }
   .sched-status{margin-top:8px; font-size:13px; text-align:center; color:var(--accent-deep);}
   /* empty, it takes no room but stays in the page (not display:none), so a
@@ -3875,7 +3908,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2 class="section-title">常見問題</h2>
     <div class="section-title-en" lang="en">FAQ</div>
     <div class="faq">
-      <details><summary>要怎麼預約？</summary><p>在「<a href="#schedule">可預約時段</a>」表點選想要的時間，選好時長和開始時間，再按「用 LINE 傳送預約」送出預約訊息。用電腦瀏覽時，請用手機掃畫面上的 QR Code，LINE 會自動帶入預約訊息。選好時段不代表已經保留，以 LINE 回覆確認為準。</p></details>
+      <details><summary>要怎麼預約？</summary><p>在「<a href="#schedule">可預約時段</a>」表點選想要的時間，選好時長和開始時間，再按「用 LINE 傳送預約」，核對日期和時間後按「確定」，最後在 LINE 按傳送。用電腦瀏覽時，請用手機掃畫面上的 QR Code，LINE 會自動帶入預約訊息。選好時段不代表已經保留，以 LINE 回覆確認為準。</p></details>
       <details><summary>可以不預約直接過去嗎？</summary><p>工作室採預約制，不論時長，一天只接待三位貴賓，請先預約再前往。</p></details>
       <details><summary>幾點可以預約？</summary><p>請看上方「<a href="#schedule">可預約時段</a>」表。</p></details>
       <details><summary>專屬優惠可以跟試營運價一起用嗎？</summary><p>可以，所有優惠都能疊加。當月壽星、軍警醫護、政大師生教職員，以及優惠區列出的期間限定優惠（例如政大馬拉松優惠），每符合一項就從試營運價再折 NT$100。例如當月壽星預約 1 小時，是 NT$700；若為政大師生教職員，再折 NT$100，為 NT$600（試營運價 NT$800，原價 NT$1,200）。</p></details>
@@ -4707,7 +4740,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           renderPick(had && '[data-s="' + sel.s + '"]');
         });
       });
-      el.pick.querySelector('.sched-send').addEventListener('click', function(){
+      el.pick.querySelector('.sched-send').addEventListener('click', function(e){
+        var signedIn = !!(member && member.signedIn());
+        // A desktop visitor who isn't signed in only copies text: nothing
+        // to confirm. Browsers without <dialog> go straight on, as before.
+        if((isPhone || signedIn) && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal){
+          e.preventDefault();
+          ask(day, range, sel.d, isPhone ? lineUrl : '', send);
+        } else send();
+      });
+      function send(){
         var statusEl = el.pick.querySelector('.sched-status');
         copy(text, function(ok){
           sel.status = ok
@@ -4736,7 +4778,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         } else {
           track('booking_copy', params);
         }
+      }
+    }
+
+    // Asked before a booking goes out, so trying the button doesn't open
+    // LINE, count as an Ads conversion or note a booking in 我的預約: all of
+    // that is in send(), which only runs on 「確定」.
+    function ask(day, range, hrs, lineUrl, send){
+      var box = document.createElement('dialog'), opened = Date.now();
+      box.className = 'sched-ask';
+      box.setAttribute('aria-labelledby', 'schedAskTitle');
+      box.innerHTML = '<h3 id="schedAskTitle">確定要預約這個時段嗎？</h3>' +
+        '<div class="sched-ask-when"><strong>' + day.md + '（' + day.wd + '）</strong><strong>' + range + '</strong>' + hrs + ' 小時</div>' +
+        '<p class="sched-ask-note">' + (lineUrl
+          ? '按「確定」會開啟 LINE 並填好訊息，<span class="nw">在 LINE 按傳送才算送出</span>'
+          : '按「確定」會複製預約訊息，並記錄到「我的預約」') + '</p>' +
+        (lineUrl
+          ? '<a class="sched-send" href="' + lineUrl + '" target="_blank" rel="noopener">確定，開啟 LINE</a>'
+          : '<button type="button" class="sched-send">確定，複製預約訊息</button>') +
+        '<button type="button" class="sched-ask-back" autofocus>返回修改</button>';
+      document.body.appendChild(box);
+      box.querySelector('.sched-send').addEventListener('click', function(e){
+        // the second half of a double tap on the first button
+        if(Date.now() - opened < 500){ e.preventDefault(); return; }
+        // closed before copying (the page behind is inert until then), but
+        // left in the page for now: a removed link doesn't open
+        box.close();
+        send();
       });
+      box.querySelector('.sched-ask-back').addEventListener('click', function(){ box.close(); });
+      // a tap on the dark area around it
+      box.addEventListener('click', function(e){
+        if(e.target !== box || Date.now() - opened < 500) return;
+        var b = box.getBoundingClientRect();
+        if(e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) box.close();
+      });
+      box.addEventListener('close', function(){ setTimeout(function(){ box.remove(); }, 1000); });
+      box.showModal();
     }
 
     // The QR library is loaded only when a desktop visitor first opens the
